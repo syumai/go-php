@@ -2,7 +2,7 @@
 
 The [go-python benchmarks](https://github.com/goccy/go-python/tree/main/bench)
 use identical programs to compare interpreters. Here the interpreter itself
-is PHP 8.5.0 in all three columns. We vary the host and measure a complete
+is PHP 8.6.1 in all three columns. We vary the host and measure a complete
 request with and without process startup.
 
 ## Reproduce
@@ -80,15 +80,14 @@ library directly and excludes dependency installation and network access.
 ## Published environment
 
 Apple M2 Pro (12 cores, 16 GiB), macOS 27.3.1 arm64, Apple Clang 21.0.0,
-Go 1.27.5, Node.js 26.15.1 and PHP 8.5.0. The native build enables ctype
+Go 1.27.5, Node.js 26.15.1 and PHP 8.6.1. The native build enables ctype
 and tokenizer, uses the default -O2, disables PCRE JIT and OPcache JIT, and
 loads no php.ini. The CLI has OPcache disabled. These are single-machine
 latency measurements. They do not predict concurrent server throughput.
 
 [Repeat run](results/repeat/) contains a second ten-sample run with the same
-input hashes. The main README tables use the first run. Direct filesystem
-loading showed the largest shift for WordPress (111.070 ms to 131.919 ms).
-The single-document CLI medians in the second run were 185.277 ms for native
-PHP, 299.719 ms for Go and 428.029 ms for WASI. Compare the two sets with
-`benchstat results/native.txt results/repeat/native.txt` or substitute another
-filename.
+input hashes. The main README tables use the first run. Compare the two sets
+with `benchstat results/native.txt results/repeat/native.txt` or substitute
+another filename. The harness verifies the PHP version in each worker before
+timing. The [PHP 8.5.0 results](https://github.com/syumai/go-php/tree/1f06086/bench/results)
+remain available for historical comparisons.

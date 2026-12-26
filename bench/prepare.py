@@ -78,7 +78,7 @@ echo count(Composer\\Semver\\Semver::satisfiedBy($versions, '^1.0 || ^2.0'));
 
 if __name__ == '__main__':
     if len(sys.argv) == 1:
-        fetch('php-8.5.0.tar.xz', 'https://www.php.net/distributions/php-8.5.0.tar.xz',
-              '39cb6e4acd679b574d3d3276f148213e935fc25f90403eb84fb1b836a806ef1e')
+        fetch('php-8.6.1.tar.xz', 'https://www.php.net/distributions/php-8.6.1.tar.xz',
+              '0f10e14e6ba8727db99623ec63f71db63f7057bb64553b6da5b6332673cb95dd')
     else:
         generate(sys.argv[1])

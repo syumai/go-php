@@ -1,9 +1,9 @@
 PHP_WASM ?= ../php-wasm
 
-# Go 1.25 spends minutes optimizing the large Go fallback in chunk p4.
-# Limit the workaround to this chunk and compiler series.
+# Go 1.25 spends minutes optimizing the large functions in chunks p3 and p7.
+# Limit the workaround to these chunks and compiler series.
 ifneq ($(filter go1.25.%,$(shell go env GOVERSION)),)
-GO_BUILD_FLAGS := -gcflags='github.com/syumai/go-php/internal/internal/wasm2go/p4=-N -l'
+GO_BUILD_FLAGS := -gcflags='github.com/syumai/go-php/internal/internal/wasm2go/p3=-N -l' -gcflags='github.com/syumai/go-php/internal/internal/wasm2go/p7=-N -l'
 endif
 
 .PHONY: generate sync test vet

@@ -1,4 +1,4 @@
-// Package php runs PHP documents using a wasm2go translation of PHP 8.5.
+// Package php runs PHP documents using a wasm2go translation of PHP 8.6.
 package php
 
 import (

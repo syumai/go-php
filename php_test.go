@@ -19,7 +19,8 @@ func TestRuntime(t *testing.T) {
 	defer r.Close(ctx)
 	for _, tc := range []struct{ source, want, diagnostic string }{
 		{"Result ✓ <?= 6*7 ?>", "Result ✓ 42", ""},
-		{"<?php echo PHP_VERSION;", "8.5.0", ""},
+		{"<?php echo PHP_VERSION;", "8.6.1", ""},
+		{`<?php $twice = str_repeat(?, 2); echo $twice("go");`, "gogo", ""},
 		{"<?php echo ;", "", "Parse error"},
 		{"<?php throw new Exception('oops');", "", "oops"},
 		{"<?php echo strlen(random_bytes(32));", "32", ""},

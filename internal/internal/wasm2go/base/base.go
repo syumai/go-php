@@ -574,7 +574,7 @@ func I64_div_u_s(x, y int64) int64 { return int64(I64_div_u(uint64(x), uint64(y)
 func I64_rem_u_s(x, y int64) int64 { return int64(I64_rem_u(uint64(x), uint64(y))) }
 
 func F32_mul(x, y float32) float32 { return float32(x * y) }
-func F32_div(x, y float32) float32 { return float32(x / y) }
+
 func F64_add(x, y float64) float64 { return float64(x + y) }
 func F64_sub(x, y float64) float64 { return float64(x - y) }
 func F64_mul(x, y float64) float64 { return float64(x * y) }
@@ -586,7 +586,6 @@ func I32_popcnt(x int32) int32 { return int32(bits.OnesCount32(uint32(x))) }
 
 func I64_clz(x int64) int64 { return int64(bits.LeadingZeros64(uint64(x))) }
 
-func F32_ceil(x float32) float32 { return float32(math.Ceil(float64(x))) }
 func F64_ceil(x float64) float64 { return math.Ceil(x) }
 
 func F64_floor(x float64) float64 { return math.Floor(x) }
@@ -653,7 +652,6 @@ func F64_promote_f32(x float32) float64 {
 }
 
 func F32_convert_i32_s(x int32) float32 { return float32(x) }
-func F32_convert_i32_u(x int32) float32 { return float32(uint32(x)) }
 
 func F64_convert_i32_s(x int32) float64 { return float64(x) }
 func F64_convert_i32_u(x int32) float64 { return float64(uint32(x)) }

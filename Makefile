@@ -41,3 +41,7 @@ bench-build:
 bench:
 	CGO_ENABLED=0 go test $(GO_BUILD_FLAGS) -run "^TestRunFootprint$$" -v .
 	CGO_ENABLED=0 go test $(GO_BUILD_FLAGS) -run "^$$" -bench BenchmarkRun -benchmem -benchtime=250ms -count=10 .
+
+.PHONY: bench-compare
+bench-compare:
+	sh bench/run.sh

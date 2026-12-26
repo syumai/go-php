@@ -10,6 +10,7 @@ import (
 )
 
 type RequestOptions struct {
+	Image          *Image
 	Root           string
 	FS             fs.FS
 	Env            []string
@@ -18,6 +19,12 @@ type RequestOptions struct {
 }
 
 func (o RequestOptions) mount(ctx context.Context) (base.FS, error) {
+	if o.Image != nil {
+		if o.Image.tree == nil {
+			return nil, fs.ErrInvalid
+		}
+		return frozenFS{o.Image}, nil
+	}
 	if o.Root != "" {
 		return base.HostFS(o.Root)
 	}

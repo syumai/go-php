@@ -31,6 +31,11 @@ def save(name, source):
     (work / (name + '.php')).write_text(source)
 
 
+def wordpress_archive():
+    return fetch('wordpress.tar.gz', 'https://wordpress.org/wordpress-6.9.1.tar.gz',
+               '85c8436998870e42a39ae7558b096d19d294a0cd2adb7c87ee764db973b01953')
+
+
 def generate(php):
     save('Echo', '<?= 42 ?>')
     save('Loop', '<?php $s=0;for($i=0;$i<200000;$i++)$s+=$i;echo $s;')
@@ -58,8 +63,7 @@ $versions = [];
 for ($i=0; $i<200; $i++) $versions[] = ($i%4).'.'.($i%10).'.'.$i;
 echo count(Composer\\Semver\\Semver::satisfiedBy($versions, '^1.0 || ^2.0'));
 """)
-    wp = fetch('wordpress.tar.gz', 'https://wordpress.org/wordpress-6.9.1.tar.gz',
-               '85c8436998870e42a39ae7558b096d19d294a0cd2adb7c87ee764db973b01953')
+    wp = wordpress_archive()
     files = sources(wp, 'wordpress/')
     template = Path('wordpress.php').read_text()
 
@@ -81,4 +85,7 @@ if __name__ == '__main__':
         fetch('php-8.6.1.tar.xz', 'https://www.php.net/distributions/php-8.6.1.tar.xz',
               '0f10e14e6ba8727db99623ec63f71db63f7057bb64553b6da5b6332673cb95dd')
     else:
-        generate(sys.argv[1])
+        if sys.argv[1] == '--wordpress':
+            wordpress_archive()
+        else:
+            generate(sys.argv[1])

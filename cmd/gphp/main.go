@@ -18,8 +18,8 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
   gphp run [-r code | -] [args...]
   gphp build [-root dir] [-o output] script.php
   gphp test [-root dir] [-v] [-j N] [-c -o output] [paths...]
-  gphp http run [-root dir] [-addr localhost:8080] public/index.php
-  gphp http build [-root dir] [-o output] public/index.php
+  gphp http run [-readonly] [-root dir] [-addr localhost:8080] public/index.php
+  gphp http build [-readonly] [-root dir] [-o output] public/index.php
   gphp image build [-http] [-push] -t tag script.php
   gphp get package[:version]...
   gphp mod tidy | download

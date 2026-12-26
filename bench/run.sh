@@ -2,7 +2,6 @@
 set -eu
 cd "$(dirname "$0")"
 bench="$PWD"
-wasm=$(cd ../../php-wasm && pwd)
 src="${PHP_BUILD:-$bench/.work/php-8.6.1}"
 python3 prepare.py
 if [ ! -x "$src/sapi/cli/php" ] || [ ! -f "$src/libs/libphp.a" ]; then
@@ -12,10 +11,19 @@ if [ ! -x "$src/sapi/cli/php" ] || [ ! -f "$src/libs/libphp.a" ]; then
         --enable-embed=static --without-pear --enable-ctype --enable-tokenizer \
         --without-pcre-jit --disable-opcache-jit && make -j"${JOBS:-4}")
 fi
-make -C "$src" -f "$bench/native/worker.mk" worker BENCH="$bench" WASM="$wasm"
 php="$src/sapi/cli/php"
 test "$("$php" -n -r 'echo PHP_VERSION;')" = "8.6.1"
+if [ "${1:-}" = wordpress ]; then
+    python3 prepare.py --wordpress
+    python3 native/files.py "$php"
+    python3 wordpress.py "$php"
+    CGO_ENABLED=0 go test -run '^$' -bench '^BenchmarkWordPress$' -benchmem -cpu=2 -benchtime=6x -count=5 . > .work/mounts.txt
+    cat .work/mounts.txt
+    exit
+fi
 python3 prepare.py "$php"
+wasm=$(cd ../../php-wasm && pwd)
+make -C "$src" -f "$bench/native/worker.mk" worker BENCH="$bench" WASM="$wasm"
 make -C .. build
 CGO_ENABLED=0 go build -buildvcs=false -ldflags="-s -w" -o .work/go .
 # Avoid publishing mixed-version comparisons when the checkouts differ.

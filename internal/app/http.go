@@ -19,6 +19,7 @@ func (s *Spec) HTTPFlags(f *flag.FlagSet) {
 	if s.Addr == "" {
 		s.Addr = "localhost:8080"
 	}
+	f.BoolVar(&s.ReadOnly, "readonly", s.ReadOnly, "snapshot the application once and reject writes")
 	f.StringVar(&s.Addr, "addr", s.Addr, "HTTP listen address")
 }
 

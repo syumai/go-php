@@ -98,3 +98,37 @@ func TestRequestLocalFiles(t *testing.T) {
 		}
 	}
 }
+
+func TestImage(t *testing.T) {
+	ctx := t.Context()
+	src := fstest.MapFS{
+		"dir/value": {Data: []byte("original")},
+		"main.php": {Data: []byte(`<?php
+ if (@file_put_contents("dir/value","bad")!==false || @unlink("dir/value") ||
+ @rename("dir/value","changed") || @mkdir("made") || @chmod("dir/value",0777) ||
+ @file_put_contents("new","bad")!==false) throw new Exception("unexpected write");
+ echo file_get_contents("dir/value");`)},
+	}
+	image, err := php.PrepareFS(ctx, src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	src["dir/value"].Data[0] = 'X'
+	if _, err := php.NewWithConfig(ctx, php.Config{Image: image, FS: src}); err == nil {
+		t.Fatal("conflicting filesystems")
+	}
+	rt, err := php.NewWithConfig(ctx, php.Config{Image: image})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { rt.Close(context.Background()) })
+	for range 4 {
+		t.Run("read", func(t *testing.T) {
+			t.Parallel()
+			r, err := rt.RunFile(t.Context(), "main.php")
+			if err != nil || r.Status != 0 || r.Stdout != "original" || r.Stderr != "" {
+				t.Error(r, err)
+			}
+		})
+	}
+}

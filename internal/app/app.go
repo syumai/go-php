@@ -16,11 +16,11 @@ import (
 )
 
 type Spec struct {
-	Entry               string
-	HTTP, Test, Verbose bool
-	Addr                string
-	Jobs                int
-	Tests               []string
+	Entry                         string
+	HTTP, Test, Verbose, ReadOnly bool
+	Addr                          string
+	Jobs                          int
+	Tests                         []string
 }
 
 func Main(data, config string) {
@@ -89,7 +89,18 @@ func (s Spec) Execute(root string, files fs.FS, args []string) (int, error) {
 	if s.HTTP {
 		c = php.Config{Env: os.Environ()}
 	}
-	c.Root, c.FS = root, files
+	if s.HTTP && s.ReadOnly {
+		if files == nil {
+			files = os.DirFS(root)
+		}
+		image, err := php.PrepareFS(ctx, files)
+		if err != nil {
+			return 1, err
+		}
+		c.Image = image
+	} else {
+		c.Root, c.FS = root, files
+	}
 	rt, err := php.NewWithConfig(ctx, c)
 	if err != nil {
 		return 1, err

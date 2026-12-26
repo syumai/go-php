@@ -39,10 +39,11 @@ func New(ctx context.Context) (*Runtime, error) {
 }
 
 // Config exposes only explicitly supplied resources to PHP. Set at most one
-// of Root (a writable host directory) and FS (copied anew per request).
+// of Root (writable host directory), FS (copied per request) or Image (shared read-only).
 // Env contains KEY=value strings. Streams serve raw WASI file descriptors.
 // Synchronize shared streams when running concurrent requests.
 type Config struct {
+	Image          *Image
 	Root           string
 	FS             fs.FS
 	Env            []string
@@ -52,8 +53,8 @@ type Config struct {
 
 // NewWithConfig creates a runtime with an application mounted at /.
 func NewWithConfig(ctx context.Context, c Config) (*Runtime, error) {
-	if c.Root != "" && c.FS != nil {
-		return nil, errors.New("set either Root or FS")
+	if (c.Root != "" && c.FS != nil) || (c.Image != nil && (c.Root != "" || c.FS != nil)) {
+		return nil, errors.New("set only one of Root, FS or Image")
 	}
 	c.Env = slices.Clone(c.Env)
 

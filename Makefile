@@ -53,3 +53,7 @@ bench-compare:
 .PHONY: test-gphp
 test-gphp: gphp
 	sh scripts/test-gphp.sh
+
+.PHONY: bench-wordpress
+bench-wordpress: gphp
+	cd bench && sh run.sh wordpress

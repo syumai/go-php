@@ -20,7 +20,7 @@ func Run(ctx context.Context, opts RequestOptions, source string, call func(cont
 		}
 	}()
 	cfg := base.WASIConfig{Env: opts.Env, Stdin: opts.Stdin, Stdout: opts.Stdout, Stderr: opts.Stderr}
-	if opts.FS != nil || opts.Root != "" || call != nil {
+	if opts.Image != nil || opts.FS != nil || opts.Root != "" || call != nil {
 		cfg.FS, err = opts.mount(ctx)
 		if err != nil {
 			return "", err

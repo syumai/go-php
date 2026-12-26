@@ -55,6 +55,9 @@ The executable embeds a compressed project tree including vendor/, templates
 and assets. It needs no PHP, Composer, Go or source directory at runtime.
 Each request expands the archive into a fresh writable memory filesystem.
 Use disk mode for persistent writes.
+For a read-only HTTP application, use `gphp http build -readonly` or
+`gphp http run -readonly`. This snapshots files once at server startup.
+Restart to pick up changes.
 
 **Check the application root before sharing a build.** Files are recoverable
 from the binary. The packager skips the output file, .git, .ssh, node_modules,
@@ -160,6 +163,20 @@ func openShop(ctx context.Context) (*php.Runtime, error) {
 }
 ```
 
+
+### Share a read-only application across requests
+
+```go
+image, err := php.PrepareFS(ctx, os.DirFS("wordpress"))
+if err != nil {
+    return err
+}
+rt, err := php.NewWithConfig(ctx, php.Config{Image: image})
+```
+
+Prepare once and share the image across concurrent requests or runtimes.
+PHP state remains request-local. Writes to the snapshot fail, so use this
+for applications with immutable code and external storage.
 
 ### Render a PHP document with a deadline
 
@@ -276,6 +293,12 @@ go run ./cmd/go-php -timeout 2s example.php
   This experimental build has not been audited for running untrusted code.
 
 ## Benchmarks
+
+[WordPress benchmarks](bench/WORDPRESS.md) cover seven core features,
+native PHP, filesystem modes, concurrent throughput and a SQLite-backed
+sample. Sharing an immutable tree reduced boot and render time from
+225.76 to 137.97 ms compared with copying files per request. Run
+`make bench-wordpress` for the public suite.
 
 All three hosts run the **same PHP 8.6.1 documents**. The tables show median
 wall time over ten samples on an Apple M2 Pro (macOS 27.3.1 arm64, Go 1.27.5,

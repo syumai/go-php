@@ -1,0 +1,31 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/syumai/go-php/bench
+cpu: Apple M2 Pro
+BenchmarkWordPress/Prepare-2         	       6	  77375993 ns/op	131344626 B/op	   60317 allocs/op
+BenchmarkWordPress/Prepare-2         	       6	  70082569 ns/op	131344533 B/op	   60316 allocs/op
+BenchmarkWordPress/Prepare-2         	       6	  68595298 ns/op	131344506 B/op	   60316 allocs/op
+BenchmarkWordPress/Prepare-2         	       6	  68229125 ns/op	131344506 B/op	   60316 allocs/op
+BenchmarkWordPress/Prepare-2         	       6	  68521944 ns/op	131344506 B/op	   60316 allocs/op
+BenchmarkWordPress/Disk-2            	       6	 222928007 ns/op	 3232629 B/op	   51204 allocs/op
+BenchmarkWordPress/Disk-2            	       6	 224662056 ns/op	 3232637 B/op	   51204 allocs/op
+BenchmarkWordPress/Disk-2            	       6	 222450014 ns/op	 3232632 B/op	   51204 allocs/op
+BenchmarkWordPress/Disk-2            	       6	 222495965 ns/op	 3232616 B/op	   51204 allocs/op
+BenchmarkWordPress/Disk-2            	       6	 232096264 ns/op	 3232616 B/op	   51204 allocs/op
+BenchmarkWordPress/Copy-2            	       6	 233184493 ns/op	133441146 B/op	   93619 allocs/op
+BenchmarkWordPress/Copy-2            	       6	 231117021 ns/op	133441210 B/op	   93619 allocs/op
+BenchmarkWordPress/Copy-2            	       6	 224536993 ns/op	133441133 B/op	   93619 allocs/op
+BenchmarkWordPress/Copy-2            	       6	 221142438 ns/op	133441184 B/op	   93619 allocs/op
+BenchmarkWordPress/Copy-2            	       6	 225759625 ns/op	133441133 B/op	   93619 allocs/op
+BenchmarkWordPress/Image-2           	       6	 139240993 ns/op	 2095744 B/op	   33609 allocs/op
+BenchmarkWordPress/Image-2           	       6	 136728201 ns/op	 2095720 B/op	   33609 allocs/op
+BenchmarkWordPress/Image-2           	       6	 137967535 ns/op	 2095744 B/op	   33609 allocs/op
+BenchmarkWordPress/Image-2           	       6	 136819174 ns/op	 2095720 B/op	   33609 allocs/op
+BenchmarkWordPress/Image-2           	       6	 139667660 ns/op	 2095722 B/op	   33609 allocs/op
+BenchmarkWordPress/ImageParallel-2   	       6	  75315646 ns/op	 2095834 B/op	   33610 allocs/op
+BenchmarkWordPress/ImageParallel-2   	       6	  72961062 ns/op	 2095834 B/op	   33610 allocs/op
+BenchmarkWordPress/ImageParallel-2   	       6	  73026708 ns/op	 2095754 B/op	   33610 allocs/op
+BenchmarkWordPress/ImageParallel-2   	       6	  72566132 ns/op	 2095882 B/op	   33610 allocs/op
+BenchmarkWordPress/ImageParallel-2   	       6	  72799347 ns/op	 2095834 B/op	   33610 allocs/op
+PASS
+ok  	github.com/syumai/go-php/bench	33.512s

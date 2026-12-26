@@ -21,6 +21,7 @@ type Runtime struct {
 	close    context.CancelFunc
 	mu       sync.RWMutex
 	funcs    map[string]GoFunc
+	prepend  string
 }
 
 // Result reports the SAPI status, not a shell exit code.

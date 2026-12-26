@@ -27,7 +27,7 @@ test:
 
 # wasm2go's goto-based control flow triggers unreachable in generated code.
 vet:
-	go vet . ./cmd/... ./internal ./internal/app
+	go vet . ./cmd/... ./internal ./internal/app ./phphttp ./phpintl
 	go vet -unreachable=false ./internal/internal/wasm2go/...
 
 .PHONY: gphp

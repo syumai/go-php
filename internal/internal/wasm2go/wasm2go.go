@@ -6,12 +6,12 @@ import (
 	"sync"
 	"sync/atomic"
 	"unsafe"
-	_ "github.com/syumai/go-php/internal/internal/wasm2go/p33"
-	_ "github.com/syumai/go-php/internal/internal/wasm2go/p34"
-	_ "github.com/syumai/go-php/internal/internal/wasm2go/p35"
-	_ "github.com/syumai/go-php/internal/internal/wasm2go/p36"
-	_ "github.com/syumai/go-php/internal/internal/wasm2go/p37"
-	_ "github.com/syumai/go-php/internal/internal/wasm2go/p38"
+	_ "github.com/syumai/go-php/internal/internal/wasm2go/p59"
+	_ "github.com/syumai/go-php/internal/internal/wasm2go/p60"
+	_ "github.com/syumai/go-php/internal/internal/wasm2go/p61"
+	_ "github.com/syumai/go-php/internal/internal/wasm2go/p62"
+	_ "github.com/syumai/go-php/internal/internal/wasm2go/p63"
+	_ "github.com/syumai/go-php/internal/internal/wasm2go/p64"
 	_ "embed"
 )
 
@@ -24,28 +24,25 @@ func NewWithWASIReserve(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Import
 		}
 	}(base.SetPanicOnFault(true))
 	__memcap := reserveBytes
-	if __memcap < 28114944 {
-		__memcap = 28114944
+	if __memcap < 29556736 {
+		__memcap = 29556736
 	}
 	m.MemMu = &sync.Mutex{}
 	m.MemSize = &atomic.Uint64{}
 	m.Threads = &base.ThreadPool{}
 	m.MaxMem = 4294967296
-	m.Memory = base.InitLinearMemory(m, uint64(28114944), uint64(__memcap))
-	m.MemSize.Store(28114944)
+	m.Memory = base.InitLinearMemory(m, uint64(29556736), uint64(__memcap))
+	m.MemSize.Store(29556736)
 	m.M = unsafe.Pointer(unsafe.SliceData(m.Memory))
-	m.T0 = make([]any, 3907)
+	m.T0 = make([]any, 6097)
 	m.G0 = int32(8388608)
 	InitElemSeg_2_0(m)
 	InitElemSeg_3_0(m)
-	InitElemSeg_4_0(m)
 	InitElemSeg_5_0(m)
 	InitElemSeg_6_0(m)
 	InitElemSeg_7_0(m)
 	InitElemSeg_8_0(m)
-	InitElemSeg_9_0(m)
 	InitElemSeg_10_0(m)
-	InitElemSeg_11_0(m)
 	InitElemSeg_12_0(m)
 	InitElemSeg_13_0(m)
 	InitElemSeg_14_0(m)
@@ -70,17 +67,46 @@ func NewWithWASIReserve(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Import
 	InitElemSeg_33_0(m)
 	InitElemSeg_34_0(m)
 	InitElemSeg_35_0(m)
-	InitElemSeg_35_1(m)
 	InitElemSeg_36_0(m)
-	InitElemSeg_36_1(m)
 	InitElemSeg_37_0(m)
-	InitElemSeg_37_1(m)
-	InitElemSeg_37_2(m)
 	InitElemSeg_38_0(m)
-	InitElemSeg_38_1(m)
-	InitElemSeg_38_2(m)
-	InitElemSeg_38_3(m)
-	m.DataEnd = 11203363
+	InitElemSeg_39_0(m)
+	InitElemSeg_40_0(m)
+	InitElemSeg_41_0(m)
+	InitElemSeg_42_0(m)
+	InitElemSeg_43_0(m)
+	InitElemSeg_44_0(m)
+	InitElemSeg_45_0(m)
+	InitElemSeg_46_0(m)
+	InitElemSeg_47_0(m)
+	InitElemSeg_48_0(m)
+	InitElemSeg_49_0(m)
+	InitElemSeg_50_0(m)
+	InitElemSeg_51_0(m)
+	InitElemSeg_52_0(m)
+	InitElemSeg_53_0(m)
+	InitElemSeg_54_0(m)
+	InitElemSeg_55_0(m)
+	InitElemSeg_56_0(m)
+	InitElemSeg_57_0(m)
+	InitElemSeg_58_0(m)
+	InitElemSeg_59_0(m)
+	InitElemSeg_60_0(m)
+	InitElemSeg_60_1(m)
+	InitElemSeg_61_0(m)
+	InitElemSeg_61_1(m)
+	InitElemSeg_62_0(m)
+	InitElemSeg_62_1(m)
+	InitElemSeg_63_0(m)
+	InitElemSeg_63_1(m)
+	InitElemSeg_63_2(m)
+	InitElemSeg_63_3(m)
+	InitElemSeg_63_4(m)
+	InitElemSeg_64_0(m)
+	InitElemSeg_64_1(m)
+	InitElemSeg_64_2(m)
+	InitElemSeg_64_3(m)
+	m.DataEnd = 12620131
 	initData_0(m)
 	return m
 }
@@ -91,7 +117,7 @@ func NewWithWASIReserve(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Import
 // the reservation (e.g. to cover an interpreter's whole boot and
 // avoid reallocating/copying linear memory on the first grow).
 func NewWithWASI(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports) *base.Module {
-	return NewWithWASIReserve(wasi_snapshot_preview1, 35143680)
+	return NewWithWASIReserve(wasi_snapshot_preview1, 36945920)
 }
 
 // New constructs a *Module using NewWASI(WASIConfig{}) for the
@@ -102,7 +128,7 @@ func New() *base.Module {
 	return NewWithWASI(base.NewWASI(base.WASIConfig{}))
 }
 
-const InitialMemoryBytes = 28114944
+const InitialMemoryBytes = 29556736
 
 func NewWithMemory(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, memory []byte, memSize uint64) *base.Module {
 	m := &base.Module{Wasi_snapshot_preview1: wasi_snapshot_preview1, StepsShared: &base.StepBudget{}}
@@ -126,18 +152,15 @@ func NewWithMemory(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, me
 	m.Memory = base.AdoptCallerMemory(m, memory, memSize, false)
 	m.MemSize.Store(memSize)
 	m.M = unsafe.Pointer(unsafe.SliceData(m.Memory))
-	m.T0 = make([]any, 3907)
+	m.T0 = make([]any, 6097)
 	m.G0 = int32(8388608)
 	InitElemSeg_2_0(m)
 	InitElemSeg_3_0(m)
-	InitElemSeg_4_0(m)
 	InitElemSeg_5_0(m)
 	InitElemSeg_6_0(m)
 	InitElemSeg_7_0(m)
 	InitElemSeg_8_0(m)
-	InitElemSeg_9_0(m)
 	InitElemSeg_10_0(m)
-	InitElemSeg_11_0(m)
 	InitElemSeg_12_0(m)
 	InitElemSeg_13_0(m)
 	InitElemSeg_14_0(m)
@@ -162,17 +185,46 @@ func NewWithMemory(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, me
 	InitElemSeg_33_0(m)
 	InitElemSeg_34_0(m)
 	InitElemSeg_35_0(m)
-	InitElemSeg_35_1(m)
 	InitElemSeg_36_0(m)
-	InitElemSeg_36_1(m)
 	InitElemSeg_37_0(m)
-	InitElemSeg_37_1(m)
-	InitElemSeg_37_2(m)
 	InitElemSeg_38_0(m)
-	InitElemSeg_38_1(m)
-	InitElemSeg_38_2(m)
-	InitElemSeg_38_3(m)
-	m.DataEnd = 11203363
+	InitElemSeg_39_0(m)
+	InitElemSeg_40_0(m)
+	InitElemSeg_41_0(m)
+	InitElemSeg_42_0(m)
+	InitElemSeg_43_0(m)
+	InitElemSeg_44_0(m)
+	InitElemSeg_45_0(m)
+	InitElemSeg_46_0(m)
+	InitElemSeg_47_0(m)
+	InitElemSeg_48_0(m)
+	InitElemSeg_49_0(m)
+	InitElemSeg_50_0(m)
+	InitElemSeg_51_0(m)
+	InitElemSeg_52_0(m)
+	InitElemSeg_53_0(m)
+	InitElemSeg_54_0(m)
+	InitElemSeg_55_0(m)
+	InitElemSeg_56_0(m)
+	InitElemSeg_57_0(m)
+	InitElemSeg_58_0(m)
+	InitElemSeg_59_0(m)
+	InitElemSeg_60_0(m)
+	InitElemSeg_60_1(m)
+	InitElemSeg_61_0(m)
+	InitElemSeg_61_1(m)
+	InitElemSeg_62_0(m)
+	InitElemSeg_62_1(m)
+	InitElemSeg_63_0(m)
+	InitElemSeg_63_1(m)
+	InitElemSeg_63_2(m)
+	InitElemSeg_63_3(m)
+	InitElemSeg_63_4(m)
+	InitElemSeg_64_0(m)
+	InitElemSeg_64_1(m)
+	InitElemSeg_64_2(m)
+	InitElemSeg_64_3(m)
+	m.DataEnd = 12620131
 	return m
 }
 func NewFromSnapshot(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, memory []byte, memSize uint64, globals []uint64) *base.Module {
@@ -197,18 +249,15 @@ func NewFromSnapshot(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, 
 	m.Memory = base.AdoptCallerMemory(m, memory, memSize, false)
 	m.MemSize.Store(memSize)
 	m.M = unsafe.Pointer(unsafe.SliceData(m.Memory))
-	m.T0 = make([]any, 3907)
+	m.T0 = make([]any, 6097)
 	m.G0 = int32(8388608)
 	InitElemSeg_2_0(m)
 	InitElemSeg_3_0(m)
-	InitElemSeg_4_0(m)
 	InitElemSeg_5_0(m)
 	InitElemSeg_6_0(m)
 	InitElemSeg_7_0(m)
 	InitElemSeg_8_0(m)
-	InitElemSeg_9_0(m)
 	InitElemSeg_10_0(m)
-	InitElemSeg_11_0(m)
 	InitElemSeg_12_0(m)
 	InitElemSeg_13_0(m)
 	InitElemSeg_14_0(m)
@@ -233,38 +282,80 @@ func NewFromSnapshot(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, 
 	InitElemSeg_33_0(m)
 	InitElemSeg_34_0(m)
 	InitElemSeg_35_0(m)
-	InitElemSeg_35_1(m)
 	InitElemSeg_36_0(m)
-	InitElemSeg_36_1(m)
 	InitElemSeg_37_0(m)
-	InitElemSeg_37_1(m)
-	InitElemSeg_37_2(m)
 	InitElemSeg_38_0(m)
-	InitElemSeg_38_1(m)
-	InitElemSeg_38_2(m)
-	InitElemSeg_38_3(m)
-	m.DataEnd = 11203363
+	InitElemSeg_39_0(m)
+	InitElemSeg_40_0(m)
+	InitElemSeg_41_0(m)
+	InitElemSeg_42_0(m)
+	InitElemSeg_43_0(m)
+	InitElemSeg_44_0(m)
+	InitElemSeg_45_0(m)
+	InitElemSeg_46_0(m)
+	InitElemSeg_47_0(m)
+	InitElemSeg_48_0(m)
+	InitElemSeg_49_0(m)
+	InitElemSeg_50_0(m)
+	InitElemSeg_51_0(m)
+	InitElemSeg_52_0(m)
+	InitElemSeg_53_0(m)
+	InitElemSeg_54_0(m)
+	InitElemSeg_55_0(m)
+	InitElemSeg_56_0(m)
+	InitElemSeg_57_0(m)
+	InitElemSeg_58_0(m)
+	InitElemSeg_59_0(m)
+	InitElemSeg_60_0(m)
+	InitElemSeg_60_1(m)
+	InitElemSeg_61_0(m)
+	InitElemSeg_61_1(m)
+	InitElemSeg_62_0(m)
+	InitElemSeg_62_1(m)
+	InitElemSeg_63_0(m)
+	InitElemSeg_63_1(m)
+	InitElemSeg_63_2(m)
+	InitElemSeg_63_3(m)
+	InitElemSeg_63_4(m)
+	InitElemSeg_64_0(m)
+	InitElemSeg_64_1(m)
+	InitElemSeg_64_2(m)
+	InitElemSeg_64_3(m)
+	m.DataEnd = 12620131
 	base.RestoreGlobals(m, globals)
 	return m
 }
 func initData_0(m *base.Module) {
 	wasm2goData_data_bin := initialImage()
-	copy(m.Memory[8388608:], wasm2goData_data_bin[0:774905])
-	copy(m.Memory[9164564:], wasm2goData_data_bin[774905:785118])
-	copy(m.Memory[9176020:], wasm2goData_data_bin[785118:791627])
-	copy(m.Memory[9183556:], wasm2goData_data_bin[791627:886012])
-	copy(m.Memory[9279004:], wasm2goData_data_bin[886012:889053])
-	copy(m.Memory[9283132:], wasm2goData_data_bin[889053:900646])
-	copy(m.Memory[9296044:], wasm2goData_data_bin[900646:904547])
-	copy(m.Memory[9301308:], wasm2goData_data_bin[904547:918560])
-	copy(m.Memory[9316528:], wasm2goData_data_bin[918560:918601])
-	copy(m.Memory[9318124:], wasm2goData_data_bin[918601:920022])
-	copy(m.Memory[9322012:], wasm2goData_data_bin[920022:922391])
-	copy(m.Memory[9326060:], wasm2goData_data_bin[922391:924160])
-	copy(m.Memory[9329372:], wasm2goData_data_bin[924160:938989])
-	copy(m.Memory[9345240:], wasm2goData_data_bin[938989:963786])
-	copy(m.Memory[9371124:], wasm2goData_data_bin[963786:979943])
-	copy(m.Memory[9389112:], wasm2goData_data_bin[979943:2794194])
+	copy(m.Memory[8388608:], wasm2goData_data_bin[0:968585])
+	copy(m.Memory[9358244:], wasm2goData_data_bin[968585:978798])
+	copy(m.Memory[9369700:], wasm2goData_data_bin[978798:985307])
+	copy(m.Memory[9377236:], wasm2goData_data_bin[985307:1062700])
+	copy(m.Memory[9455692:], wasm2goData_data_bin[1062700:1065741])
+	copy(m.Memory[9459820:], wasm2goData_data_bin[1065741:1077334])
+	copy(m.Memory[9472732:], wasm2goData_data_bin[1077334:1081235])
+	copy(m.Memory[9477996:], wasm2goData_data_bin[1081235:1095248])
+	copy(m.Memory[9493216:], wasm2goData_data_bin[1095248:1095289])
+	copy(m.Memory[9494812:], wasm2goData_data_bin[1095289:1096710])
+	copy(m.Memory[9498700:], wasm2goData_data_bin[1096710:1099079])
+	copy(m.Memory[9502748:], wasm2goData_data_bin[1099079:1100848])
+	copy(m.Memory[9506060:], wasm2goData_data_bin[1100848:1115677])
+	copy(m.Memory[9521928:], wasm2goData_data_bin[1115677:1140474])
+	copy(m.Memory[9547812:], wasm2goData_data_bin[1140474:1156631])
+	copy(m.Memory[9565800:], wasm2goData_data_bin[1156631:2481539])
+	copy(m.Memory[10892148:], wasm2goData_data_bin[2481539:2514303])
+	copy(m.Memory[10929808:], wasm2goData_data_bin[2514303:2909927])
+	copy(m.Memory[11330637:], wasm2goData_data_bin[2909927:2950601])
+	copy(m.Memory[11373164:], wasm2goData_data_bin[2950601:2954460])
+	copy(m.Memory[11378304:], wasm2goData_data_bin[2954460:2956775])
+	copy(m.Memory[11381648:], wasm2goData_data_bin[2956775:2957966])
+	copy(m.Memory[11384348:], wasm2goData_data_bin[2957966:2959193])
+	copy(m.Memory[11386608:], wasm2goData_data_bin[2959193:4073270])
+	copy(m.Memory[12502078:], wasm2goData_data_bin[4073270:4086952])
+	copy(m.Memory[12518482:], wasm2goData_data_bin[4086952:4105873])
+	copy(m.Memory[12540577:], wasm2goData_data_bin[4105873:4130694])
+	copy(m.Memory[12569867:], wasm2goData_data_bin[4130694:4159912])
+	copy(m.Memory[12603797:], wasm2goData_data_bin[4159912:4176246])
 }
 
 // InstallDataSegments copies the module's active data segments into

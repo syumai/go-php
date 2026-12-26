@@ -132,3 +132,68 @@ func TestImage(t *testing.T) {
 		})
 	}
 }
+
+func TestTemporaryFile(t *testing.T) {
+	ctx := t.Context()
+	for _, cfg := range []php.Config{{Root: t.TempDir()}, {FS: fstest.MapFS{}}} {
+		rt, err := php.NewWithConfig(ctx, cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer rt.Close(ctx)
+		r, err := rt.Run(ctx, `<?php
+ mkdir('/cache');
+ $a=tempnam('/cache','view');
+ $b=tempnam('/cache','view');
+ if ($a===$b || dirname($a)!=='/cache' || dirname($b)!=='/cache') throw new Exception('bad temporary path');
+ file_put_contents($a, 'compiled');
+ rename($a, '/cache/view.php');
+ echo file_get_contents('/cache/view.php');
+ unlink($b);`)
+		if err != nil || r.Status != 0 || r.Stdout != "compiled" || r.Stderr != "" {
+			t.Fatalf("%+v %v", r, err)
+		}
+	}
+}
+
+func TestCLIStandardStreams(t *testing.T) {
+	ctx := t.Context()
+	var output strings.Builder
+	rt, err := php.NewWithConfig(ctx, php.Config{
+		Env: []string{"GPHP_CLI=1"}, Stdin: strings.NewReader("hello"), Stdout: &output,
+		FS: fstest.MapFS{"bin/tool": {Data: []byte(`#!/usr/bin/env php
+<?php
+fclose(fopen("php://stdin","r"));
+fclose(fopen("php://stdout","w"));
+file_put_contents("php://stdout",stream_get_contents(STDIN));
+echo "done";`)}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rt.Close(ctx)
+	got, err := rt.RunFile(ctx, "bin/tool")
+	if err != nil || got.Status != 0 || got.Stderr != "" || got.Stdout != "done" || output.String() != "hello" {
+		t.Fatalf("%+v output=%q err=%v", got, output.String(), err)
+	}
+}
+
+func TestPrepend(t *testing.T) {
+	ctx := t.Context()
+	rt, err := php.New(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rt.Close(ctx)
+	for _, doc := range []string{"<?php $n=1; ?>", "<?php $n++; ?>"} {
+		if err := rt.Prepend(doc); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for range 2 {
+		result, err := rt.Run(ctx, "<?= $n ?>")
+		if err != nil || result.Stdout != "2" {
+			t.Fatalf("%+v %v", result, err)
+		}
+	}
+}

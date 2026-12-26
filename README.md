@@ -4,11 +4,11 @@
 
 **Embed PHP 8.6 in a Go program and ship a single binary.**
 
-[php-wasm](https://github.com/syumai/php-wasm/tree/20f9675) builds the PHP 8.6.1
+[php-wasm](https://github.com/syumai/php-wasm/tree/dbe7e94) builds the PHP 8.6.1
 C sources for WASI with Wasmify. [wasm2go](https://github.com/goccy/wasm2go/tree/v0.9.1)
 translates the interpreter into Go packages. This module includes the generated
-code and initial memory image. It has no external Go dependencies and runs
-without cgo, a PHP installation or a WebAssembly runtime.
+code and initial memory image. The core package runs without cgo, a PHP installation
+or a WebAssembly runtime. The CLI and optional phpintl package use golang.org/x/text.
 
 ## Highlights
 
@@ -67,6 +67,51 @@ func openShop(ctx context.Context) (*php.Runtime, error) {
 }
 ```
 
+
+### Serve a front controller with net/http
+
+Use `github.com/syumai/go-php/phphttp` to mount the same request adapter
+as `gphp http` on your own server.
+
+```go
+rt, err := php.NewWithConfig(ctx, php.Config{Root: "examples/shop"})
+if err != nil {
+    return err
+}
+defer rt.Close(ctx)
+
+mux := http.NewServeMux()
+mux.Handle("/", phphttp.Handler(rt, "public/index.php"))
+return http.ListenAndServe("127.0.0.1:8080", mux)
+```
+
+The handler forwards query strings, URL-encoded forms, cookies and headers.
+Read raw payloads including JSON from `php://input`. Bodies larger than 2 MiB
+receive HTTP 413.
+It uses the low-level callback for response metadata. Named Go bindings
+are unavailable in this handler. See [HTTP limitations](#http-and-container-builds).
+
+### Add locale-aware string comparison
+
+The optional [phpintl](./phpintl) package exposes a subset of Collator in
+`Run` and `RunFile`. Enable it once on a runtime before starting requests.
+
+```go
+if err := phpintl.EnableCollation(rt); err != nil {
+    return err
+}
+result, err := rt.Run(ctx, `<?= collator_create("de_DE")->compare("Ö", "Z") ?>`)
+```
+
+Use the constructor, `Collator::create`, `Collator::compare`, `collator_create`
+and `collator_compare` for Unicode comparisons. The Go implementation uses
+x/text locale tables. Ordering may differ from ICU. Empty and C locales use
+the Unicode root order. PHP still reports ext-intl as unavailable.
+
+This helper uses `Runtime.Bind` and `Runtime.Prepend`. Prepend registers a PHP
+document to run before each script, after the generated Go bindings. End
+the document with `?>`. Sessions, RunWithHost and phphttp bypass these
+bindings and prepended documents.
 
 ### Share a read-only application across requests
 
@@ -221,6 +266,9 @@ A runtime without bindings exposes no callback through `Run`.
   to recover explicit PHP exit codes. Timeouts and runtime failures
   return Go errors.
 - The default WASI configuration exposes no host files or environment variables.
+  PHP includes filter, mbstring (without mbregex), DOM, XML, SimpleXML,
+  XMLReader, XMLWriter, Phar, session, zlib, BCMath and GD with PNG support. WASI getrusage exposes
+  emulated user and system time fields only.
   Fibers, OPcache, dynamic extensions, networking and subprocesses are unavailable.
   This experimental build has not been audited for running untrusted code.
 
@@ -242,6 +290,7 @@ gphp build -o hello examples/shop/public/index.php
 
 gphp run -timeout 5s examples/shop/public/index.php Ada
 gphp run -r 'echo PHP_VERSION, PHP_EOL;'
+gphp run -collation -r 'echo collator_create("sv_SE")->compare("Ö", "Z");'
 echo '<?php echo 42;' | gphp run -
 GOOS=linux GOARCH=amd64 gphp build -o hello-linux examples/shop/public/index.php
 ```
@@ -321,7 +370,7 @@ docker run --rm -p 8080:8080 hello-web:local
 The experimental HTTP server routes every request to the front controller.
 It maps query strings, URL-encoded forms (up to 2 MiB), cookies and request
 headers to PHP and returns status, headers and output. Serve static files
-separately. Multipart uploads, php://input and response streaming are unsupported.
+separately. Multipart file parsing and response streaming are unsupported.
 Image builds use Docker and a non-root scratch image for Linux amd64 or arm64.
 Use -push to publish to a registry.
 
@@ -388,6 +437,16 @@ tracking. These PHP 8.5.0 measurements exclude memory mapped for the guest.
 | Loop, 10,000 iterations | 67.81 KiB |
 | Recursive Fibonacci(18) | 67.82 KiB |
 | Echo 42 after a 1 MiB comment | 1.074 MiB |
+
+### gphp build and startup (PHP 8.6.1)
+
+The CLI with GD, XML, mbstring, BCMath and the other extensions listed
+above takes **8.805 s** to build with a fresh Go cache on an Apple M2 Pro
+(Go 1.27.5, darwin/arm64, CGO_ENABLED=0). An unchanged rebuild takes 94 ms.
+The default binary is 49,217,410 bytes and the stripped binary is 33,295,714
+bytes. The stripped command takes 25.335 ms to start, print 42 and exit.
+These are medians of three builds and 30 launches. [Raw measurements](benchmarks/gphp-8.6.1.txt)
+exclude the PHP to Wasm and Wasm to Go translation steps.
 
 ### Earlier resource footprint measurements (PHP 8.5.0)
 
@@ -476,4 +535,4 @@ The vet target disables that check only for the generated wasm2go packages.
 ## License
 
 This product includes PHP software, freely available from https://www.php.net/.
-See LICENSE.php, LICENSE.wasmify and LICENSE.wasm2go.
+See NOTICE.php.txt and the LICENSE.* files for third-party notices.

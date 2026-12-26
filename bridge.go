@@ -58,9 +58,26 @@ func (r *Runtime) Bind(name string, fn GoFunc) error {
 	return nil
 }
 
+// Prepend registers a PHP document to execute before subsequent Run and
+// RunFile calls, in registration order. Close the PHP tag before returning
+// to the next document. RunWithHost and sessions bypass this prelude.
+func (r *Runtime) Prepend(document string) error {
+	if err := checkSource(document); err != nil {
+		return err
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if err := r.lifetime.Err(); err != nil {
+		return err
+	}
+	r.prepend += document
+	return nil
+}
+
 func (r *Runtime) runBound(ctx context.Context, source string) (Result, error) {
 	r.mu.RLock()
 	funcs := maps.Clone(r.funcs)
+	source = r.prepend + source
 	r.mu.RUnlock()
 	if len(funcs) == 0 {
 		return r.RunWithHost(ctx, source, nil)

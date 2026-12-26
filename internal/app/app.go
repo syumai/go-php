@@ -13,14 +13,15 @@ import (
 	"strings"
 
 	php "github.com/syumai/go-php"
+	"github.com/syumai/go-php/phpintl"
 )
 
 type Spec struct {
-	Entry                         string
-	HTTP, Test, Verbose, ReadOnly bool
-	Addr                          string
-	Jobs                          int
-	Tests                         []string
+	Entry                                    string
+	HTTP, Test, Verbose, ReadOnly, Collation bool
+	Addr                                     string
+	Jobs                                     int
+	Tests                                    []string
 }
 
 func Main(data, config string) {
@@ -59,7 +60,7 @@ func cliConfig() php.Config {
 	return php.Config{Env: append(os.Environ(), "GPHP_CLI=1"), Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr}
 }
 
-func Eval(ctx context.Context, root, code string, args []string) (int, error) {
+func (s Spec) Eval(ctx context.Context, root, code string, args []string) (int, error) {
 	c := cliConfig()
 	c.Root = root
 	rt, err := php.NewWithConfig(ctx, c)
@@ -67,6 +68,11 @@ func Eval(ctx context.Context, root, code string, args []string) (int, error) {
 		return 1, err
 	}
 	defer rt.Close(ctx)
+	if s.Collation {
+		if err := phpintl.EnableCollation(rt); err != nil {
+			return 1, err
+		}
+	}
 	var b strings.Builder
 	b.WriteString("<?php $argv=['-',")
 	for _, v := range args {
@@ -104,6 +110,11 @@ func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []stri
 		return 1, err
 	}
 	defer rt.Close(ctx)
+	if s.Collation {
+		if err := phpintl.EnableCollation(rt); err != nil {
+			return 1, err
+		}
+	}
 	switch {
 	case s.HTTP:
 		if len(args) > 0 {

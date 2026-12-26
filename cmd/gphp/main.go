@@ -52,7 +52,7 @@ func run(args []string) (int, error) {
 		fmt.Println(usage)
 		return 0, nil
 	case "version", "-v":
-		return app.Eval(ctx, ".", "<?= 'PHP ', PHP_VERSION, PHP_EOL ?>", nil)
+		return spec.Eval(ctx, ".", "<?= 'PHP ', PHP_VERSION, PHP_EOL ?>", nil)
 	case "clean":
 		if len(args) != 1 || args[0] != "-modcache" {
 			return 2, fmt.Errorf("expected clean -modcache")
@@ -94,6 +94,9 @@ func run(args []string) (int, error) {
 		f.BoolVar(&push, "push", false, "push the built image")
 		f.BoolVar(&spec.HTTP, "http", false, "package an HTTP server")
 	}
+	if !spec.HTTP && command != "image" {
+		f.BoolVar(&spec.Collation, "collation", false, "enable locale-aware Collator comparison via Go x/text")
+	}
 	var timeout time.Duration
 	var compile bool
 	if command == "build" || command == "test" {
@@ -129,7 +132,7 @@ func run(args []string) (int, error) {
 			*root = "."
 		}
 		if code != "" {
-			return app.Eval(ctx, *root, "<?php "+code, args)
+			return spec.Eval(ctx, *root, "<?php "+code, args)
 		}
 		if len(args) == 0 || args[0] == "-" {
 			if len(args) > 0 {
@@ -139,7 +142,7 @@ func run(args []string) (int, error) {
 			if err != nil {
 				return 1, err
 			}
-			return app.Eval(ctx, *root, string(b), args)
+			return spec.Eval(ctx, *root, string(b), args)
 		}
 	}
 	if spec.Test {

@@ -10,7 +10,7 @@ import (
 
 // Run uses the generated service transport on a request-local Module.
 // The generated package-level PhpRun uses a shared interpreter and host WASI.
-func Run(ctx context.Context, source string, call func(context.Context, string) (string, error)) (result string, err error) {
+func Run(ctx context.Context, opts RequestOptions, source string, call func(context.Context, string) (string, error)) (result string, err error) {
 	defer func() {
 		if trap := recover(); trap != nil {
 			err = fmt.Errorf("PHP guest trap: %v", trap)
@@ -19,9 +19,16 @@ func Run(ctx context.Context, source string, call func(context.Context, string) 
 			err = ctx.Err()
 		}
 	}()
-	cfg := base.WASIConfig{}
+	cfg := base.WASIConfig{Env: opts.Env, Stdin: opts.Stdin, Stdout: opts.Stdout, Stderr: opts.Stderr}
+	if opts.FS != nil || opts.Root != "" || call != nil {
+		cfg.FS, err = opts.mount(ctx)
+		if err != nil {
+			return "", err
+		}
+		defer cfg.FS.Close()
+	}
 	if call != nil {
-		host := &hostFS{MemFS: base.NewMemFS(), ctx: ctx, call: call}
+		host := &hostFS{FS: cfg.FS, transport: base.NewMemFS(), ctx: ctx, call: call}
 		cfg.FS = host
 		defer func() {
 			if host.err != nil {

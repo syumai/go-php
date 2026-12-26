@@ -11,15 +11,16 @@ import (
 // hostFS is private to one PHP request. Opening the response synchronously
 // dispatches the last binary request without exposing any host paths.
 type hostFS struct {
-	*base.MemFS
-	ctx  context.Context
-	call func(context.Context, string) (string, error)
-	err  error
+	base.FS
+	transport *base.MemFS
+	ctx       context.Context
+	call      func(context.Context, string) (string, error)
+	err       error
 }
 
 func (h *hostFS) OpenFile(name string, flag int, perm os.FileMode) (base.File, error) {
 	if name != "go-request" && name != "go-response" {
-		return nil, os.ErrPermission
+		return h.FS.OpenFile(name, flag, perm)
 	}
 	if name == "go-response" {
 		if flag&(os.O_WRONLY|os.O_RDWR) != 0 {
@@ -33,11 +34,11 @@ func (h *hostFS) OpenFile(name string, flag int, perm os.FileMode) (base.File, e
 			return nil, h.err
 		}
 	}
-	return h.MemFS.OpenFile(name, flag, perm)
+	return h.transport.OpenFile(name, flag, perm)
 }
 
 func (h *hostFS) dispatch() error {
-	f, err := h.MemFS.OpenFile("go-request", os.O_RDONLY, 0)
+	f, err := h.transport.OpenFile("go-request", os.O_RDONLY, 0)
 	if err != nil {
 		return err
 	}
@@ -56,5 +57,5 @@ func (h *hostFS) dispatch() error {
 	if err != nil {
 		return err
 	}
-	return h.WriteFile("go-response", []byte(reply), 0600)
+	return h.transport.WriteFile("go-response", []byte(reply), 0600)
 }

@@ -5,6 +5,9 @@ import (
 	"context"
 	"encoding/binary"
 	"errors"
+	"io"
+	"io/fs"
+	"slices"
 	"strings"
 	"sync"
 
@@ -14,6 +17,7 @@ import (
 // Runtime controls the lifetime of independent PHP requests.
 // Run and Close may be called concurrently.
 type Runtime struct {
+	opts     internal.RequestOptions
 	lifetime context.Context
 	close    context.CancelFunc
 	mu       sync.RWMutex
@@ -31,11 +35,33 @@ var ErrOutputLimit = errors.New("PHP output limit exceeded")
 
 // New creates a runtime without requiring an installed PHP or Wasm runtime.
 func New(ctx context.Context) (*Runtime, error) {
+	return NewWithConfig(ctx, Config{})
+}
+
+// Config exposes only explicitly supplied resources to PHP. Set at most one
+// of Root (a writable host directory) and FS (copied anew per request).
+// Env contains KEY=value strings. Streams serve raw WASI file descriptors.
+// Synchronize shared streams when running concurrent requests.
+type Config struct {
+	Root           string
+	FS             fs.FS
+	Env            []string
+	Stdin          io.Reader
+	Stdout, Stderr io.Writer
+}
+
+// NewWithConfig creates a runtime with an application mounted at /.
+func NewWithConfig(ctx context.Context, c Config) (*Runtime, error) {
+	if c.Root != "" && c.FS != nil {
+		return nil, errors.New("set either Root or FS")
+	}
+	c.Env = slices.Clone(c.Env)
+
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	lifetime, cancel := context.WithCancel(context.Background())
-	return &Runtime{lifetime:lifetime, close:cancel}, nil
+	return &Runtime{opts: internal.RequestOptions(c), lifetime: lifetime, close: cancel}, nil
 }
 
 // Close cancels active requests and prevents new requests.
@@ -75,7 +101,7 @@ func (r *Runtime) RunWithHost(ctx context.Context, source string, call func(cont
     return $value;
 } ?>` + source
 	}
-	data, err := internal.Run(ctx, source, call)
+	data, err := internal.Run(ctx, r.opts, source, call)
 	if err != nil {
 		return Result{}, err
 	}

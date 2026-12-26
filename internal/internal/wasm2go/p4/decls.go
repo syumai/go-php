@@ -394,7 +394,7 @@ func gcasmFwdFn4404(a0 *base.Module, a1 int32, a2 int32) int32 {
 	return gcasmLNgcasmFwdFn4404(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn4405 github.com/syumai/go-php/internal/internal/wasm2go/p34.Fn4405
+//go:linkname gcasmLNgcasmFwdFn4405 github.com/syumai/go-php/internal/internal/wasm2go/p27.Fn4405
 func gcasmLNgcasmFwdFn4405(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32)
 
 func gcasmFwdFn4405(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) {
@@ -506,7 +506,7 @@ func gcasmFwdFn479(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) {
 	gcasmLNgcasmFwdFn479(a0, a1, a2, a3, a4)
 }
 
-//go:linkname gcasmLNgcasmFwdFn4825 github.com/syumai/go-php/internal/internal/wasm2go/p31.Fn4825
+//go:linkname gcasmLNgcasmFwdFn4825 github.com/syumai/go-php/internal/internal/wasm2go/p36.Fn4825
 func gcasmLNgcasmFwdFn4825(a0 *base.Module, a1 int32) int32
 
 func gcasmFwdFn4825(a0 *base.Module, a1 int32) int32 {
@@ -835,7 +835,7 @@ func gcasmFwdFn743(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
 	gcasmLNgcasmFwdFn743(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn744 github.com/syumai/go-php/internal/internal/wasm2go/p38.Fn744
+//go:linkname gcasmLNgcasmFwdFn744 github.com/syumai/go-php/internal/internal/wasm2go/p34.Fn744
 func gcasmLNgcasmFwdFn744(a0 *base.Module, a1 int32) int32
 
 func gcasmFwdFn744(a0 *base.Module, a1 int32) int32 {

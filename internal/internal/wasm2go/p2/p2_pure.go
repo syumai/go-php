@@ -23255,7 +23255,7 @@ xX:
 	*(*int32)(unsafe.Add(a, uint32(d)+32)) = yq
 	alC = *(*int32)(unsafe.Add(a, _consts[14]))
 	m.StepsLeft = c - 1
-	alD = Fn515(m, alC, 0, 8572642, d+32)
+	alD = Fn515(m, alC, 0, 8572647, d+32)
 	a = m.M
 	c = m.StepsLeft
 	alE = m.ExcPending
@@ -29976,7 +29976,7 @@ t:
 	}
 w:
 	m.StepsLeft = a - 1
-	Fn664(m, 3, 8571624, 0)
+	Fn664(m, 3, 8571629, 0)
 	b = m.M
 	a = m.StepsLeft
 	aP = m.ExcPending
@@ -30100,7 +30100,7 @@ u:
 		goto j
 	}
 	m.StepsLeft = a - 1
-	Fn664(m, 3, 8571624, 0)
+	Fn664(m, 3, 8571629, 0)
 	b = m.M
 	a = m.StepsLeft
 	aO = m.ExcPending

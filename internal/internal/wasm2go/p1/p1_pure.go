@@ -668,7 +668,7 @@ func Fn4970(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5
 	if l1|l2 != 0 {
 		goto gP
 	}
-	i2 = 8595725
+	i2 = 8595730
 gQ:
 	if i2 == 0 {
 		i0 = ae2

@@ -4,7 +4,7 @@
 
 **Embed PHP 8.6 in a Go program and ship a single binary.**
 
-[php-wasm](https://github.com/syumai/php-wasm/tree/0c2f562) builds the PHP 8.6.1
+[php-wasm](https://github.com/syumai/php-wasm/tree/1378688) builds the PHP 8.6.1
 C sources for WASI with Wasmify. [wasm2go](https://github.com/goccy/wasm2go/tree/v0.9.1)
 translates the interpreter into Go packages. This module includes the generated
 code and initial memory image. It has no external Go dependencies and runs
@@ -23,10 +23,143 @@ Requires Go 1.25 or later. Go 1.27.5 is recommended for faster builds.
 
 ```sh
 go get github.com/syumai/go-php
-go install github.com/syumai/go-php/cmd/go-php@latest
+go install github.com/syumai/go-php/cmd/gphp@latest
 ```
 
+## The gphp command
+
+Inspired by [go-perl's gperl](https://github.com/goccy/go-perl), gphp runs a
+project from disk and builds a standalone executable from the same entry point.
+Try the [sample application](examples/shop) from this checkout.
+
+```sh
+gphp version
+gphp run examples/shop/public/index.php Ada   # Hello, Ada!
+gphp build -o hello examples/shop/public/index.php
+./hello Grace                                # Hello, Grace!
+
+gphp run -r 'echo PHP_VERSION, PHP_EOL;'
+echo '<?php echo 42;' | gphp run -
+GOOS=linux GOARCH=amd64 gphp build -o hello-linux examples/shop/public/index.php
+```
+
+The nearest composer.json sets the application root. Without one, gphp uses
+the script's directory, or its parent for a public/ entry point. Set
+`-root ./project` to override it. The script argument is relative to your shell.
+The mounted root is PHP's working directory, `/`. The CLI inherits the environment
+and supports positional arguments, standard streams and integer exit codes.
+
+Builds use the Go toolchain and the installed gphp module version. From a
+checkout, use `make gphp` or set GPHP_MODULE_DIR to the checkout's absolute path.
+The executable embeds a compressed project tree including vendor/, templates
+and assets. It needs no PHP, Composer, Go or source directory at runtime.
+Each request expands the archive into a fresh writable memory filesystem.
+Use disk mode for persistent writes.
+
+**Check the application root before sharing a build.** Files are recoverable
+from the binary. The packager skips the output file, .git, .ssh, node_modules,
+.env*, auth.json, `*.key`, `*.pem` and .gphpignore. Symlinks and special files
+are rejected. Add exclusions to .gphpignore using one root-relative Go
+`path.Match` pattern per line. A matching directory excludes its entire tree.
+Lines starting with # are comments. For example:
+
+```text
+storage/logs
+config/local.php
+tests/*.json
+```
+
+### Composer and tests
+
+```sh
+gphp get psr/log       # composer require psr/log
+gphp mod tidy          # composer update
+gphp mod download      # composer install
+gphp clean -modcache   # composer clear-cache
+```
+
+Only these dependency commands require a local Composer installation. Run them
+in the project directory before building. gphp uses the existing vendor/ tree
+and never runs install scripts implicitly. Dependencies must work with the
+extensions in the embedded PHP build.
+
+```sh
+gphp test -root examples/shop -v -j 2
+gphp test -root examples/shop -c -o shop.test
+./shop.test -v
+```
+
+Test paths are relative to -root (default current directory). Pass scripts
+explicitly or discover `*Test.php`, `*.test.php` and `test_*.php` in tests/.
+Each file runs as a standalone script. A nonzero exit fails the test.
+For a framework runner, use its PHP entry point, e.g. `gphp run vendor/bin/phpunit`
+if its required extensions are available.
+
+### HTTP and container builds
+
+```sh
+gphp http run -addr localhost:8080 examples/shop/public/index.php
+# In another shell
+curl 'http://localhost:8080/?name=Ada'
+
+gphp http build -o server examples/shop/public/index.php
+./server -addr localhost:8081
+
+gphp image build -t hello:local examples/shop/public/index.php
+docker run --rm hello:local Grace
+gphp image build -http -t hello-web:local examples/shop/public/index.php
+docker run --rm -p 8080:8080 hello-web:local
+```
+
+The experimental HTTP server routes every request to the front controller.
+It maps query strings, URL-encoded forms (up to 2 MiB), cookies and request
+headers to PHP and returns status, headers and output. Serve static files
+separately. Multipart uploads, php://input and response streaming are unsupported.
+Image builds use Docker and a non-root scratch image for Linux amd64 or arm64.
+Use -push to publish to a registry.
+
 ## Synopsis
+
+### Run an application directory
+
+```go
+rt, err := php.NewWithConfig(ctx, php.Config{
+    Root: "examples/shop",
+    Env: []string{"APP_ENV=development"},
+})
+if err != nil {
+    return err
+}
+defer rt.Close(ctx)
+
+result, err := rt.RunFile(ctx, "public/index.php", "Ada")
+if err != nil {
+    return err
+}
+fmt.Print(result.Stdout) // Hello, Ada!
+```
+
+RunFile loads the entry script with require, so strict_types, namespaces,
+`__DIR__`, `__FILE__`, relative includes and Composer autoloading work across
+files. Use Bind on the same runtime to call Go from application files.
+The names /go-request and /go-response are reserved while callbacks are active.
+
+Root exposes a **writable** host directory. To use an embedded filesystem in
+your own Go program, supply FS instead. Select its root with fs.Sub.
+
+```go
+//go:embed all:examples/shop
+var project embed.FS
+
+func openShop(ctx context.Context) (*php.Runtime, error) {
+    files, err := fs.Sub(project, "examples/shop")
+    if err != nil {
+        return nil, err
+    }
+    return php.NewWithConfig(ctx, php.Config{FS: files})
+}
+```
+
 
 ### Render a PHP document with a deadline
 
@@ -114,10 +247,10 @@ A callback error fails the request. The callback must honor context cancellation
 Only use trusted PHP with this API. The function is prepended to the document,
 so use scripts without a leading namespace or strict_types declaration.
 Two private in-memory WASI files carry the request and reply. The callback
-can be invoked by direct file operations too. No host filesystem is mounted.
+can be invoked by direct file operations too. The default runtime mounts no host filesystem.
 A runtime without bindings exposes no callback through `Run`.
 
-### Use the command line
+### Use the legacy document command
 
 From a checkout of this repository:
 
@@ -135,9 +268,9 @@ go run ./cmd/go-php -timeout 2s example.php
 - Include PHP opening tags. Source is limited to 16 MiB and cannot contain NUL.
   Output can contain binary data. Combined stdout and diagnostics over 8 MiB
   produce ErrOutputLimit. Linear memory is capped at 256 MiB per instance.
-- Check Result.Status and Stderr for syntax errors and exceptions. The embedding
-  status does not preserve the value of exit(n). Timeouts and runtime failures
-  return Go errors. The CLI defaults to a five-second deadline.
+- Check Result.Status and Stderr for syntax errors and exceptions. Use Result.ExitCode()
+  to recover explicit PHP exit codes. Timeouts and runtime failures
+  return Go errors. The legacy go-php command defaults to a five-second deadline.
 - The default WASI configuration exposes no host files or environment variables.
   Fibers, OPcache, dynamic extensions, networking and subprocesses are unavailable.
   This experimental build has not been audited for running untrusted code.
@@ -268,6 +401,7 @@ image in data.bin.gz is decompressed once and copied for each request.
 
 ```sh
 make test          # Test all packages with cgo disabled
+make test-gphp     # Run standalone binaries after removing the sample source copy
 make vet           # Check handwritten and generated code separately
 go test -race .    # Check concurrency and cancellation
 make bench-build   # Three cold builds, requires Python 3

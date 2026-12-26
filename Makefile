@@ -27,8 +27,12 @@ test:
 
 # wasm2go's goto-based control flow triggers unreachable in generated code.
 vet:
-	go vet . ./cmd/... ./internal
+	go vet . ./cmd/... ./internal ./internal/app
 	go vet -unreachable=false ./internal/internal/wasm2go/...
+
+.PHONY: gphp
+gphp:
+	CGO_ENABLED=0 go build $(GO_BUILD_FLAGS) -buildvcs=false -ldflags="-s -w" -o bin/gphp ./cmd/gphp
 
 .PHONY: build bench-build
 build:
@@ -45,3 +49,7 @@ bench:
 .PHONY: bench-compare
 bench-compare:
 	sh bench/run.sh
+
+.PHONY: test-gphp
+test-gphp: gphp
+	sh scripts/test-gphp.sh

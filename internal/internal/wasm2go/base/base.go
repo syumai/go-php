@@ -79,9 +79,6 @@ type Module struct {
 	ExcVals                [1]uint64
 	T0                     []any
 	G0                     int32
-	G1                     int32
-	G2                     int32
-	G3                     int32
 	Wasi_snapshot_preview1 Wasi_snapshot_preview1Imports
 	MemMu                  *sync.Mutex
 	MemSize                *atomic.Uint64
@@ -600,12 +597,6 @@ func F64_sqrt(x float64) float64 { return math.Sqrt(x) }
 
 func F32_eq(x, y float32) int32 {
 	if x == y {
-		return 1
-	}
-	return 0
-}
-func F32_ne(x, y float32) int32 {
-	if x != y {
 		return 1
 	}
 	return 0

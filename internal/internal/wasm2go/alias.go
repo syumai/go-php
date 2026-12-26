@@ -5,26 +5,26 @@ import (
 	_ "unsafe"
 )
 
-//go:linkname Fn36 github.com/syumai/go-php/internal/internal/wasm2go/p41.Fn36
-func Fn36(*base.Module)
+//go:linkname Fn35 github.com/syumai/go-php/internal/internal/wasm2go/p34.Fn35
+func Fn35(*base.Module)
 
-//go:linkname Fn37 github.com/syumai/go-php/internal/internal/wasm2go/p42.Fn37
-func Fn37(*base.Module, int32) int32
+//go:linkname Fn36 github.com/syumai/go-php/internal/internal/wasm2go/p37.Fn36
+func Fn36(*base.Module, int32) int32
 
-//go:linkname Fn38 github.com/syumai/go-php/internal/internal/wasm2go/p42.Fn38
-func Fn38(*base.Module, int32)
+//go:linkname Fn37 github.com/syumai/go-php/internal/internal/wasm2go/p37.Fn37
+func Fn37(*base.Module, int32)
 
-//go:linkname Fn39 github.com/syumai/go-php/internal/internal/wasm2go/p33.Fn39
-func Fn39(*base.Module, int32, int32) int64
+//go:linkname Fn38 github.com/syumai/go-php/internal/internal/wasm2go/p21.Fn38
+func Fn38(*base.Module, int32, int32) int64
 
-//go:linkname Fn54 github.com/syumai/go-php/internal/internal/wasm2go/p34.Fn54
-func Fn54(*base.Module, int32, int32) int64
+//go:linkname Fn48 github.com/syumai/go-php/internal/internal/wasm2go/p33.Fn48
+func Fn48(*base.Module, int32, int32) int64
 
-//go:linkname Fn57 github.com/syumai/go-php/internal/internal/wasm2go/p42.Fn57
-func Fn57(*base.Module) int32
+//go:linkname Fn50 github.com/syumai/go-php/internal/internal/wasm2go/p37.Fn50
+func Fn50(*base.Module) int32
 
-//go:linkname Fn58 github.com/syumai/go-php/internal/internal/wasm2go/p42.Fn58
-func Fn58(*base.Module)
+//go:linkname Fn51 github.com/syumai/go-php/internal/internal/wasm2go/p13.Fn51
+func Fn51(*base.Module)
 
 //go:linkname InitElemSeg_10_0 github.com/syumai/go-php/internal/internal/wasm2go/p10.InitElemSeg_10_0
 func InitElemSeg_10_0(m *base.Module)
@@ -86,6 +86,9 @@ func InitElemSeg_28_0(m *base.Module)
 //go:linkname InitElemSeg_29_0 github.com/syumai/go-php/internal/internal/wasm2go/p29.InitElemSeg_29_0
 func InitElemSeg_29_0(m *base.Module)
 
+//go:linkname InitElemSeg_2_0 github.com/syumai/go-php/internal/internal/wasm2go/p2.InitElemSeg_2_0
+func InitElemSeg_2_0(m *base.Module)
+
 //go:linkname InitElemSeg_30_0 github.com/syumai/go-php/internal/internal/wasm2go/p30.InitElemSeg_30_0
 func InitElemSeg_30_0(m *base.Module)
 
@@ -104,44 +107,32 @@ func InitElemSeg_34_0(m *base.Module)
 //go:linkname InitElemSeg_35_0 github.com/syumai/go-php/internal/internal/wasm2go/p35.InitElemSeg_35_0
 func InitElemSeg_35_0(m *base.Module)
 
+//go:linkname InitElemSeg_35_1 github.com/syumai/go-php/internal/internal/wasm2go/p35.InitElemSeg_35_1
+func InitElemSeg_35_1(m *base.Module)
+
 //go:linkname InitElemSeg_36_0 github.com/syumai/go-php/internal/internal/wasm2go/p36.InitElemSeg_36_0
 func InitElemSeg_36_0(m *base.Module)
+
+//go:linkname InitElemSeg_36_1 github.com/syumai/go-php/internal/internal/wasm2go/p36.InitElemSeg_36_1
+func InitElemSeg_36_1(m *base.Module)
+
+//go:linkname InitElemSeg_36_2 github.com/syumai/go-php/internal/internal/wasm2go/p36.InitElemSeg_36_2
+func InitElemSeg_36_2(m *base.Module)
+
+//go:linkname InitElemSeg_36_3 github.com/syumai/go-php/internal/internal/wasm2go/p36.InitElemSeg_36_3
+func InitElemSeg_36_3(m *base.Module)
+
+//go:linkname InitElemSeg_36_4 github.com/syumai/go-php/internal/internal/wasm2go/p36.InitElemSeg_36_4
+func InitElemSeg_36_4(m *base.Module)
+
+//go:linkname InitElemSeg_36_5 github.com/syumai/go-php/internal/internal/wasm2go/p36.InitElemSeg_36_5
+func InitElemSeg_36_5(m *base.Module)
 
 //go:linkname InitElemSeg_37_0 github.com/syumai/go-php/internal/internal/wasm2go/p37.InitElemSeg_37_0
 func InitElemSeg_37_0(m *base.Module)
 
-//go:linkname InitElemSeg_38_0 github.com/syumai/go-php/internal/internal/wasm2go/p38.InitElemSeg_38_0
-func InitElemSeg_38_0(m *base.Module)
-
-//go:linkname InitElemSeg_39_0 github.com/syumai/go-php/internal/internal/wasm2go/p39.InitElemSeg_39_0
-func InitElemSeg_39_0(m *base.Module)
-
-//go:linkname InitElemSeg_3_0 github.com/syumai/go-php/internal/internal/wasm2go/p3.InitElemSeg_3_0
-func InitElemSeg_3_0(m *base.Module)
-
-//go:linkname InitElemSeg_40_0 github.com/syumai/go-php/internal/internal/wasm2go/p40.InitElemSeg_40_0
-func InitElemSeg_40_0(m *base.Module)
-
-//go:linkname InitElemSeg_40_1 github.com/syumai/go-php/internal/internal/wasm2go/p40.InitElemSeg_40_1
-func InitElemSeg_40_1(m *base.Module)
-
-//go:linkname InitElemSeg_41_0 github.com/syumai/go-php/internal/internal/wasm2go/p41.InitElemSeg_41_0
-func InitElemSeg_41_0(m *base.Module)
-
-//go:linkname InitElemSeg_41_1 github.com/syumai/go-php/internal/internal/wasm2go/p41.InitElemSeg_41_1
-func InitElemSeg_41_1(m *base.Module)
-
-//go:linkname InitElemSeg_42_0 github.com/syumai/go-php/internal/internal/wasm2go/p42.InitElemSeg_42_0
-func InitElemSeg_42_0(m *base.Module)
-
-//go:linkname InitElemSeg_42_1 github.com/syumai/go-php/internal/internal/wasm2go/p42.InitElemSeg_42_1
-func InitElemSeg_42_1(m *base.Module)
-
-//go:linkname InitElemSeg_42_2 github.com/syumai/go-php/internal/internal/wasm2go/p42.InitElemSeg_42_2
-func InitElemSeg_42_2(m *base.Module)
-
-//go:linkname InitElemSeg_42_3 github.com/syumai/go-php/internal/internal/wasm2go/p42.InitElemSeg_42_3
-func InitElemSeg_42_3(m *base.Module)
+//go:linkname InitElemSeg_4_0 github.com/syumai/go-php/internal/internal/wasm2go/p4.InitElemSeg_4_0
+func InitElemSeg_4_0(m *base.Module)
 
 //go:linkname InitElemSeg_5_0 github.com/syumai/go-php/internal/internal/wasm2go/p5.InitElemSeg_5_0
 func InitElemSeg_5_0(m *base.Module)

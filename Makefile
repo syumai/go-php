@@ -1,4 +1,11 @@
 PHP_WASM ?= ../php-wasm
+
+# Go 1.25 spends minutes optimizing the large Go fallback in chunk p4.
+# Limit the workaround to this chunk and compiler series.
+ifneq ($(filter go1.25.%,$(shell go env GOVERSION)),)
+GO_BUILD_FLAGS := -gcflags='github.com/syumai/go-php/internal/internal/wasm2go/p4=-N -l'
+endif
+
 .PHONY: generate sync test vet
 
 generate:
@@ -7,7 +14,7 @@ generate:
 
 # Only replace the generator-owned paths. request.go is maintained here.
 sync:
-	test -f "$(PHP_WASM)/build/internal/internal/wasm2go/data.bin"
+	test -f "$(PHP_WASM)/build/internal/internal/wasm2go/data.bin.gz"
 	test -f "$(PHP_WASM)/build/internal/php.go"
 	rm -rf internal/internal/wasm2go
 	mkdir -p internal/internal
@@ -16,9 +23,16 @@ sync:
 	cd "$(PHP_WASM)" && shasum -a 256 php-wasi.wasm > "$(CURDIR)/php-wasi.sha256"
 
 test:
-	CGO_ENABLED=0 go test ./...
+	CGO_ENABLED=0 go test $(GO_BUILD_FLAGS) ./...
 
 # wasm2go's goto-based control flow triggers unreachable in generated code.
 vet:
 	go vet . ./cmd/... ./internal
 	go vet -unreachable=false ./internal/internal/wasm2go/...
+
+.PHONY: build bench-build
+build:
+	CGO_ENABLED=0 go build $(GO_BUILD_FLAGS) -buildvcs=false -ldflags="-s -w" -o bin/go-php ./cmd/go-php
+
+bench-build:
+	python3 scripts/bench-build.py

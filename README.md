@@ -1,15 +1,18 @@
 # go-php
 
-Go 1.25 以降で PHP 8.5.13-dev を実行する実験用ライブラリと CLI です。
-PHP、Node.js、cgo は不要です。
+PHP 8.5.0 の C ソースを [php-wasm](https://github.com/syumai/php-wasm/tree/50f56a4449f45f02bef1ed5007f2fb7329278e8c) で
+WASI 向けにビルドし、[wasm2go](https://github.com/goccy/wasm2go/tree/v0.9.1)
+で変換した Go ライブラリと CLI です。Go 1.25 以降で利用できます。
+生成コードと初期メモリデータを同梱しています。外部 Go モジュール、
+PHP、Wasm ランタイム、Node.js、cgo のインストールは不要です。
 
 ```sh
-echo '<?php echo 6 * 7;' | go run ./cmd/go-php
+echo '<?php echo PHP_VERSION, " ", 6 * 7;' | CGO_ENABLED=0 go run ./cmd/go-php
+# 8.5.0 42
 go run ./cmd/go-php -timeout 2s example.php
-CGO_ENABLED=0 go test ./...
 ```
 
-## Go から呼ぶ
+## Go API
 
 ```go
 package main
@@ -38,38 +41,38 @@ func main() {
 }
 ```
 
-New は Wasm をコンパイルするため初回に数秒かかります。同じ Runtime を再利用できます。
-Run ごとに新しいインスタンスを作成し、並行実行時も PHP の変数や出力を共有しません。
-PHP コードは開始タグを含む文字列で渡します。NUL を含むソースには対応していません。
+- Run ごとに新しい PHP インスタンスを作り、実行後に線形メモリを解放します。
+  同じ Runtime で並行実行できます。Close は実行中のリクエストに中断を通知します。
+- PHP 開始タグを含む文字列を渡してください。ソースは最大 16 MiB で NUL を含められません。
+  標準出力はバイナリを含められます。標準出力と診断の合計が 8 MiB を超えると
+  ErrOutputLimit を返します。各インスタンスの線形メモリ上限は 256 MiB です。
+- 構文エラーや例外は Result.Status と Stderr を確認してください。
+  Status は埋め込み API の結果です。exit(n) の n は保持しません。
+  タイムアウトや実行障害は Go の error です。CLI の既定の実行時間は 5 秒です。
+- 空の WASIConfig を使い、ホストのファイルや環境変数は渡しません。
+  Fiber、OPcache、動的拡張、ネットワーク、子プロセスには対応しません。
+  実験用の固定バージョンです。信頼できないコードを安全に実行できるかは未検証です。
 
-- PHP の構文エラーや例外は Result.Status と Stderr を確認してください。
-  Status は SAPI の戻り値で、exit(n) の n とは異なります。
-- タイムアウトや Wasm の実行障害は Go の error で返します。
-  CLI の既定の実行時間は 5 秒です。ライブラリは呼び出し側で期限を設定してください。
-- インスタンスごとの線形メモリは初期 64 MiB、最大 256 MiB です。
-  stdout と stderr の合計が 8 MiB を超えると ErrOutputLimit を返します。
-- ホストのファイル、環境変数、ネットワーク、外部プロセスは公開しません。
-  host.go は Emscripten の一部のみを実装しています。ファイル操作、ソケット、
-  OS 依存の関数、拡張機能の動作は保証しません。信頼できないコードの隔離用途は未検証です。
+## 生成と検証
 
-## 実装と更新
-
-[goccy/go-python](https://github.com/goccy/go-python) のランタイム分離と
-[goccy/perl-wasm](https://github.com/goccy/perl-wasm) のビルド構成を参考にしました。
-[php-wasm の固定版](https://github.com/syumai/php-wasm/tree/357096478634f218fe6332b6a91a71753ed30787)
-で Wasmify により最適化した php.wasm を go:embed で取り込み、wazero で実行します。
-Emscripten の関数テーブル呼び出しには wazero の experimental/table を使います。
-Wasmify の wasm2go コード生成は使用していません。
-
-更新時は隣にある php-wasm で make wasm と make test を実行し、
-loader.mjs の関数名と引数が host.go と php.go に一致することを確認します。
-その後、以下を実行してください。
+[goccy/go-python](https://github.com/goccy/go-python) を参考に、
+internal/request.go がリクエストごとに Wasmify の Module を構築します。
+生成されたサービスのメソッド 0 を呼び、context のキャンセルを
+wasm2go の Interrupt に接続します。internal/php.go と
+internal/internal/wasm2go/ は生成物です。data.bin は初期メモリの内容です。
 
 ```sh
-cp ../php-wasm/php.wasm .
-go test ./...
-go vet ./...
+make test                     # CGO_ENABLED=0 で全パッケージをテスト
+make vet                      # 手書きコードと生成コードを分けて確認
+go test -race .               # 並行実行と中断を検証
+make generate                 # 隣の php-wasm の WASI 版から Go コードを再生成
+make -C ../php-wasm go        # PHP の C ソースから再ビルドする場合
+make sync                     # 上で生成されたコードと Wasm の SHA-256 を反映
+(cd ../php-wasm && shasum -a 256 -c ../go-php/php-wasi.sha256)
 ```
 
-PHP includes software from the PHP project, freely available from https://www.php.net/.
-See LICENSE.php and LICENSE.playground.
+wasm2go が生成する goto を含むコードには go vet の unreachable 診断が出ます。
+make vet は生成された wasm2go パッケージだけこの診断を無効化します。
+
+This product includes PHP software, freely available from https://www.php.net/.
+See LICENSE.php, LICENSE.wasmify and LICENSE.wasm2go.

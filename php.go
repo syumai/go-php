@@ -1,26 +1,20 @@
-// Package php runs PHP 8.5 snippets in fresh WebAssembly instances.
+// Package php runs PHP documents using a wasm2go translation of PHP 8.5.
 package php
 
 import (
-	"bytes"
 	"context"
-	_ "embed"
+	"encoding/binary"
 	"errors"
-	"fmt"
 	"strings"
-	"time"
 
-	"github.com/tetratelabs/wazero"
-	"github.com/tetratelabs/wazero/api"
+	"github.com/syumai/go-php/internal"
 )
 
-//go:embed php.wasm
-var binary []byte
-
-// Runtime shares compiled code across calls. Run can be called concurrently.
+// Runtime controls the lifetime of independent PHP requests.
+// Run and Close may be called concurrently.
 type Runtime struct {
-	rt       wazero.Runtime
-	compiled wazero.CompiledModule
+	lifetime context.Context
+	close    context.CancelFunc
 }
 
 // Result reports the SAPI status, not a shell exit code.
@@ -29,83 +23,56 @@ type Result struct {
 	Status         int32
 }
 
-type request struct {
-	out, err bytes.Buffer
-	start    time.Time
-	jumped   bool
-	overflow bool
-}
-type requestKey struct{}
+// ErrOutputLimit signals more than 8 MiB of combined stdout and stderr.
+var ErrOutputLimit = errors.New("PHP output limit exceeded")
 
-// New compiles the embedded interpreter. Close it when done.
+// New creates a runtime without requiring an installed PHP or Wasm runtime.
 func New(ctx context.Context) (*Runtime, error) {
-	rt := wazero.NewRuntimeWithConfig(ctx, wazero.NewRuntimeConfig().WithCloseOnContextDone(true).WithMemoryLimitPages(4096))
-	compiled, err := rt.CompileModule(ctx, binary)
-	if err != nil {
-		rt.Close(ctx)
+	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	b := rt.NewHostModuleBuilder("a")
-	for _, def := range compiled.ImportedFunctions() {
-		_, name, _ := def.Import()
-		b.NewFunctionBuilder().WithGoModuleFunction(api.GoModuleFunc(func(ctx context.Context, m api.Module, s []uint64) {
-			req := ctx.Value(requestKey{}).(*request)
-			req.call(ctx, m, name, def, s)
-		}), def.ParamTypes(), def.ResultTypes()).Export(name)
-	}
-	if _, err = b.Instantiate(ctx); err != nil {
-		rt.Close(ctx)
-		return nil, err
-	}
-	return &Runtime{rt, compiled}, nil
+	lifetime, cancel := context.WithCancel(context.Background())
+	return &Runtime{lifetime, cancel}, nil
 }
 
-// Close releases compiled code and all running instances.
-func (r *Runtime) Close(ctx context.Context) error { return r.rt.Close(ctx) }
+// Close cancels active requests and prevents new requests.
+func (r *Runtime) Close(context.Context) error { r.close(); return nil }
 
-// Run evaluates a PHP document including opening tags. PHP errors are in Result.
+// Run executes a PHP document including its opening tags.
+// PHP diagnostics are reported in Result. Use a context deadline to bound execution.
 func (r *Runtime) Run(ctx context.Context, source string) (Result, error) {
-	if strings.ContainsRune(source, 0) {
-		return Result{}, fmt.Errorf("NUL in PHP source")
+	if err := ctx.Err(); err != nil {
+		return Result{}, err
 	}
-	req := &request{start: time.Now()}
-	ctx = context.WithValue(ctx, requestKey{}, req)
-	m, err := r.rt.InstantiateModule(ctx, r.compiled, wazero.NewModuleConfig().WithName(""))
+	if err := r.lifetime.Err(); err != nil {
+		return Result{}, err
+	}
+	if strings.ContainsRune(source, 0) {
+		return Result{}, errors.New("NUL in PHP source")
+	}
+	if len(source) > 16<<20 {
+		return Result{}, errors.New("PHP source exceeds 16 MiB")
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	stop := context.AfterFunc(r.lifetime, cancel)
+	defer stop()
+	data, err := internal.Run(ctx, "?>"+source)
 	if err != nil {
 		return Result{}, err
 	}
-	defer m.Close(ctx)
-	call := func(name string, args ...uint64) uint64 {
-		if err != nil {
-			return 0
-		}
-		var v []uint64
-		v, err = m.ExportedFunction(name).Call(ctx, args...)
-		if len(v) > 0 {
-			return v[0]
-		}
-		return 0
+	if len(data) < 8 {
+		return Result{}, errors.New("missing PHP result header")
 	}
-	call("db") // __wasm_call_ctors
-	// php_wasm_init
-	if call("Hb") != 0 && err == nil {
-		return Result{}, fmt.Errorf("PHP startup failed")
+	header := []byte(data[:8])
+	status := binary.LittleEndian.Uint32(header)
+	n := binary.LittleEndian.Uint32(header[4:])
+	if uint64(n) > uint64(len(data)-8) {
+		return Result{}, errors.New("invalid PHP output length")
 	}
-	src := "?>" + source + "\x00"
-	p := call("ib", uint64(len(src)))
-	if err == nil && (p == 0 || !m.Memory().WriteString(uint32(p), src)) {
-		return Result{}, fmt.Errorf("source too large")
+	result := Result{data[8 : 8+n], data[8+n:], int32(status)}
+	if status == 3 {
+		return result, ErrOutputLimit
 	}
-	call("Bb", p)        // wasm_set_php_code
-	status := call("Gb") // wasm_sapi_handle_request
-	if req.overflow {
-		err = ErrOutputLimit
-	}
-	if ctx.Err() != nil {
-		err = ctx.Err()
-	}
-	return Result{req.out.String(), req.err.String(), int32(status)}, err
+	return result, nil
 }
-
-// ErrOutputLimit signals more than 8 MiB of combined stdout and stderr.
-var ErrOutputLimit = errors.New("PHP output limit exceeded")

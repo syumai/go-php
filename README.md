@@ -4,7 +4,7 @@
 
 **Embed PHP 8.6 in a Go program and ship a single binary.**
 
-[php-wasm](https://github.com/syumai/php-wasm/tree/1378688) builds the PHP 8.6.1
+[php-wasm](https://github.com/syumai/php-wasm/tree/20f9675) builds the PHP 8.6.1
 C sources for WASI with Wasmify. [wasm2go](https://github.com/goccy/wasm2go/tree/v0.9.1)
 translates the interpreter into Go packages. This module includes the generated
 code and initial memory image. It has no external Go dependencies and runs
@@ -118,6 +118,45 @@ func main() {
     fmt.Println(result.Stdout) // Total 42
 }
 ```
+
+### Keep state across evaluations
+
+Use a Session for a REPL or notebook. Eval accepts PHP without opening tags.
+Variables, functions, classes, objects and request-local files persist until
+the session ends. Each result contains only that call's output.
+
+```go
+session, err := php.NewSession(ctx, php.Config{})
+if err != nil {
+    return err
+}
+defer session.Close(ctx)
+
+for _, code := range []string{
+    `$x = 41; function inc($n) { return $n + 1; } echo inc($x);`,
+    `echo inc(++$x);`,
+} {
+    result, err := session.Eval(ctx, code)
+    if err != nil {
+        return err
+    }
+    if result.Status != 0 {
+        return fmt.Errorf("PHP status %d: %s", result.Status, result.Stderr)
+    }
+    fmt.Println(result.Stdout) // 42, then 43
+}
+```
+
+Calls on a session are serialized. Set a deadline on each Eval to bound
+execution. A syntax error (status 2) allows the next cell. Overflow (3),
+an uncaught exception or fatal error (4), exit (256 plus the exit code),
+a trap or an interrupted evaluation ends the session. Later evaluations
+return ErrSessionClosed. Close returns output from shutdown functions.
+It is safe to call repeatedly. Use a new session for each independent user.
+
+Run and RunFile continue to use a fresh request per document. At the raw WASI
+boundary the old php_run method has been removed. See the
+[reactor migration guide](https://github.com/syumai/php-wasm/tree/20f9675#wasi-service-migration).
 
 ### Call Go from PHP
 
@@ -414,8 +453,8 @@ compile in six parallel chains. Use `go build -p 2 ./cmd/gphp` to limit memory u
 ## Verifying provenance and regenerating the interpreter
 
 Following [go-python](https://github.com/goccy/go-python), internal/request.go
-creates one Wasmify module per request. It invokes generated service method 0
-and connects context cancellation to wasm2go.Interrupt. The generator owns
+creates one Wasmify module per PHP request. It calls php_new, php_eval and
+php_close and connects context cancellation to wasm2go.Interrupt. The generator owns
 internal/php.go and internal/internal/wasm2go/. The compressed initial memory
 image in data.bin.gz is decompressed once and copied for each request.
 

@@ -80,7 +80,7 @@ func NewWithWASIReserve(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Import
 	InitElemSeg_38_1(m)
 	InitElemSeg_38_2(m)
 	InitElemSeg_38_3(m)
-	m.DataEnd = 11203355
+	m.DataEnd = 11203363
 	initData_0(m)
 	return m
 }
@@ -172,7 +172,7 @@ func NewWithMemory(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, me
 	InitElemSeg_38_1(m)
 	InitElemSeg_38_2(m)
 	InitElemSeg_38_3(m)
-	m.DataEnd = 11203355
+	m.DataEnd = 11203363
 	return m
 }
 func NewFromSnapshot(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, memory []byte, memSize uint64, globals []uint64) *base.Module {
@@ -243,7 +243,7 @@ func NewFromSnapshot(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, 
 	InitElemSeg_38_1(m)
 	InitElemSeg_38_2(m)
 	InitElemSeg_38_3(m)
-	m.DataEnd = 11203355
+	m.DataEnd = 11203363
 	base.RestoreGlobals(m, globals)
 	return m
 }
@@ -264,7 +264,7 @@ func initData_0(m *base.Module) {
 	copy(m.Memory[9329372:], wasm2goData_data_bin[924160:938989])
 	copy(m.Memory[9345240:], wasm2goData_data_bin[938989:963786])
 	copy(m.Memory[9371124:], wasm2goData_data_bin[963786:979943])
-	copy(m.Memory[9389112:], wasm2goData_data_bin[979943:2794186])
+	copy(m.Memory[9389112:], wasm2goData_data_bin[979943:2794194])
 }
 
 // InstallDataSegments copies the module's active data segments into
@@ -310,7 +310,7 @@ func WasmifyGetTypeName(m *base.Module, l0 int32, l1 int32) int64 {
 			panic(base.MemoryAccessTrap(m, r))
 		}
 	}(base.SetPanicOnFault(true))
-	return Fn48(m, l0, l1)
+	return Fn52(m, l0, l1)
 }
 func WasmInit(m *base.Module) int32 {
 	defer func(old bool) {
@@ -319,7 +319,7 @@ func WasmInit(m *base.Module) int32 {
 			panic(base.MemoryAccessTrap(m, r))
 		}
 	}(base.SetPanicOnFault(true))
-	return Fn50(m)
+	return Fn54(m)
 }
 func WasmShutdown(m *base.Module) {
 	defer func(old bool) {
@@ -328,7 +328,7 @@ func WasmShutdown(m *base.Module) {
 			panic(base.MemoryAccessTrap(m, r))
 		}
 	}(base.SetPanicOnFault(true))
-	Fn51(m)
+	Fn55(m)
 }
 func Inv_0_0(m *base.Module, l0, l1 int32) (packed int64, err error) {
 	defer base.SetPanicOnFault(base.SetPanicOnFault(true))
@@ -346,6 +346,42 @@ func Inv_0_0(m *base.Module, l0, l1 int32) (packed int64, err error) {
 		}
 	}()
 	packed = Fn38(m, l0, l1)
+	return
+}
+func Inv_0_1(m *base.Module, l0, l1 int32) (packed int64, err error) {
+	defer base.SetPanicOnFault(base.SetPanicOnFault(true))
+	savedG0 := m.G0
+	defer func() {
+		r := recover()
+		if r != nil {
+			r = base.MemoryAccessTrap(m, r)
+			m.G0 = savedG0
+			if trapErr, trapIsErr := r.(error); trapIsErr {
+				err = fmt.Errorf("wasm trap: %w", trapErr)
+			} else {
+				err = fmt.Errorf("wasm trap: %v", r)
+			}
+		}
+	}()
+	packed = Fn50(m, l0, l1)
+	return
+}
+func Inv_0_2(m *base.Module, l0, l1 int32) (packed int64, err error) {
+	defer base.SetPanicOnFault(base.SetPanicOnFault(true))
+	savedG0 := m.G0
+	defer func() {
+		r := recover()
+		if r != nil {
+			r = base.MemoryAccessTrap(m, r)
+			m.G0 = savedG0
+			if trapErr, trapIsErr := r.(error); trapIsErr {
+				err = fmt.Errorf("wasm trap: %w", trapErr)
+			} else {
+				err = fmt.Errorf("wasm trap: %v", r)
+			}
+		}
+	}()
+	packed = Fn51(m, l0, l1)
 	return
 }
 

@@ -18,10 +18,10 @@ int main(int argc, char **argv) {
     int64_t start = 0;
     for (int i = 0; i <= n; i++) {
         if (i == 1) start = now();
-        // The Wasm guest gets fresh globals per instance.
-        written = logged = overflow = 0;
+        uint64_t handle = php_wasm_new();
+        if (!handle) return 1;
         unsigned size;
-        const char *response = php_execute_document(source, &size);
+        const char *response = php_wasm_eval(handle, source, &size);
         uint32_t status;
         memcpy(&status, response, 4);
         if (status || logged || size != 8 + written) {
@@ -29,6 +29,9 @@ int main(int argc, char **argv) {
             return 1;
         }
         fwrite(response + 8, 1, written, stdout);
+        response = php_wasm_close(handle, &size);
+        memcpy(&status, response, 4);
+        if (status || size != 8) return 1;
     }
     fprintf(stderr, "%lld\n", (long long)(now() - start));
     free(source);

@@ -776,12 +776,32 @@ var _ = errors.New
 var _ = fmt.Errorf
 var _ = runtime.SetFinalizer
 
-func PhpRun(source string) (string, error) {
+func PhpClose(h uint64) (string, error) {
 	buf := pbNewBuf()
-	buf = pbAppendString(buf, 1, source)
+	buf = pbAppendUint64(buf, 1, h)
 	resp, err := invokeMethod(0, 0, buf, wasm2go.Inv_0_0)
 	if err != nil {
 		return "", err
 	}
 	return readScalarAtField(resp, 1, (*pbReader).readString), nil
+}
+
+func PhpEval(h uint64, source string) (string, error) {
+	buf := pbNewBuf()
+	buf = pbAppendUint64(buf, 1, h)
+	buf = pbAppendString(buf, 2, source)
+	resp, err := invokeMethod(0, 1, buf, wasm2go.Inv_0_1)
+	if err != nil {
+		return "", err
+	}
+	return readScalarAtField(resp, 1, (*pbReader).readString), nil
+}
+
+func PhpNew() (uint64, error) {
+	buf := pbNewBuf()
+	resp, err := invokeMethod(0, 2, buf, wasm2go.Inv_0_2)
+	if err != nil {
+		return 0, err
+	}
+	return readScalarAtField(resp, 1, (*pbReader).readUint64), nil
 }

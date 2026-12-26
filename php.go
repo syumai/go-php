@@ -8,7 +8,6 @@ import (
 	"io"
 	"io/fs"
 	"slices"
-	"strings"
 	"sync"
 
 	"github.com/syumai/go-php/internal"
@@ -51,10 +50,17 @@ type Config struct {
 	Stdout, Stderr io.Writer
 }
 
+func (c Config) validate() error {
+	if (c.Root != "" && c.FS != nil) || (c.Image != nil && (c.Root != "" || c.FS != nil)) {
+		return errors.New("set only one of Root, FS or Image")
+	}
+	return nil
+}
+
 // NewWithConfig creates a runtime with an application mounted at /.
 func NewWithConfig(ctx context.Context, c Config) (*Runtime, error) {
-	if (c.Root != "" && c.FS != nil) || (c.Image != nil && (c.Root != "" || c.FS != nil)) {
-		return nil, errors.New("set only one of Root, FS or Image")
+	if err := c.validate(); err != nil {
+		return nil, err
 	}
 	c.Env = slices.Clone(c.Env)
 
@@ -84,11 +90,8 @@ func (r *Runtime) RunWithHost(ctx context.Context, source string, call func(cont
 	if err := r.lifetime.Err(); err != nil {
 		return Result{}, err
 	}
-	if strings.ContainsRune(source, 0) {
-		return Result{}, errors.New("NUL in PHP source")
-	}
-	if len(source) > 16<<20 {
-		return Result{}, errors.New("PHP source exceeds 16 MiB")
+	if err := checkSource(source); err != nil {
+		return Result{}, err
 	}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -102,7 +105,38 @@ func (r *Runtime) RunWithHost(ctx context.Context, source string, call func(cont
     return $value;
 } ?>` + source
 	}
-	data, err := internal.Run(ctx, r.opts, source, call)
+	var session Session
+	if err := session.reactor.Open(ctx, r.opts, call); err != nil {
+		return Result{}, err
+	}
+	result, err := session.eval(ctx, "?>", source)
+	if err != nil {
+		return result, err
+	}
+	if session.closed {
+		// Preserve the document API's status codes.
+		switch result.Status {
+		case 256:
+			result.Status = 0
+		case 4:
+			result.Status = 2
+		}
+		return result, nil
+	}
+	end, err := session.Close(ctx)
+	if len(result.Stdout)+len(result.Stderr)+len(end.Stdout)+len(end.Stderr) > 8<<20 {
+		result.Status = 3
+		return result, ErrOutputLimit
+	}
+	result.Stdout += end.Stdout
+	result.Stderr += end.Stderr
+	if end.Status != 0 {
+		result.Status = end.Status
+	}
+	return result, err
+}
+
+func decodeResult(data string, err error) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}

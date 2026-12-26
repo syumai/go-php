@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"strings"
+	"sync"
 
 	"github.com/syumai/go-php/internal"
 )
@@ -15,6 +16,8 @@ import (
 type Runtime struct {
 	lifetime context.Context
 	close    context.CancelFunc
+	mu       sync.RWMutex
+	funcs    map[string]GoFunc
 }
 
 // Result reports the SAPI status, not a shell exit code.
@@ -32,7 +35,7 @@ func New(ctx context.Context) (*Runtime, error) {
 		return nil, err
 	}
 	lifetime, cancel := context.WithCancel(context.Background())
-	return &Runtime{lifetime, cancel}, nil
+	return &Runtime{lifetime:lifetime, close:cancel}, nil
 }
 
 // Close cancels active requests and prevents new requests.
@@ -41,12 +44,12 @@ func (r *Runtime) Close(context.Context) error { r.close(); return nil }
 // Run executes a PHP document including its opening tags.
 // PHP diagnostics are reported in Result. Use a context deadline to bound execution.
 func (r *Runtime) Run(ctx context.Context, source string) (Result, error) {
-	return r.RunWithHost(ctx, source, nil)
+	return r.runBound(ctx, source)
 }
 
 // RunWithHost makes go_call(string $request): string available to PHP.
 // The callback runs synchronously and must respect context cancellation.
-// A callback error fails the request. A nil callback behaves like Run.
+// A callback error fails the request. This low-level API ignores named bindings.
 func (r *Runtime) RunWithHost(ctx context.Context, source string, call func(context.Context, string) (string, error)) (Result, error) {
 	if err := ctx.Err(); err != nil {
 		return Result{}, err

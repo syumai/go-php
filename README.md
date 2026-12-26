@@ -67,7 +67,38 @@ func main() {
 
 ### Call Go from PHP
 
-Pass a synchronous function for one request. PHP can exchange binary strings
+Use `Runtime.Bind` to register a named Go function for subsequent `Run` calls.
+This example uses `context`, `errors` and `strings` from the standard library.
+
+```go
+err := rt.Bind("go_upper", func(ctx context.Context, args []php.Value) (php.Value, error) {
+    if len(args) != 1 {
+        return php.Value{}, errors.New("expected one string")
+    }
+    s, err := php.As[string](args[0])
+    if err != nil {
+        return php.Value{}, err
+    }
+    return php.ValueOf(strings.ToUpper(s)), nil
+})
+if err != nil {
+    log.Fatal(err)
+}
+result, err := rt.Run(ctx, `<?= go_upper("hello") ?>`)
+// result.Stdout == "HELLO"
+```
+
+Each request snapshots the bindings. Rebinding a name replaces its function
+for future runs. Use unique ASCII names that avoid PHP builtins and reserved
+words. Arguments are positional and JSON-compatible values cross by copy.
+Use `As[T]` to decode an argument into a struct, slice or scalar. Go maps and
+structs return as PHP objects. Callback errors become catchable PHP
+`RuntimeException` messages, so keep sensitive details out of them.
+Callbacks must support concurrent calls and honor context cancellation.
+
+### Exchange binary strings
+
+Use `RunWithHost` for a single low-level callback without named bindings. PHP can exchange binary strings
 with it through `go_call`. Use JSON for structured arguments and validate them
 in Go before accessing other services.
 
@@ -84,7 +115,7 @@ Only use trusted PHP with this API. The function is prepended to the document,
 so use scripts without a leading namespace or strict_types declaration.
 Two private in-memory WASI files carry the request and reply. The callback
 can be invoked by direct file operations too. No host filesystem is mounted.
-Ordinary `Run` exposes no callback.
+A runtime without bindings exposes no callback through `Run`.
 
 ### Use the command line
 
@@ -107,7 +138,7 @@ go run ./cmd/go-php -timeout 2s example.php
 - Check Result.Status and Stderr for syntax errors and exceptions. The embedding
   status does not preserve the value of exit(n). Timeouts and runtime failures
   return Go errors. The CLI defaults to a five-second deadline.
-- The empty WASI configuration exposes no host files or environment variables.
+- The default WASI configuration exposes no host files or environment variables.
   Fibers, OPcache, dynamic extensions, networking and subprocesses are unavailable.
   This experimental build has not been audited for running untrusted code.
 

@@ -41,6 +41,13 @@ func (r *Runtime) Close(context.Context) error { r.close(); return nil }
 // Run executes a PHP document including its opening tags.
 // PHP diagnostics are reported in Result. Use a context deadline to bound execution.
 func (r *Runtime) Run(ctx context.Context, source string) (Result, error) {
+	return r.RunWithHost(ctx, source, nil)
+}
+
+// RunWithHost makes go_call(string $request): string available to PHP.
+// The callback runs synchronously and must respect context cancellation.
+// A callback error fails the request. A nil callback behaves like Run.
+func (r *Runtime) RunWithHost(ctx context.Context, source string, call func(context.Context, string) (string, error)) (Result, error) {
 	if err := ctx.Err(); err != nil {
 		return Result{}, err
 	}
@@ -57,7 +64,15 @@ func (r *Runtime) Run(ctx context.Context, source string) (Result, error) {
 	defer cancel()
 	stop := context.AfterFunc(r.lifetime, cancel)
 	defer stop()
-	data, err := internal.Run(ctx, source)
+	if call != nil {
+		source = `<?php function go_call(string $request): string {
+    if (file_put_contents('/go-request', $request) !== strlen($request)) throw new Exception("host write failed");
+    $value = file_get_contents('/go-response');
+    if ($value === false) throw new Exception("host read failed");
+    return $value;
+} ?>` + source
+	}
+	data, err := internal.Run(ctx, source, call)
 	if err != nil {
 		return Result{}, err
 	}

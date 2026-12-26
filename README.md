@@ -65,6 +65,27 @@ func main() {
 }
 ```
 
+### Call Go from PHP
+
+Pass a synchronous function for one request. PHP can exchange binary strings
+with it through `go_call`. Use JSON for structured arguments and validate them
+in Go before accessing other services.
+
+```go
+result, err := rt.RunWithHost(ctx, `<?= go_call("hello") ?>`,
+    func(ctx context.Context, input string) (string, error) {
+        return strings.ToUpper(input), nil
+    })
+// result.Stdout == "HELLO"
+```
+
+A callback error fails the request. The callback must honor context cancellation.
+Only use trusted PHP with this API. The function is prepended to the document,
+so use scripts without a leading namespace or strict_types declaration.
+Two private in-memory WASI files carry the request and reply. The callback
+can be invoked by direct file operations too. No host filesystem is mounted.
+Ordinary `Run` exposes no callback.
+
 ### Use the command line
 
 From a checkout of this repository:

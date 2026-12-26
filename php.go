@@ -57,7 +57,7 @@ func (r *Runtime) Run(ctx context.Context, source string) (Result, error) {
 	defer cancel()
 	stop := context.AfterFunc(r.lifetime, cancel)
 	defer stop()
-	data, err := internal.Run(ctx, "?>"+source)
+	data, err := internal.Run(ctx, source)
 	if err != nil {
 		return Result{}, err
 	}

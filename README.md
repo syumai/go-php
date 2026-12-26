@@ -1,19 +1,34 @@
 # go-php
 
-Run PHP 8.5.0 from Go or the command line. [php-wasm](https://github.com/syumai/php-wasm/tree/4203ed9d00d31a0e6204365ac4d76c3d8fa16cb4)
-builds the PHP C sources for WASI, then [wasm2go](https://github.com/goccy/wasm2go/tree/v0.9.1)
-translates the interpreter into Go packages. The generated code and initial memory
-image are included. Go 1.25+ is sufficient. No external Go modules, PHP, Node.js,
-Wasm runtime or cgo are required.
+[![Go Reference](https://pkg.go.dev/badge/github.com/syumai/go-php.svg)](https://pkg.go.dev/github.com/syumai/go-php)
+
+**Embed PHP 8.5 in a Go program and ship a single binary.**
+
+[php-wasm](https://github.com/syumai/php-wasm/tree/b8e912b) builds the PHP 8.5.0
+C sources for WASI with Wasmify. [wasm2go](https://github.com/goccy/wasm2go/tree/v0.9.1)
+translates the interpreter into Go packages. This module includes the generated
+code and initial memory image. It has no external Go dependencies and runs
+without cgo, a PHP installation or a WebAssembly runtime.
+
+## Highlights
+
+- Render mixed HTML and PHP documents or execute PHP scripts from Go.
+- Run concurrent requests with independent interpreter state.
+- Cancel a running script with a Go context.
+- Capture binary output and diagnostics separately.
+
+## Installation
+
+Requires Go 1.25 or later. Go 1.27.5 is recommended for faster builds.
 
 ```sh
-make build  # Build the release CLI at bin/go-php
-echo '<?php echo PHP_VERSION, " ", 6 * 7;' | CGO_ENABLED=0 go run ./cmd/go-php
-# 8.5.0 42
-go run ./cmd/go-php -timeout 2s example.php
+go get github.com/syumai/go-php
+go install github.com/syumai/go-php/cmd/go-php@latest
 ```
 
-## Go API
+## Synopsis
+
+### Render a PHP document with a deadline
 
 ```go
 package main
@@ -30,17 +45,38 @@ import (
 func main() {
     ctx := context.Background()
     rt, err := php.New(ctx)
-    if err != nil { log.Fatal(err) }
+    if err != nil {
+        log.Fatal(err)
+    }
     defer rt.Close(ctx)
 
     runCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
     defer cancel()
     result, err := rt.Run(runCtx, "Total <?= array_sum([10, 20, 12]) ?>")
-    if err != nil { log.Print(err); return }
-    if result.Status != 0 { log.Print(result.Stderr); return }
-    fmt.Println(result.Stdout)
+    if err != nil {
+        log.Print(err)
+        return
+    }
+    if result.Status != 0 {
+        log.Print(result.Stderr)
+        return
+    }
+    fmt.Println(result.Stdout) // Total 42
 }
 ```
+
+### Use the command line
+
+From a checkout of this repository:
+
+```sh
+make build  # Build the release CLI at bin/go-php
+echo '<?php echo PHP_VERSION, " ", 6 * 7;' | CGO_ENABLED=0 go run ./cmd/go-php
+# 8.5.0 42
+go run ./cmd/go-php -timeout 2s example.php
+```
+
+## Status and limits
 
 - Each Run call gets a fresh PHP instance. Its linear memory is released on return.
   A Runtime supports concurrent requests. Close signals active requests to stop.
@@ -54,6 +90,71 @@ func main() {
   Fibers, OPcache, dynamic extensions, networking and subprocesses are unavailable.
   This experimental build has not been audited for running untrusted code.
 
+## Benchmarks
+
+Measured on an Apple M2 Pro (12 cores, 16 GiB), macOS 27.3.1 arm64,
+Go 1.27.5 with `CGO_ENABLED=0`. The [benchmarks](bench_test.go) check each
+result and create a fresh PHP instance for every request. A warm-up call
+loads the shared image before timing starts.
+
+| Workload | Median per request | Go heap allocated per request |
+| --- | ---: | ---: |
+| `<?= 42 ?>` | 0.975 ms | 67.74 KiB |
+| Sum integers from 0 to 9,999 in a loop | 1.121 ms | 67.81 KiB |
+| Recursive Fibonacci(18) | 1.296 ms | 67.82 KiB |
+| Echo 42 after a 1 MiB comment | 2.863 ms | 1.074 MiB |
+
+The first three scripts also run in the
+[Node.js WASI benchmark](https://github.com/syumai/php-wasm#benchmarks).
+Go heap allocation counts exclude memory mapped for the guest and do not
+measure peak process memory.
+
+### Resource footprint
+
+Compared with [1950499](https://github.com/syumai/go-php/tree/1950499),
+the loader allocates the initial image at its final size and the request
+encoder writes the PHP prefix directly into the protobuf buffer.
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| First echo request, Go heap allocated | 6.83 MB | 2.93 MB |
+| 1 MiB comment, Go heap allocated per request | 2.082 MiB | 1.074 MiB |
+| 1 MiB comment, time per request | 2.922 ms | 2.863 ms |
+| CLI startup through exit | 14.95 ms | 14.62 ms |
+| Cold CLI build | 5.665 s | 5.656 s |
+| Unchanged rebuild | 75 ms | 76 ms |
+| Default CLI binary | 24,839,874 B | 24,856,386 B |
+| CLI with `-ldflags="-s -w"` | 16,401,634 B | 16,418,146 B |
+
+The large document used 48.4% fewer Go heap bytes and ran 2.0% faster
+(benchstat, p=0.019). The three small workloads showed no significant timing
+change. The stripped CLI grew by 16,512 bytes. See the
+[earlier build and size optimizations](benchmarks/history.md).
+
+### Reproduce the measurements
+
+```sh
+make bench                # First request and ten timed samples per workload
+make build
+python3 scripts/bench-startup.py
+make bench-build
+benchstat benchmarks/before.txt benchmarks/after.txt
+```
+
+The [before](benchmarks/before.txt) and [after](benchmarks/after.txt)
+samples use the same benchmark file with `-benchtime=250ms -count=10`.
+Copy bench_test.go into the older checkout to repeat the baseline.
+The first-request figures are medians of three fresh test processes running
+`CGO_ENABLED=0 go test -count=1 -run '^TestRunFootprint$' -v .`.
+CLI times include launching the stripped executable, piping `<?= 42 ?>`
+through stdin and waiting for exit (median of 30 runs per version).
+
+The [build results](benchmarks/build.txt) are medians of three trials per
+checkout, alternating order. Each cold build uses a new GOCACHE and
+`go build -buildvcs=false`, including the standard library. PHP compilation
+and code generation are excluded. Both Python scripts accept two checkout
+paths for side-by-side runs. Build the stripped CLI in each before timing startup.
+
 ## Build options
 
 Use Go 1.27.5 and `go build ./cmd/go-php` for development. `make build` disables
@@ -66,28 +167,7 @@ precompiles eight packages with large functions into assembly on amd64 and arm64
 Smaller functions and other CPUs use Go implementations. The 38 generated chunks
 compile in six parallel chains. Use `go build -p 2 ./cmd/go-php` to limit memory use.
 
-## CLI benchmarks
-
-Apple M2 Pro (12 cores, 16 GiB), macOS arm64, Go 1.27.5, CGO_ENABLED=0.
-We alternated three runs each of [8ef0e87](https://github.com/syumai/go-php/tree/8ef0e8708cebca6f9663c80a50e36cd02ff19fe5)
-and the code generated from php-wasm 4203ed9.
-
-| Metric | Before | After |
-| --- | ---: | ---: |
-| Cold build, median | 18.882 s | 5.930 s |
-| Unchanged rebuild, median | 0.101 s | 0.071 s |
-| Default binary | 28,395,762 B | 24,839,874 B |
-| Both built with -ldflags="-s -w" | 18,808,578 B | 16,401,634 B |
-
-Each trial runs `go build -buildvcs=false -o … ./cmd/go-php` with a fresh GOCACHE.
-This includes the standard library and excludes PHP compilation and code generation.
-Use `python3 scripts/bench-build.py ../go-php-before .` to compare two checkouts.
-
-Median CLI startup through exit for `<?= 42 ?>` on stdin increased from 5.48 ms
-to 15.32 ms across 30 runs per stripped binary. The Go API pays the initial
-decompression cost only once per process.
-
-## Generation and verification
+## Verifying provenance and regenerating the interpreter
 
 Following [go-python](https://github.com/goccy/go-python), internal/request.go
 creates one Wasmify module per request. It invokes generated service method 0
@@ -108,6 +188,8 @@ make sync          # Import generated code and record the reactor digest
 
 Generated goto-based control flow triggers unreachable diagnostics in go vet.
 The vet target disables that check only for the generated wasm2go packages.
+
+## License
 
 This product includes PHP software, freely available from https://www.php.net/.
 See LICENSE.php, LICENSE.wasmify and LICENSE.wasm2go.

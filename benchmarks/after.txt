@@ -1,0 +1,46 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/syumai/go-php
+cpu: Apple M2 Pro
+BenchmarkRun/Large-12         	      94	   3041563 ns/op	 1126195 B/op	      34 allocs/op
+BenchmarkRun/Large-12         	     100	   2888291 ns/op	 1126190 B/op	      34 allocs/op
+BenchmarkRun/Large-12         	     100	   2847560 ns/op	 1126137 B/op	      34 allocs/op
+BenchmarkRun/Large-12         	     100	   2853456 ns/op	 1126137 B/op	      34 allocs/op
+BenchmarkRun/Large-12         	     100	   2849631 ns/op	 1126137 B/op	      34 allocs/op
+BenchmarkRun/Large-12         	     100	   2854204 ns/op	 1126137 B/op	      34 allocs/op
+BenchmarkRun/Large-12         	     100	   2872338 ns/op	 1126137 B/op	      34 allocs/op
+BenchmarkRun/Large-12         	     100	   3018545 ns/op	 1126138 B/op	      34 allocs/op
+BenchmarkRun/Large-12         	      88	   2896922 ns/op	 1126137 B/op	      34 allocs/op
+BenchmarkRun/Large-12         	     100	   2805342 ns/op	 1126138 B/op	      34 allocs/op
+BenchmarkRun/Echo-12          	     309	    972454 ns/op	   69368 B/op	      33 allocs/op
+BenchmarkRun/Echo-12          	     307	    978692 ns/op	   69368 B/op	      33 allocs/op
+BenchmarkRun/Echo-12          	     309	    967149 ns/op	   69368 B/op	      33 allocs/op
+BenchmarkRun/Echo-12          	     310	    966771 ns/op	   69368 B/op	      33 allocs/op
+BenchmarkRun/Echo-12          	     309	    975706 ns/op	   69369 B/op	      33 allocs/op
+BenchmarkRun/Echo-12          	     310	    966489 ns/op	   69368 B/op	      33 allocs/op
+BenchmarkRun/Echo-12          	     303	    990447 ns/op	   69368 B/op	      33 allocs/op
+BenchmarkRun/Echo-12          	     308	    977573 ns/op	   69368 B/op	      33 allocs/op
+BenchmarkRun/Echo-12          	     292	    993875 ns/op	   69368 B/op	      33 allocs/op
+BenchmarkRun/Echo-12          	     309	    974559 ns/op	   69368 B/op	      33 allocs/op
+BenchmarkRun/Loop-12          	     256	   1153582 ns/op	   69440 B/op	      34 allocs/op
+BenchmarkRun/Loop-12          	     265	   1136921 ns/op	   69440 B/op	      34 allocs/op
+BenchmarkRun/Loop-12          	     268	   1119259 ns/op	   69440 B/op	      34 allocs/op
+BenchmarkRun/Loop-12          	     270	   1111216 ns/op	   69440 B/op	      34 allocs/op
+BenchmarkRun/Loop-12          	     270	   1106140 ns/op	   69440 B/op	      34 allocs/op
+BenchmarkRun/Loop-12          	     266	   1123856 ns/op	   69440 B/op	      34 allocs/op
+BenchmarkRun/Loop-12          	     271	   1106909 ns/op	   69440 B/op	      34 allocs/op
+BenchmarkRun/Loop-12          	     266	   1122949 ns/op	   69440 B/op	      34 allocs/op
+BenchmarkRun/Loop-12          	     267	   1125838 ns/op	   69440 B/op	      34 allocs/op
+BenchmarkRun/Loop-12          	     270	   1104260 ns/op	   69440 B/op	      34 allocs/op
+BenchmarkRun/Fib-12           	     231	   1301143 ns/op	   69448 B/op	      34 allocs/op
+BenchmarkRun/Fib-12           	     232	   1279578 ns/op	   69448 B/op	      34 allocs/op
+BenchmarkRun/Fib-12           	     228	   1295488 ns/op	   69448 B/op	      34 allocs/op
+BenchmarkRun/Fib-12           	     234	   1293625 ns/op	   69448 B/op	      34 allocs/op
+BenchmarkRun/Fib-12           	     230	   1292320 ns/op	   69448 B/op	      34 allocs/op
+BenchmarkRun/Fib-12           	     234	   1305439 ns/op	   69448 B/op	      34 allocs/op
+BenchmarkRun/Fib-12           	     230	   1292066 ns/op	   69448 B/op	      34 allocs/op
+BenchmarkRun/Fib-12           	     231	   1297293 ns/op	   69448 B/op	      34 allocs/op
+BenchmarkRun/Fib-12           	     216	   1349373 ns/op	   69448 B/op	      34 allocs/op
+BenchmarkRun/Fib-12           	     228	   1314145 ns/op	   69448 B/op	      34 allocs/op
+PASS
+ok  	github.com/syumai/go-php	12.295s

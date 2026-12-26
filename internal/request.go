@@ -28,7 +28,15 @@ func Run(ctx context.Context, source string) (result string, err error) {
 	defer stop()
 	wasm2go.Initialize(m.g)
 	_ = wasm2go.WasmInit(m.g)
-	req := pbAppendString(pbNewBuf(), 1, source)
+	// Encode the PHP closing tag and document directly into field 1.
+	// Concatenating them first would copy the entire source twice.
+	const prefix = "?>"
+	size := uint64(len(prefix) + len(source))
+	req := make([]byte, 0, 1+pbVarintLen(size)+int(size))
+	req = pbAppendTag(req, 1, 2)
+	req = pbAppendVarint(req, size)
+	req = append(req, prefix...)
+	req = append(req, source...)
 	resp, err := m.invoke(0, 0, req, wasm2go.Inv_0_0)
 	if err != nil {
 		return "", err

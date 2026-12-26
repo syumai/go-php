@@ -17,14 +17,14 @@ if args.runs < 1:
 def measure(repo):
     with tempfile.TemporaryDirectory() as work:
         env = dict(os.environ, CGO_ENABLED="0", GOCACHE=str(Path(work, "cache")))
-        target = Path(work, "go-php")
+        target = Path(work, "gphp")
 
         def build(*flags):
             start = time.perf_counter()
             subprocess.run(["go", "build", "-buildvcs=false", *flags, "-o",
-                            target, "./cmd/go-php"], cwd=repo, env=env, check=True)
+                            target, "./cmd/gphp"], cwd=repo, env=env, check=True)
             elapsed = time.perf_counter() - start
-            out = subprocess.check_output([target], input=b"<?= 6 * 7 ?>")
+            out = subprocess.check_output([target, "run", "-"], input=b"<?= 6 * 7 ?>")
             if out != b"42":
                 raise RuntimeError(f"CLI smoke test failed: {out!r}")
             return elapsed, target.stat().st_size

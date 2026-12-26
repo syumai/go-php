@@ -11,9 +11,9 @@ and the code generated from php-wasm 4203ed9.
 | Default binary | 28,395,762 B | 24,839,874 B |
 | Both built with -ldflags="-s -w" | 18,808,578 B | 16,401,634 B |
 
-Each trial runs `go build -buildvcs=false -o … ./cmd/go-php` with a fresh GOCACHE.
+Each trial built the former document CLI with `-buildvcs=false` and a fresh GOCACHE.
 This includes the standard library and excludes PHP compilation and code generation.
-Use `python3 scripts/bench-build.py ../go-php-before .` to compare two checkouts.
+Use `python3 scripts/bench-build.py ../go-php-before .` to compare two checkouts containing gphp.
 
 Median CLI startup through exit for `<?= 42 ?>` on stdin increased from 5.48 ms
 to 15.32 ms across 30 runs per stripped binary. The Go API pays the initial

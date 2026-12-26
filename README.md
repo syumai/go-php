@@ -23,105 +23,9 @@ Requires Go 1.25 or later. Go 1.27.5 is recommended for faster builds.
 
 ```sh
 go get github.com/syumai/go-php
-go install github.com/syumai/go-php/cmd/gphp@latest
 ```
 
-## The gphp command
-
-Inspired by [go-perl's gperl](https://github.com/goccy/go-perl), gphp runs a
-project from disk and builds a standalone executable from the same entry point.
-Try the [sample application](examples/shop) from this checkout.
-
-```sh
-gphp version
-gphp run examples/shop/public/index.php Ada   # Hello, Ada!
-gphp build -o hello examples/shop/public/index.php
-./hello Grace                                # Hello, Grace!
-
-gphp run -r 'echo PHP_VERSION, PHP_EOL;'
-echo '<?php echo 42;' | gphp run -
-GOOS=linux GOARCH=amd64 gphp build -o hello-linux examples/shop/public/index.php
-```
-
-The nearest composer.json sets the application root. Without one, gphp uses
-the script's directory, or its parent for a public/ entry point. Set
-`-root ./project` to override it. The script argument is relative to your shell.
-The mounted root is PHP's working directory, `/`. The CLI inherits the environment
-and supports positional arguments, standard streams and integer exit codes.
-
-Builds use the Go toolchain and the installed gphp module version. From a
-checkout, use `make gphp` or set GPHP_MODULE_DIR to the checkout's absolute path.
-The executable embeds a compressed project tree including vendor/, templates
-and assets. It needs no PHP, Composer, Go or source directory at runtime.
-Each request expands the archive into a fresh writable memory filesystem.
-Use disk mode for persistent writes.
-For a read-only HTTP application, use `gphp http build -readonly` or
-`gphp http run -readonly`. This snapshots files once at server startup.
-Restart to pick up changes.
-
-**Check the application root before sharing a build.** Files are recoverable
-from the binary. The packager skips the output file, .git, .ssh, node_modules,
-.env*, auth.json, `*.key`, `*.pem` and .gphpignore. Symlinks and special files
-are rejected. Add exclusions to .gphpignore using one root-relative Go
-`path.Match` pattern per line. A matching directory excludes its entire tree.
-Lines starting with # are comments. For example:
-
-```text
-storage/logs
-config/local.php
-tests/*.json
-```
-
-### Composer and tests
-
-```sh
-gphp get psr/log       # composer require psr/log
-gphp mod tidy          # composer update
-gphp mod download      # composer install
-gphp clean -modcache   # composer clear-cache
-```
-
-Only these dependency commands require a local Composer installation. Run them
-in the project directory before building. gphp uses the existing vendor/ tree
-and never runs install scripts implicitly. Dependencies must work with the
-extensions in the embedded PHP build.
-
-```sh
-gphp test -root examples/shop -v -j 2
-gphp test -root examples/shop -c -o shop.test
-./shop.test -v
-```
-
-Test paths are relative to -root (default current directory). Pass scripts
-explicitly or discover `*Test.php`, `*.test.php` and `test_*.php` in tests/.
-Each file runs as a standalone script. A nonzero exit fails the test.
-For a framework runner, use its PHP entry point, e.g. `gphp run vendor/bin/phpunit`
-if its required extensions are available.
-
-### HTTP and container builds
-
-```sh
-gphp http run -addr localhost:8080 examples/shop/public/index.php
-# In another shell
-curl 'http://localhost:8080/?name=Ada'
-
-gphp http build -o server examples/shop/public/index.php
-./server -addr localhost:8081
-
-gphp image build -t hello:local examples/shop/public/index.php
-docker run --rm hello:local Grace
-gphp image build -http -t hello-web:local examples/shop/public/index.php
-docker run --rm -p 8080:8080 hello-web:local
-```
-
-The experimental HTTP server routes every request to the front controller.
-It maps query strings, URL-encoded forms (up to 2 MiB), cookies and request
-headers to PHP and returns status, headers and output. Serve static files
-separately. Multipart uploads, php://input and response streaming are unsupported.
-Image builds use Docker and a non-root scratch image for Linux amd64 or arm64.
-Use -push to publish to a registry.
-
-## Synopsis
+## Go library
 
 ### Run an application directory
 
@@ -267,18 +171,7 @@ Two private in-memory WASI files carry the request and reply. The callback
 can be invoked by direct file operations too. The default runtime mounts no host filesystem.
 A runtime without bindings exposes no callback through `Run`.
 
-### Use the legacy document command
-
-From a checkout of this repository:
-
-```sh
-make build  # Build the release CLI at bin/go-php
-echo '<?php echo PHP_VERSION, " ", 6 * 7;' | CGO_ENABLED=0 go run ./cmd/go-php
-# 8.6.1 42
-go run ./cmd/go-php -timeout 2s example.php
-```
-
-## Status and limits
+### Status and limits
 
 - Each Run call gets a fresh PHP instance. Its linear memory is released on return.
   A Runtime supports concurrent requests. Close signals active requests to stop.
@@ -287,10 +180,111 @@ go run ./cmd/go-php -timeout 2s example.php
   produce ErrOutputLimit. Linear memory is capped at 256 MiB per instance.
 - Check Result.Status and Stderr for syntax errors and exceptions. Use Result.ExitCode()
   to recover explicit PHP exit codes. Timeouts and runtime failures
-  return Go errors. The legacy go-php command defaults to a five-second deadline.
+  return Go errors.
 - The default WASI configuration exposes no host files or environment variables.
   Fibers, OPcache, dynamic extensions, networking and subprocesses are unavailable.
   This experimental build has not been audited for running untrusted code.
+
+## The gphp command
+
+Inspired by [go-perl's gperl](https://github.com/goccy/go-perl), gphp runs a
+project from disk and builds a standalone executable from the same entry point.
+Install the CLI and try the [sample application](examples/shop) from this checkout.
+
+```sh
+go install github.com/syumai/go-php/cmd/gphp@latest
+```
+
+```sh
+gphp version
+gphp run examples/shop/public/index.php Ada   # Hello, Ada!
+gphp build -o hello examples/shop/public/index.php
+./hello Grace                                # Hello, Grace!
+
+gphp run -timeout 5s examples/shop/public/index.php Ada
+gphp run -r 'echo PHP_VERSION, PHP_EOL;'
+echo '<?php echo 42;' | gphp run -
+GOOS=linux GOARCH=amd64 gphp build -o hello-linux examples/shop/public/index.php
+```
+
+The nearest composer.json sets the application root. Without one, gphp uses
+the script's directory, or its parent for a public/ entry point. Set
+`-root ./project` to override it. The script argument is relative to your shell.
+The mounted root is PHP's working directory, `/`. The CLI inherits the environment
+and supports positional arguments, standard streams and integer exit codes.
+Use `-timeout` to limit script execution. By default there is no deadline.
+
+Builds use the Go toolchain and the installed gphp module version. From a
+checkout, use `make gphp` or set GPHP_MODULE_DIR to the checkout's absolute path.
+The executable embeds a compressed project tree including vendor/, templates
+and assets. It needs no PHP, Composer, Go or source directory at runtime.
+Each request expands the archive into a fresh writable memory filesystem.
+Use disk mode for persistent writes.
+For a read-only HTTP application, use `gphp http build -readonly` or
+`gphp http run -readonly`. This snapshots files once at server startup.
+Restart to pick up changes.
+
+**Check the application root before sharing a build.** Files are recoverable
+from the binary. The packager skips the output file, .git, .ssh, node_modules,
+.env*, auth.json, `*.key`, `*.pem` and .gphpignore. Symlinks and special files
+are rejected. Add exclusions to .gphpignore using one root-relative Go
+`path.Match` pattern per line. A matching directory excludes its entire tree.
+Lines starting with # are comments. For example:
+
+```text
+storage/logs
+config/local.php
+tests/*.json
+```
+
+### Composer and tests
+
+```sh
+gphp get psr/log       # composer require psr/log
+gphp mod tidy          # composer update
+gphp mod download      # composer install
+gphp clean -modcache   # composer clear-cache
+```
+
+Only these dependency commands require a local Composer installation. Run them
+in the project directory before building. gphp uses the existing vendor/ tree
+and never runs install scripts implicitly. Dependencies must work with the
+extensions in the embedded PHP build.
+
+```sh
+gphp test -root examples/shop -v -j 2
+gphp test -root examples/shop -c -o shop.test
+./shop.test -v
+```
+
+Test paths are relative to -root (default current directory). Pass scripts
+explicitly or discover `*Test.php`, `*.test.php` and `test_*.php` in tests/.
+Each file runs as a standalone script. A nonzero exit fails the test.
+For a framework runner, use its PHP entry point, e.g. `gphp run vendor/bin/phpunit`
+if its required extensions are available.
+
+### HTTP and container builds
+
+```sh
+gphp http run -addr localhost:8080 examples/shop/public/index.php
+# In another shell
+curl 'http://localhost:8080/?name=Ada'
+
+gphp http build -o server examples/shop/public/index.php
+./server -addr localhost:8081
+
+gphp image build -t hello:local examples/shop/public/index.php
+docker run --rm hello:local Grace
+gphp image build -http -t hello-web:local examples/shop/public/index.php
+docker run --rm -p 8080:8080 hello-web:local
+```
+
+The experimental HTTP server routes every request to the front controller.
+It maps query strings, URL-encoded forms (up to 2 MiB), cookies and request
+headers to PHP and returns status, headers and output. Serve static files
+separately. Multipart uploads, php://input and response streaming are unsupported.
+Image builds use Docker and a non-root scratch image for Linux amd64 or arm64.
+Use -push to publish to a registry.
 
 ## Benchmarks
 
@@ -303,7 +297,7 @@ sample. Sharing an immutable tree reduced boot and render time from
 All three hosts run the **same PHP 8.6.1 documents**. The tables show median
 wall time over ten samples on an Apple M2 Pro (macOS 27.3.1 arm64, Go 1.27.5,
 Node.js 26.15.1). Each run checks its output. See the [benchmark suite](bench)
-and [raw benchstat samples](bench/results).
+and [raw benchstat samples](bench/results/gphp).
 
 ### Embedded requests
 
@@ -313,33 +307,33 @@ go-php reuses the initial image, and Node.js reuses the compiled WASI module.
 
 | Workload | Native PHP | go-php | php-wasm (Node.js) |
 | --- | ---: | ---: | ---: |
-| `<?= 42 ?>` | 1.448 ms | 1.269 ms | 4.153 ms |
-| Loop, 200,000 iterations | 2.172 ms | 4.090 ms | 6.678 ms |
-| Recursive Fibonacci(28) | 13.530 ms | 40.712 ms | 43.351 ms |
-| Parsedown 1.8.0, 100 sections | 4.133 ms | 5.951 ms | 10.747 ms |
-| Composer Semver 3.4.4, 200 versions | 3.973 ms | 6.382 ms | 11.091 ms |
-| WordPress 6.9.1, boot and render one post | 107.958 ms | 203.798 ms | 176.248 ms |
+| `<?= 42 ?>` | 1.412 ms | 1.245 ms | 4.194 ms |
+| Loop, 200,000 iterations | 2.086 ms | 4.004 ms | 6.730 ms |
+| Recursive Fibonacci(28) | 13.075 ms | 39.830 ms | 42.979 ms |
+| Parsedown 1.8.0, 100 sections | 4.067 ms | 5.877 ms | 10.738 ms |
+| Composer Semver 3.4.4, 200 versions | 3.870 ms | 6.222 ms | 11.029 ms |
+| WordPress 6.9.1, boot and render one post | 107.646 ms | 204.136 ms | 174.101 ms |
 
 ### Command-line execution
 
 Each sample launches a process, pipes the source to stdin and waits for exit.
-The native command is `php -n`. The WASI column includes Node.js startup and
-WebAssembly compilation.
+The commands are `php -n` and `gphp run -`. The WASI column includes Node.js
+startup and WebAssembly compilation.
 
-| Workload | Native PHP | go-php | php-wasm (Node.js) |
+| Workload | Native PHP | gphp | php-wasm (Node.js) |
 | --- | ---: | ---: | ---: |
-| `<?= 42 ?>` | 5.641 ms | 15.483 ms | 78.087 ms |
-| Loop, 200,000 iterations | 6.470 ms | 18.331 ms | 84.221 ms |
-| Recursive Fibonacci(28) | 17.777 ms | 55.345 ms | 144.025 ms |
-| Parsedown 1.8.0, 100 sections | 8.769 ms | 20.743 ms | 147.857 ms |
-| Composer Semver 3.4.4, 200 versions | 9.170 ms | 22.055 ms | 152.041 ms |
-| WordPress 6.9.1, boot and render one post | 179.699 ms | 285.527 ms | 412.102 ms |
+| `<?= 42 ?>` | 5.618 ms | 17.154 ms | 77.277 ms |
+| Loop, 200,000 iterations | 6.497 ms | 19.754 ms | 82.360 ms |
+| Recursive Fibonacci(28) | 17.579 ms | 56.278 ms | 141.484 ms |
+| Parsedown 1.8.0, 100 sections | 8.546 ms | 22.669 ms | 145.855 ms |
+| Composer Semver 3.4.4, 200 versions | 9.024 ms | 23.520 ms | 150.388 ms |
+| WordPress 6.9.1, boot and render one post | 178.336 ms | 286.843 ms | 411.530 ms |
 
 The WordPress case loads wp-settings.php, creates a WP_Post and applies
 the_content filters to 20 paragraphs. It excludes SQL and HTTP. The common
 fixture packs the PHP files into a 13.06 MB document to run on all three
 hosts. In a separate [native CLI control](bench/native/files.py), loading the
-files directly from disk took **101.743 ms** for the same rendered output.
+files directly from disk took **100.814 ms** for the same rendered output.
 
 Run `make bench-compare` with sibling go-php and php-wasm checkouts to
 build native PHP from the pinned source and repeat both comparisons.
@@ -396,6 +390,9 @@ The first-request figures are medians of three fresh test processes running
 CLI times include launching the stripped executable, piping `<?= 42 ?>`
 through stdin and waiting for exit (median of 30 runs per version).
 
+The historical CLI measurements used the retired document command.
+Current scripts build and run `gphp`.
+
 The [build results](benchmarks/build.txt) are medians of three trials per
 checkout, alternating order. Each cold build uses a new GOCACHE and
 `go build -buildvcs=false`, including the standard library. PHP compilation
@@ -404,7 +401,7 @@ paths for side-by-side runs. Build the stripped CLI in each before timing startu
 
 ## Build options
 
-Use Go 1.27.5 and `go build ./cmd/go-php` for development. `make build` disables
+Use Go 1.27.5 and `go build ./cmd/gphp` for development. `make build` disables
 cgo and strips debugging information and symbol tables. Go 1.25 can spend minutes
 optimizing packages p3 and p7. On that compiler series, `make build` and `make test`
 pass `-N -l` to these two packages alone.
@@ -412,7 +409,7 @@ pass `-N -l` to these two packages alone.
 [wasm2go](https://github.com/goccy/wasm2go/blob/v0.9.1/docs/large-modules.md)
 precompiles eight packages with large functions into assembly on amd64 and arm64.
 Smaller functions and other CPUs use Go implementations. The 39 generated chunks
-compile in six parallel chains. Use `go build -p 2 ./cmd/go-php` to limit memory use.
+compile in six parallel chains. Use `go build -p 2 ./cmd/gphp` to limit memory use.
 
 ## Verifying provenance and regenerating the interpreter
 

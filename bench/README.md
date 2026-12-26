@@ -62,7 +62,7 @@ library directly and excludes dependency installation and network access.
 
 - **CLI** measures wall time in Python from process creation through exit.
   Every sample sends the document on stdin and collects stdout and stderr.
-  The commands use native `php -n`, the stripped go-php CLI and Node.js
+  The commands use native `php -n`, the stripped `gphp run -` command and Node.js
   running the WASI module. Node startup and WebAssembly compilation are included.
 - **Embedded** starts one worker per sample. Each loads the document and
   completes one untimed request. A monotonic clock then times a batch of
@@ -85,9 +85,10 @@ and tokenizer, uses the default -O2, disables PCRE JIT and OPcache JIT, and
 loads no php.ini. The CLI has OPcache disabled. These are single-machine
 latency measurements. They do not predict concurrent server throughput.
 
-[Repeat run](results/repeat/) contains a second ten-sample run with the same
-input hashes. The main README tables use the first run. Compare the two sets
-with `benchstat results/native.txt results/repeat/native.txt` or substitute
-another filename. The harness verifies the PHP version in each worker before
+The main README uses the [gphp samples](results/gphp/). Run
+`benchstat results/gphp/native.txt results/gphp/go.txt results/gphp/wasi.txt`
+to compare them. The earlier [first](results/) and [repeat](results/repeat/)
+runs used the retired document CLI with the same input hashes.
+The harness verifies the PHP version in each worker before
 timing. The [PHP 8.5.0 results](https://github.com/syumai/go-php/tree/1f06086/bench/results)
 remain available for historical comparisons.

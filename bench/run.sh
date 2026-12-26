@@ -27,9 +27,9 @@ make -C "$src" -f "$bench/native/worker.mk" worker BENCH="$bench" WASM="$wasm"
 make -C .. build
 CGO_ENABLED=0 go build -buildvcs=false -ldflags="-s -w" -o .work/go .
 # Avoid publishing mixed-version comparisons when the checkouts differ.
-for host in ../bin/go-php .work/go .work/native node; do
+for host in ../bin/gphp .work/go .work/native node; do
     case "$host" in
-        ../bin/go-php) set -- "$host" ;;
+        ../bin/gphp) set -- "$host" run - ;;
         node) set -- node --no-warnings worker.mjs "$wasm/php-wasi.wasm" ;;
         *) set -- "$host" 0 ;;
     esac

@@ -52,15 +52,14 @@ func embedded(data, config string) (int, error) {
 		f.Parse(args)
 		args = f.Args()
 	}
-	return s.Execute("", files, args)
+	return s.Execute(context.Background(), "", files, args)
 }
 
 func cliConfig() php.Config {
 	return php.Config{Env: append(os.Environ(), "GPHP_CLI=1"), Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr}
 }
 
-func Eval(root, code string, args []string) (int, error) {
-	ctx := context.Background()
+func Eval(ctx context.Context, root, code string, args []string) (int, error) {
 	c := cliConfig()
 	c.Root = root
 	rt, err := php.NewWithConfig(ctx, c)
@@ -83,8 +82,7 @@ func printResult(res php.Result, err error) (int, error) {
 	return res.ExitCode(), err
 }
 
-func (s Spec) Execute(root string, files fs.FS, args []string) (int, error) {
-	ctx := context.Background()
+func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []string) (int, error) {
 	c := cliConfig()
 	if s.HTTP {
 		c = php.Config{Env: os.Environ()}

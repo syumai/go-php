@@ -16,7 +16,7 @@ cases = {
 }
 node = ['node', '--no-warnings', 'worker.mjs', '../../php-wasm/php-wasi.wasm']
 commands = {
-    'CLI': {'native': [sys.argv[1], '-n'], 'go': ['../bin/go-php'], 'wasi': node},
+    'CLI': {'native': [sys.argv[1], '-n'], 'go': ['../bin/gphp', 'run', '-'], 'wasi': node},
     'Embedded': {'native': ['.work/native'], 'go': ['.work/go'], 'wasi': node},
 }
 samples = {host: [] for host in commands['CLI']}

@@ -35,8 +35,7 @@ gphp:
 	CGO_ENABLED=0 go build $(GO_BUILD_FLAGS) -buildvcs=false -ldflags="-s -w" -o bin/gphp ./cmd/gphp
 
 .PHONY: build bench-build
-build:
-	CGO_ENABLED=0 go build $(GO_BUILD_FLAGS) -buildvcs=false -ldflags="-s -w" -o bin/go-php ./cmd/go-php
+build: gphp
 
 bench-build:
 	python3 scripts/bench-build.py

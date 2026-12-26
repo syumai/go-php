@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"io"
@@ -8,13 +9,14 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/syumai/go-php/internal/app"
 )
 
 const usage = `gphp runs PHP applications on the embedded Go interpreter.
 
-  gphp run [-root dir] script.php [args...]
+  gphp run [-timeout duration] [-root dir] script.php [args...]
   gphp run [-r code | -] [args...]
   gphp build [-root dir] [-o output] script.php
   gphp test [-root dir] [-v] [-j N] [-c -o output] [paths...]
@@ -42,6 +44,7 @@ func run(args []string) (int, error) {
 		fmt.Println(usage)
 		return 2, nil
 	}
+	ctx := context.Background()
 	command, args := args[0], args[1:]
 	var spec app.Spec
 	switch command {
@@ -49,7 +52,7 @@ func run(args []string) (int, error) {
 		fmt.Println(usage)
 		return 0, nil
 	case "version", "-v":
-		return app.Eval(".", "<?= 'PHP ', PHP_VERSION, PHP_EOL ?>", nil)
+		return app.Eval(ctx, ".", "<?= 'PHP ', PHP_VERSION, PHP_EOL ?>", nil)
 	case "clean":
 		if len(args) != 1 || args[0] != "-modcache" {
 			return 2, fmt.Errorf("expected clean -modcache")
@@ -91,6 +94,7 @@ func run(args []string) (int, error) {
 		f.BoolVar(&push, "push", false, "push the built image")
 		f.BoolVar(&spec.HTTP, "http", false, "package an HTTP server")
 	}
+	var timeout time.Duration
 	var compile bool
 	if command == "build" || command == "test" {
 		f.StringVar(&out, "o", "", "output executable")
@@ -102,6 +106,7 @@ func run(args []string) (int, error) {
 	} else if spec.HTTP {
 		spec.HTTPFlags(f)
 	} else if command == "run" {
+		f.DurationVar(&timeout, "timeout", 0, "PHP execution timeout (zero disables)")
 		f.StringVar(&code, "r", "", "evaluate PHP code without tags")
 	}
 	if err := f.Parse(args); err != nil {
@@ -111,12 +116,20 @@ func run(args []string) (int, error) {
 		return 2, err
 	}
 	args = f.Args()
+	if timeout < 0 {
+		return 2, fmt.Errorf("-timeout cannot be negative")
+	}
+	if timeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, timeout)
+		defer cancel()
+	}
 	if command == "run" && !spec.HTTP {
 		if *root == "" && (code != "" || len(args) == 0 || args[0] == "-") {
 			*root = "."
 		}
 		if code != "" {
-			return app.Eval(*root, "<?php "+code, args)
+			return app.Eval(ctx, *root, "<?php "+code, args)
 		}
 		if len(args) == 0 || args[0] == "-" {
 			if len(args) > 0 {
@@ -126,7 +139,7 @@ func run(args []string) (int, error) {
 			if err != nil {
 				return 1, err
 			}
-			return app.Eval(*root, string(b), args)
+			return app.Eval(ctx, *root, string(b), args)
 		}
 	}
 	if spec.Test {
@@ -199,7 +212,7 @@ func run(args []string) (int, error) {
 	if out != "" {
 		return 2, fmt.Errorf("-o requires -c")
 	}
-	return spec.Execute(*root, nil, args)
+	return spec.Execute(ctx, *root, nil, args)
 }
 
 func projectDir(entry string) string {

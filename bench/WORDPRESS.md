@@ -44,6 +44,47 @@ exclude Go, Wasm linear memory reservations and other process allocations.
 The CLI comparison uses host files on both sides. Bootstrap alone accounts
 for most of gphp's elapsed time here. [Raw samples and digests](results/wordpress/features.json).
 
+## Runtime tuning with page caching disabled
+
+This comparison isolates the interpreter changes from HTML caching. The
+baseline was [62650b1](https://github.com/syumai/go-php/commit/62650b1).
+Both versions ran PHP 8.6.1 and WordPress 6.9.1 with the same WASI binary.
+The generator selects Go implementations for three hot arm64 chunks on
+Go 1.27+, recycles cleared function tables and exposes immutable file
+metadata. The host indexes prepared files, transfers owned buffers to the
+mount and writes Eval input directly into the guest allocation.
+
+| Operation | Before ms | After ms | Go MB/op before | Go MB/op after |
+| --- | ---: | ---: | ---: | ---: |
+| Prepare filesystem | 75.86 | 71.64 | 131.35 | 68.67 |
+| Render pinned article, Image | 136.20 | 130.27 | 2.13 | 1.31 |
+| Home | 168.02 | 157.91 | 3.01 | 1.88 |
+| Article | 174.14 | 158.80 | 3.18 | 2.02 |
+| REST post list | 147.60 | 134.18 | 2.18 | 1.36 |
+| Dashboard | 192.68 | 175.08 | 3.44 | 2.21 |
+| Block editor | 264.39 | 255.68 | 7.58 | 5.03 |
+
+Medians of five interleaved runs on Apple M2 Pro, macOS arm64, Go 1.27.5
+and GOMAXPROCS=2. The first two rows use four operations per sample and
+the public WordPress fixture. The remaining rows use three requests per
+sample against a separate installed WordPress site, a local MariaDB socket
+and the default theme. Each request starts a fresh interpreter. The admin
+routes use a logged-in cookie obtained outside the timer. Each response is
+checked for HTTP 200 and expected content. Measurements include Go HTTP
+handling and SQL execution and exclude browser rendering, network transit
+and serverless startup. Go allocation volume excludes mapped Wasm memory.
+The short timing samples vary, especially for the editor. The allocation
+reductions were more consistent. The arm64 test binary grew by about 215 KiB
+when selecting the three Go implementations.
+
+[Before samples](results/wordpress/runtime/before.txt) and
+[after samples](results/wordpress/runtime/after.txt). To reproduce the
+public rows after preparing the fixture with `make bench-wordpress`, run
+
+```sh
+GOMAXPROCS=2 go test ./bench -run '^$' -bench 'BenchmarkWordPress/(Image|Prepare)$' -benchmem -benchtime=4x -count=5
+```
+
 ## Reusing the application tree
 
 [Go benchmarks](wordpress_test.go) boot a fresh interpreter and render the

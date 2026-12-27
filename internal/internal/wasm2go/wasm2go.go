@@ -34,7 +34,7 @@ func NewWithWASIReserve(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Import
 	m.Memory = base.InitLinearMemory(m, uint64(29556736), uint64(__memcap))
 	m.MemSize.Store(29556736)
 	m.M = unsafe.Pointer(unsafe.SliceData(m.Memory))
-	m.T0 = make([]any, 6097)
+	m.T0 = functionTables.Get().(*functionTable)[:]
 	m.G0 = int32(8388608)
 	InitElemSeg_2_0(m)
 	InitElemSeg_3_0(m)
@@ -152,7 +152,7 @@ func NewWithMemory(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, me
 	m.Memory = base.AdoptCallerMemory(m, memory, memSize, false)
 	m.MemSize.Store(memSize)
 	m.M = unsafe.Pointer(unsafe.SliceData(m.Memory))
-	m.T0 = make([]any, 6097)
+	m.T0 = functionTables.Get().(*functionTable)[:]
 	m.G0 = int32(8388608)
 	InitElemSeg_2_0(m)
 	InitElemSeg_3_0(m)
@@ -249,7 +249,7 @@ func NewFromSnapshot(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, 
 	m.Memory = base.AdoptCallerMemory(m, memory, memSize, false)
 	m.MemSize.Store(memSize)
 	m.M = unsafe.Pointer(unsafe.SliceData(m.Memory))
-	m.T0 = make([]any, 6097)
+	m.T0 = functionTables.Get().(*functionTable)[:]
 	m.G0 = int32(8388608)
 	InitElemSeg_2_0(m)
 	InitElemSeg_3_0(m)
@@ -503,7 +503,17 @@ func GrowMemory(m *base.Module, pages int32) int32 {
 // to release (UnmapMemory), and a heap memory the collector's.
 func ReleaseMemory(m *base.Module) {
 	base.ReleaseMemory(m)
+	if len(m.T0) == len(functionTable{}) {
+		table := (*functionTable)(m.T0)
+		m.T0 = nil
+		clear(table[:])
+		functionTables.Put(table)
+	}
 }
 
 //go:embed data.bin.gz
 var compressedImage []byte
+
+type functionTable [6097]any
+
+var functionTables = sync.Pool{New: func() any { return new(functionTable) }}

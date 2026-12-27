@@ -1,0 +1,85 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/syumai/go-php/bench
+cpu: Apple M2 Pro
+BenchmarkWordPress/Prepare-2         	       4	  69604844 ns/op	68674638 B/op	   61617 allocs/op
+BenchmarkWordPress/Image-2           	       4	 133424948 ns/op	 1308712 B/op	   23451 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/syumai/go-php/bench
+cpu: Apple M2 Pro
+BenchmarkWordPress/Prepare-2         	       4	  73556084 ns/op	68674622 B/op	   61617 allocs/op
+BenchmarkWordPress/Image-2           	       4	 134042666 ns/op	 1308724 B/op	   23451 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/syumai/go-php/bench
+cpu: Apple M2 Pro
+BenchmarkWordPress/Prepare-2         	       4	  71638927 ns/op	68674630 B/op	   61617 allocs/op
+BenchmarkWordPress/Image-2           	       4	 125527219 ns/op	 1308764 B/op	   23451 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/syumai/go-php/bench
+cpu: Apple M2 Pro
+BenchmarkWordPress/Prepare-2         	       4	  64535708 ns/op	68674626 B/op	   61617 allocs/op
+BenchmarkWordPress/Image-2           	       4	 127376698 ns/op	 1308780 B/op	   23452 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/syumai/go-php/bench
+cpu: Apple M2 Pro
+BenchmarkWordPress/Prepare-2         	       4	  74176219 ns/op	68674654 B/op	   61617 allocs/op
+BenchmarkWordPress/Image-2           	       4	 130266938 ns/op	 1308708 B/op	   23451 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/syumai/go-php-examples/wordpress/site
+cpu: Apple M2 Pro
+BenchmarkApp/Home-2         	       3	 194584333 ns/op	 1921589 B/op	   19279 allocs/op
+BenchmarkApp/Article-2      	       3	 199332069 ns/op	 2009592 B/op	   20150 allocs/op
+BenchmarkApp/REST-2         	       3	 144943528 ns/op	 1363357 B/op	   15425 allocs/op
+BenchmarkApp/Dashboard-2    	       3	 180515861 ns/op	 2214994 B/op	   21426 allocs/op
+BenchmarkApp/Editor-2       	       3	 255681055 ns/op	 5025864 B/op	   29357 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/syumai/go-php-examples/wordpress/site
+cpu: Apple M2 Pro
+BenchmarkApp/Home-2         	       3	 163942889 ns/op	 1873802 B/op	   19282 allocs/op
+BenchmarkApp/Article-2      	       3	 166615472 ns/op	 2031858 B/op	   20143 allocs/op
+BenchmarkApp/REST-2         	       3	 140203056 ns/op	 1327794 B/op	   15427 allocs/op
+BenchmarkApp/Dashboard-2    	       3	 183467889 ns/op	 2210312 B/op	   21423 allocs/op
+BenchmarkApp/Editor-2       	       3	 256744847 ns/op	 5038789 B/op	   29358 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/syumai/go-php-examples/wordpress/site
+cpu: Apple M2 Pro
+BenchmarkApp/Home-2         	       3	 157912653 ns/op	 1865168 B/op	   19279 allocs/op
+BenchmarkApp/Article-2      	       3	 158740611 ns/op	 2054114 B/op	   20144 allocs/op
+BenchmarkApp/REST-2         	       3	 134176431 ns/op	 1401293 B/op	   15436 allocs/op
+BenchmarkApp/Dashboard-2    	       3	 175080319 ns/op	 2199330 B/op	   21423 allocs/op
+BenchmarkApp/Editor-2       	       3	 240660028 ns/op	 5030805 B/op	   29629 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/syumai/go-php-examples/wordpress/site
+cpu: Apple M2 Pro
+BenchmarkApp/Home-2         	       3	 156675986 ns/op	 1905965 B/op	   19284 allocs/op
+BenchmarkApp/Article-2      	       3	 158803736 ns/op	 2016034 B/op	   20141 allocs/op
+BenchmarkApp/REST-2         	       3	 133336528 ns/op	 1393592 B/op	   15436 allocs/op
+BenchmarkApp/Dashboard-2    	       3	 174018361 ns/op	 2236232 B/op	   21419 allocs/op
+BenchmarkApp/Editor-2       	       3	 249440681 ns/op	 5026384 B/op	   29348 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/syumai/go-php-examples/wordpress/site
+cpu: Apple M2 Pro
+BenchmarkApp/Home-2         	       3	 153358361 ns/op	 1881250 B/op	   19275 allocs/op
+BenchmarkApp/Article-2      	       3	 157957986 ns/op	 2001120 B/op	   20151 allocs/op
+BenchmarkApp/REST-2         	       3	 131946486 ns/op	 1329101 B/op	   15426 allocs/op
+BenchmarkApp/Dashboard-2    	       3	 171177194 ns/op	 2223234 B/op	   21428 allocs/op
+BenchmarkApp/Editor-2       	       3	 262488208 ns/op	 5032938 B/op	   29634 allocs/op
+PASS

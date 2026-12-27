@@ -4,7 +4,7 @@
 
 **Embed PHP 8.6 in a Go program and ship a single binary.**
 
-[php-wasm](https://github.com/syumai/php-wasm/tree/dbe7e94) builds the PHP 8.6.1
+[php-wasm](https://github.com/syumai/php-wasm/tree/2975a23) builds the PHP 8.6.1
 C sources for WASI with Wasmify. [wasm2go](https://github.com/goccy/wasm2go/tree/v0.9.1)
 translates the interpreter into Go packages. This module includes the generated
 code and initial memory image. The core package runs without cgo, a PHP installation
@@ -311,8 +311,10 @@ Use -push to publish to a registry.
 ## Benchmarks
 
 [WordPress benchmarks](bench/WORDPRESS.md) cover seven core features,
-native PHP, filesystem modes, concurrent throughput and a SQLite-backed
-sample. Sharing an immutable tree reduced boot and render time from
+native PHP, filesystem modes, concurrent throughput and HTTP handlers.
+In an [uncached WordPress comparison](bench/WORDPRESS.md#runtime-tuning-with-page-caching-disabled),
+the dashboard took 175 ms instead of 193 ms and allocated 2.21 MB on the Go heap
+per request, down from 3.44 MB. Sharing an immutable tree reduced boot and render time from
 225.76 to 137.97 ms compared with copying files per request. Run
 `make bench-wordpress` for the public suite.
 
@@ -439,8 +441,9 @@ optimizing packages p3 and p7. On that compiler series, `make build` and `make t
 pass `-N -l` to these two packages alone.
 
 [wasm2go](https://github.com/goccy/wasm2go/blob/v0.9.1/docs/large-modules.md)
-precompiles eight packages with large functions into assembly on amd64 and arm64.
-Smaller functions and other CPUs use Go implementations. The 39 generated chunks
+precompiles large functions into assembly on amd64 and arm64.
+On arm64 with Go 1.27 or newer, p2, p3 and p7 use Go for faster WordPress
+execution. Smaller functions and other CPUs use Go implementations. The generated chunks
 compile in six parallel chains. Use `go build -p 2 ./cmd/gphp` to limit memory use.
 
 ## Verifying provenance and regenerating the interpreter

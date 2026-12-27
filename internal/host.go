@@ -14,7 +14,7 @@ type hostFS struct {
 	base.FS
 	transport *base.MemFS
 	ctx       context.Context
-	call      func(context.Context, string) (string, error)
+	call      func(context.Context, []byte) []byte
 	err       error
 }
 
@@ -46,16 +46,17 @@ func (h *hostFS) dispatch() error {
 	if err := h.ctx.Err(); err != nil {
 		return err
 	}
-	data, err := io.ReadAll(io.LimitReader(f, (16<<20)+1))
+	info, err := f.Stat()
 	if err != nil {
 		return err
 	}
-	if len(data) > 16<<20 {
+	if info.Size() > 16<<20 {
 		return os.ErrInvalid
 	}
-	reply, err := h.call(h.ctx, string(data))
-	if err != nil {
+	data := make([]byte, info.Size())
+	if _, err := io.ReadFull(f, data); err != nil {
 		return err
 	}
-	return h.transport.WriteFile("go-response", []byte(reply), 0600)
+	reply := h.call(h.ctx, data)
+	return h.transport.ImportFile("go-response", reply, 0600)
 }

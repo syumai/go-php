@@ -3,6 +3,7 @@ package php_test
 import (
 	"context"
 	"errors"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -81,6 +82,30 @@ func TestEvalTerminal(t *testing.T) {
 		}
 		if err = s.Close(); err != nil {
 			t.Fatal(err)
+		}
+	}
+}
+
+func TestEvalOwnedResponse(t *testing.T) {
+	p, err := php.New(php.Config{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var results []php.Result
+	for _, size := range []int{127, 128, 16383, 16384, 1 << 20} {
+		code := "echo str_repeat('x', " + strconv.Itoa(size) + ");"
+		r, err := p.Eval(t.Context(), code+strings.Repeat(" ", size-len(code)))
+		if err != nil || r.Error != nil || len(r.Stdout) != size {
+			t.Fatalf("size %d: %v %v", size, err, r.Error)
+		}
+		results = append(results, r)
+	}
+	if err := p.Close(); err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range results {
+		if strings.Trim(r.Stdout, "x") != "" {
+			t.Fatal("response changed after guest memory reuse")
 		}
 	}
 }

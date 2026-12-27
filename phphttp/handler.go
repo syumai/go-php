@@ -184,6 +184,8 @@ require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), 
 			}
 		}
 		w.WriteHeader(status)
-		fmt.Fprint(w, res.Stdout, out.String())
+		if _, err := io.WriteString(w, res.Stdout); err == nil && out.Len() > 0 {
+			_, _ = io.WriteString(w, out.String())
+		}
 	})
 }

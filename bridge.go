@@ -89,17 +89,17 @@ func (r *PHP) bindingsForEval() string {
 	return prelude.String()
 }
 
-func dispatch(ctx context.Context, funcs map[string]GoFunc, input string) (reply string) {
+func dispatch(ctx context.Context, funcs map[string]GoFunc, input []byte) (reply []byte) {
 	defer func() {
 		if recover() != nil {
-			reply = `{"error":"Go callback panicked"}`
+			reply = []byte(`{"error":"Go callback panicked"}`)
 		}
 	}()
 	var call []json.RawMessage
 	var name string
 	var args []json.RawMessage
-	if json.Unmarshal([]byte(input), &call) != nil || len(call) != 2 || json.Unmarshal(call[0], &name) != nil || funcs[name] == nil || json.Unmarshal(call[1], &args) != nil {
-		return `{"error":"invalid Go call"}`
+	if json.Unmarshal(input, &call) != nil || len(call) != 2 || json.Unmarshal(call[0], &name) != nil || funcs[name] == nil || json.Unmarshal(call[1], &args) != nil {
+		return []byte(`{"error":"invalid Go call"}`)
 	}
 	values := make([]Value, len(args))
 	for i, arg := range args {
@@ -108,11 +108,13 @@ func dispatch(ctx context.Context, funcs map[string]GoFunc, input string) (reply
 	result, err := funcs[name](ctx, values)
 	if err != nil {
 		msg, _ := json.Marshal(err.Error())
-		return `{"error":` + string(msg) + "}"
+		return append(append([]byte(`{"error":`), msg...), '}')
 	}
-	data, err := json.Marshal(result.data)
+	data, err := json.Marshal(struct {
+		Value any `json:"value"`
+	}{result.data})
 	if err != nil {
-		return `{"error":"invalid Go return value"}`
+		return []byte(`{"error":"invalid Go return value"}`)
 	}
-	return `{"value":` + string(data) + "}"
+	return data
 }

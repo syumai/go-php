@@ -61,7 +61,7 @@ func (r *Reactor) guarded(ctx context.Context, fn func() (string, error)) (resul
 	return fn()
 }
 
-func (r *Reactor) Open(ctx context.Context, opts RequestOptions, call func(context.Context, string) (string, error)) (err error) {
+func (r *Reactor) Open(ctx context.Context, opts RequestOptions, call func(context.Context, []byte) []byte) (err error) {
 	defer func() {
 		if trap := recover(); trap != nil {
 			err = fmt.Errorf("PHP initialization trap: %v", trap)
@@ -106,14 +106,35 @@ func (r *Reactor) Open(ctx context.Context, opts RequestOptions, call func(conte
 
 func (r *Reactor) Eval(ctx context.Context, source string) (string, error) {
 	return r.guarded(ctx, func() (string, error) {
-		// Encode directly into field 2 to avoid copying large documents twice.
-		size := uint64(len(source))
-		req := make([]byte, 0, 12+pbVarintLen(size)+int(size))
-		req = pbAppendUint64(req, 1, r.handle)
-		req = pbAppendTag(req, 2, 2)
-		req = pbAppendVarint(req, size)
-		req = append(req, source...)
-		return frame(r.module.invoke(0, 1, req, wasm2go.Inv_0_1))
+		// The reactor owns this module exclusively. Write the protobuf header
+		// and source into one guest allocation, avoiding a Go source buffer.
+		var prefix [22]byte // two tags and two uint64 varints
+		header := pbAppendUint64(prefix[:0], 1, r.handle)
+		header = pbAppendTag(header, 2, 2)
+		header = pbAppendVarint(header, uint64(len(source)))
+		n := len(header) + len(source)
+		g := r.module.g
+		ptr := wasm2go.WasmAlloc(g, wptr(n))
+		if ptr == 0 {
+			return "", errors.New("PHP request allocation failed")
+		}
+		defer wasm2go.WasmFree(g, ptr)
+		start := wptrOff(ptr)
+		dst := wasm2go.Memory(g)[start : start+uint64(n)]
+		copy(dst, header)
+		copy(dst[len(header):], source)
+		packed, err := wasm2go.Inv_0_1(g, ptr, wptr(n))
+		if err != nil {
+			return "", err
+		}
+		off, size := decodeResult(g, packed)
+		if size == 0 {
+			return "", errors.New("missing PHP response")
+		}
+		defer wasm2go.WasmFree(g, wptr(off))
+		// The call may have grown memory. readString copies the response
+		// before the deferred WasmFree, so no guest bytes escape.
+		return frame(wasm2go.Memory(g)[off:off+size], nil)
 	})
 }
 

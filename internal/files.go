@@ -52,7 +52,8 @@ func (o RequestOptions) mount(ctx context.Context) (base.FS, error) {
 		if err != nil {
 			return err
 		}
-		return mem.WriteFile(name, b, 0644)
+		// fs.ReadFile returns bytes owned by its caller. WalkDir visits parents first.
+		return mem.ImportFile(name, b, 0644)
 	})
 	return mem, err
 }

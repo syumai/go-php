@@ -91,8 +91,8 @@ func New(cfg Config) (*PHP, error) {
 		mounted:  cfg.FS != nil || cfg.Root != "" || cfg.Image != nil,
 		bindings: make(map[string]GoFunc),
 	}
-	if err := p.reactor.Open(ctx, internal.RequestOptions(cfg), func(ctx context.Context, input string) (string, error) {
-		return dispatch(ctx, p.active, input), nil
+	if err := p.reactor.Open(ctx, internal.RequestOptions(cfg), func(ctx context.Context, input []byte) []byte {
+		return dispatch(ctx, p.active, input)
 	}); err != nil {
 		cancel()
 		return nil, err

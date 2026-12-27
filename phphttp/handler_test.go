@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
+	"time"
 
 	php "github.com/syumai/go-php"
 )
@@ -116,5 +117,14 @@ func TestDocumentRoot(t *testing.T) {
 	opts.Handler(php.Config{}, "private/index.php").ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
 	if w.Code != 500 || !strings.Contains(w.Body.String(), "outside document root") {
 		t.Fatal(w.Code, w.Body.String())
+	}
+}
+
+func TestRequestTimeout(t *testing.T) {
+	cfg := php.Config{FS: fstest.MapFS{"index.php": {Data: []byte("<?php echo 'complete';")}}}
+	w := httptest.NewRecorder()
+	Options{Timeout: time.Nanosecond}.Handler(cfg, "index.php").ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
+	if w.Code < 500 || strings.Contains(w.Body.String(), "complete") {
+		t.Fatalf("expired request returned %d %q", w.Code, w.Body.String())
 	}
 }

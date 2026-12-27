@@ -24,6 +24,8 @@ import (
 
 // Options configures a PHP front controller.
 type Options struct {
+	// Timeout limits each request. Nonpositive values default to 30 seconds.
+	Timeout time.Duration
 	// DocumentRoot is relative to the mount. It defaults to the entry directory.
 	DocumentRoot string
 	// Setup can bind request-local Go functions before executing the entry script.
@@ -40,8 +42,12 @@ func Handler(cfg php.Config, entry string) http.Handler {
 
 // Handler serves entry with these options.
 func (o Options) Handler(cfg php.Config, entry string) http.Handler {
+	timeout := o.Timeout
+	if timeout <= 0 {
+		timeout = 30 * time.Second
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+		ctx, cancel := context.WithTimeout(r.Context(), timeout)
 		defer cancel()
 		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 2<<20))
 		if err != nil {

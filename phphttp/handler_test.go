@@ -1,6 +1,9 @@
 package phphttp
 
 import (
+	"bytes"
+	"context"
+	"mime/multipart"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -79,5 +82,39 @@ func TestIndependentRequests(t *testing.T) {
 				t.Fatal(w.Code, w.Body.String())
 			}
 		})
+	}
+}
+
+func TestNestedScript(t *testing.T) {
+	cfg := php.Config{FS: fstest.MapFS{"www/admin/edit.php": {Data: []byte(`<?php
+ echo implode("|",[$_SERVER["DOCUMENT_ROOT"],$_SERVER["SCRIPT_NAME"],$_SERVER["PHP_SELF"],
+ $_COOKIE["test"],$_POST["edit"]["name"],from_host()]);`)}}}
+	opts := Options{DocumentRoot: "www", Setup: func(p *php.PHP) error {
+		return p.Bind("from_host", func(context.Context, []php.Value) (php.Value, error) { return php.ValueOf(42), nil })
+	}}
+	var body bytes.Buffer
+	form := multipart.NewWriter(&body)
+	if err := form.WriteField("edit[name]", "Tokyo"); err != nil {
+		t.Fatal(err)
+	}
+	if err := form.Close(); err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest("POST", "/admin/edit.php", &body)
+	req.Header.Set("Content-Type", form.FormDataContentType())
+	req.Header.Set("Cookie", "test=a%7Cb+c")
+	w := httptest.NewRecorder()
+	opts.Handler(cfg, "www/admin/edit.php").ServeHTTP(w, req)
+	if w.Code != 200 || w.Body.String() != "/www|/admin/edit.php|/admin/edit.php|a|b+c|Tokyo|42" {
+		t.Fatal(w.Code, w.Body.String())
+	}
+}
+
+func TestDocumentRoot(t *testing.T) {
+	w := httptest.NewRecorder()
+	opts := Options{DocumentRoot: "public"}
+	opts.Handler(php.Config{}, "private/index.php").ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
+	if w.Code != 500 || !strings.Contains(w.Body.String(), "outside document root") {
+		t.Fatal(w.Code, w.Body.String())
 	}
 }

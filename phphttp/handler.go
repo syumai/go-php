@@ -2,6 +2,7 @@
 package phphttp
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -9,8 +10,10 @@ import (
 	"io"
 	"log"
 	"mime"
+	"mime/multipart"
 	"net"
 	"net/http"
+	"net/url"
 	"path"
 	"strconv"
 	"strings"
@@ -19,10 +22,24 @@ import (
 	php "github.com/syumai/go-php"
 )
 
+// Options configures a PHP front controller.
+type Options struct {
+	// DocumentRoot is relative to the mount. It defaults to the entry directory.
+	DocumentRoot string
+	// Setup can bind request-local Go functions before executing the entry script.
+	// The handler owns the interpreter and calls Close after the script returns.
+	Setup func(*php.PHP) error
+}
+
 // Handler starts an independent interpreter per request, using a trusted
 // entry point in the mounted tree. It supports query strings, cookies, URL-encoded forms and raw bodies up to 2 MiB.
 // The handler captures output and reserves gphp_response for response metadata.
 func Handler(cfg php.Config, entry string) http.Handler {
+	return (Options{}).Handler(cfg, entry)
+}
+
+// Handler serves entry with these options.
+func (o Options) Handler(cfg php.Config, entry string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 		defer cancel()
@@ -35,9 +52,32 @@ func Handler(cfg php.Config, entry string) http.Handler {
 			}
 			return
 		}
-		contentType, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
+		contentType, params, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
 		form := r.Method == http.MethodPost && contentType == "application/x-www-form-urlencoded"
-		script := "/" + entry
+		var fields string
+		if r.Method == http.MethodPost && contentType == "multipart/form-data" {
+			parts, err := multipart.NewReader(bytes.NewReader(body), params["boundary"]).ReadForm(2 << 20)
+			if err != nil {
+				http.Error(w, "invalid form", 400)
+				return
+			}
+			defer parts.RemoveAll()
+			if len(parts.File) > 0 {
+				http.Error(w, "file uploads unsupported", 415)
+				return
+			}
+			fields = url.Values(parts.Value).Encode()
+		}
+		script := path.Join("/", entry)
+		root := path.Dir(script)
+		if o.DocumentRoot != "" {
+			root = path.Join("/", o.DocumentRoot)
+		}
+		name := strings.TrimPrefix(script, strings.TrimSuffix(root, "/"))
+		if !strings.HasPrefix(script, strings.TrimSuffix(root, "/")+"/") || name == "" {
+			http.Error(w, "entry outside document root", 500)
+			return
+		}
 		scheme, port := "http", "80"
 		if r.TLS != nil {
 			scheme, port = "https", "443"
@@ -50,8 +90,8 @@ func Handler(cfg php.Config, entry string) http.Handler {
 		server := map[string]string{
 			"REQUEST_METHOD": r.Method, "REQUEST_URI": r.URL.RequestURI(), "QUERY_STRING": r.URL.RawQuery,
 			"HTTP_HOST": r.Host, "SERVER_NAME": host, "SERVER_PORT": port, "REQUEST_SCHEME": scheme,
-			"REMOTE_ADDR": remote, "SCRIPT_FILENAME": script, "SCRIPT_NAME": "/" + path.Base(script),
-			"DOCUMENT_ROOT": path.Dir(script), "SERVER_PROTOCOL": r.Proto, "CONTENT_TYPE": r.Header.Get("Content-Type"),
+			"REMOTE_ADDR": remote, "SCRIPT_FILENAME": script, "SCRIPT_NAME": name, "PHP_SELF": name,
+			"DOCUMENT_ROOT": root, "SERVER_PROTOCOL": r.Proto, "CONTENT_TYPE": r.Header.Get("Content-Type"),
 		}
 		if r.TLS != nil {
 			server["HTTPS"] = "on"
@@ -62,18 +102,24 @@ func Handler(cfg php.Config, entry string) http.Handler {
 		}
 		cookies := map[string]string{}
 		for _, c := range r.Cookies() {
-			cookies[c.Name] = c.Value
+			if _, exists := cookies[c.Name]; !exists {
+				v, err := url.PathUnescape(c.Value)
+				if err != nil {
+					v = c.Value
+				}
+				cookies[c.Name] = v
+			}
 		}
-		data, _ := json.Marshal([]any{server, cookies, form})
+		data, _ := json.Marshal([]any{server, cookies, form, fields})
 		src := fmt.Sprintf(`
-[$_SERVER,$_COOKIE,$form]=json_decode(base64_decode('%s'),true);
+[$_SERVER,$_COOKIE,$form,$fields]=json_decode(base64_decode('%s'),true);
 $_COOKIE=(array)$_COOKIE;
 $body=base64_decode('%s');
 if (!gphp_request_body($body)) throw new RuntimeException('Cannot initialize request body');
 parse_str($_SERVER['QUERY_STRING'],$_GET);
 $_POST=[];
-if ($form) parse_str($body,$_POST);
-unset($body,$form);
+if ($form || $fields !== "") parse_str($form ? $body : $fields,$_POST);
+unset($body,$form,$fields);
 $_REQUEST=array_merge($_GET,$_POST);
 register_shutdown_function(static function(){gphp_response(http_response_code()?:200,headers_list());});
 require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), base64.StdEncoding.EncodeToString(body))
@@ -86,6 +132,13 @@ require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), 
 		if err != nil {
 			http.Error(w, "PHP startup failed", 500)
 			return
+		}
+		if o.Setup != nil {
+			if err := o.Setup(p); err != nil {
+				p.Close()
+				http.Error(w, "PHP setup failed", 500)
+				return
+			}
 		}
 		err = p.Bind("gphp_response", func(_ context.Context, args []php.Value) (php.Value, error) {
 			if len(args) != 2 {
@@ -111,6 +164,9 @@ require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), 
 		}
 		closeErr := p.Close()
 		if err != nil || closeErr != nil || res.Error != nil || status < 200 || status > 599 || len(res.Stdout)+len(res.Stderr)+out.Len()+diagnostics.Len() > 8<<20 {
+			if ctx.Err() == context.Canceled {
+				return
+			}
 			log.Printf("PHP request failed: %v %v %s%s", err, closeErr, res.Stderr, diagnostics.String())
 			http.Error(w, "PHP request failed", 500)
 			return

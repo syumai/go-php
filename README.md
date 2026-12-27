@@ -124,7 +124,13 @@ handler := phphttp.Handler(cfg, "public/index.php")
 return http.ListenAndServe("127.0.0.1:8080", handler)
 ```
 
-The handler forwards query strings, URL-encoded forms, cookies and headers.
+For a nested entry such as `wordpress/wp-admin/index.php`, set
+`phphttp.Options{DocumentRoot: "wordpress"}` and call its Handler method.
+The script sees `/wp-admin/index.php` as SCRIPT_NAME. Use Options.Setup
+to bind request-local Go functions before execution.
+
+The handler forwards query strings, URL-encoded forms, multipart text
+fields, cookies and headers. Multipart files return HTTP 415.
 Read raw payloads including JSON from `php://input`. Bodies larger than 2 MiB
 receive HTTP 413. See [HTTP limitations](#http-and-container-builds).
 

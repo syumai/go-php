@@ -18,8 +18,8 @@ func (s *Spec) HTTPFlags(f *flag.FlagSet) {
 	f.StringVar(&s.Addr, "addr", s.Addr, "HTTP listen address")
 }
 
-func (s Spec) serve(rt *php.Runtime) error {
-	server := http.Server{Addr: s.Addr, Handler: phphttp.Handler(rt, s.Entry), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second}
+func (s Spec) serve(cfg php.Config) error {
+	server := http.Server{Addr: s.Addr, Handler: phphttp.Handler(cfg, s.Entry), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second}
 	log.Printf("serving /%s on %s", s.Entry, s.Addr)
 	return server.ListenAndServe()
 }

@@ -47,6 +47,10 @@ func (r *Reactor) guarded(ctx context.Context, fn func() (string, error)) (resul
 			err = ctx.Err()
 		}
 	}()
+	if r.host != nil {
+		r.host.ctx = ctx
+		defer func() { r.host.ctx = nil }()
+	}
 	done := make(chan struct{})
 	stop := context.AfterFunc(ctx, func() { r.module.g.Interrupt(); close(done) })
 	defer func() {
@@ -100,15 +104,14 @@ func (r *Reactor) Open(ctx context.Context, opts RequestOptions, call func(conte
 	return err
 }
 
-func (r *Reactor) Eval(ctx context.Context, prefix, source string) (string, error) {
+func (r *Reactor) Eval(ctx context.Context, source string) (string, error) {
 	return r.guarded(ctx, func() (string, error) {
 		// Encode directly into field 2 to avoid copying large documents twice.
-		size := uint64(len(prefix) + len(source))
+		size := uint64(len(source))
 		req := make([]byte, 0, 12+pbVarintLen(size)+int(size))
 		req = pbAppendUint64(req, 1, r.handle)
 		req = pbAppendTag(req, 2, 2)
 		req = pbAppendVarint(req, size)
-		req = append(req, prefix...)
 		req = append(req, source...)
 		return frame(r.module.invoke(0, 1, req, wasm2go.Inv_0_1))
 	})

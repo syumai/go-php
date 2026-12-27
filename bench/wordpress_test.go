@@ -2,6 +2,7 @@ package main
 
 import (
 	"os"
+	"strings"
 	"testing"
 
 	php "github.com/syumai/go-php"
@@ -34,15 +35,19 @@ func BenchmarkWordPress(b *testing.B) {
 		{"ImageParallel", php.Config{Image: image}},
 	} {
 		b.Run(mode.name, func(b *testing.B) {
-			rt, err := php.NewWithConfig(ctx, mode.cfg)
-			if err != nil {
-				b.Fatal(err)
-			}
-			defer rt.Close(ctx)
 			run := func() {
-				r, err := rt.RunFile(ctx, "article.php")
-				if err != nil || r.Status != 0 || r.Stderr != "" || r.Stdout != "6.9.1:411ee74335e73cd745d10c63fc0510c6c5f07c5a55a98ca14759ee4779e15446" {
-					b.Error(r, err)
+				var out, diag strings.Builder
+				cfg := mode.cfg
+				cfg.Stdout, cfg.Stderr = &out, &diag
+				rt, err := php.New(cfg)
+				if err != nil {
+					b.Error(err)
+					return
+				}
+				err = rt.RunFile(ctx, "article.php", nil)
+				closeErr := rt.Close()
+				if err != nil || closeErr != nil || diag.Len() != 0 || out.String() != "6.9.1:411ee74335e73cd745d10c63fc0510c6c5f07c5a55a98ca14759ee4779e15446" {
+					b.Error(out.String(), diag.String(), err, closeErr)
 				}
 			}
 			run()

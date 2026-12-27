@@ -10,13 +10,16 @@ import (
 	php "github.com/syumai/go-php"
 )
 
-func TestRuntime(t *testing.T) {
+func TestDocuments(t *testing.T) {
 	ctx := context.Background()
-	r, err := php.New(ctx)
-	if err != nil {
-		t.Fatal(err)
+	document := func(ctx context.Context, src string) (php.Result, error) {
+		r, err := php.New(php.Config{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer r.Close()
+		return r.Eval(ctx, "?>"+src)
 	}
-	defer r.Close(ctx)
 	for _, tc := range []struct{ source, want, diagnostic string }{
 		{"Result ✓ <?= 6*7 ?>", "Result ✓ 42", ""},
 		{"<?php echo PHP_VERSION;", "8.6.1", ""},
@@ -34,35 +37,35 @@ func TestRuntime(t *testing.T) {
 		{`<?php (new Fiber(fn()=>null))->start();`, "", "Fibers are not supported"},
 		{"<?php echo $x ?? 'fresh';", "fresh", ""},
 	} {
-		v, e := r.Run(ctx, tc.source)
-		if e != nil || (tc.diagnostic == "" && (v.Stdout != tc.want || v.Status != 0 || v.Stderr != "")) || (tc.diagnostic != "" && (v.Status == 0 || !strings.Contains(v.Stderr, tc.diagnostic))) {
+		v, e := document(ctx, tc.source)
+		if e != nil || (tc.diagnostic == "" && (v.Stdout != tc.want || v.Error != nil || v.Stderr != "")) || (tc.diagnostic != "" && (v.Error == nil || !strings.Contains(v.Stderr, tc.diagnostic))) {
 			t.Errorf("%s: %+v %v", tc.source, v, e)
 		}
 	}
-	if _, e := r.Run(ctx, "<?php echo str_repeat('a',9000000);"); !errors.Is(e, php.ErrOutputLimit) {
+	if _, e := document(ctx, "<?php echo str_repeat('a',9000000);"); !errors.Is(e, php.ErrOutputLimit) {
 		t.Errorf("output: %v", e)
 	}
 	timeout, cancel := context.WithTimeout(ctx, 100*time.Millisecond)
 	defer cancel()
-	if _, e := r.Run(timeout, "<?php while(true){}"); !errors.Is(e, context.DeadlineExceeded) {
+	if _, e := document(timeout, "<?php while(true){}"); !errors.Is(e, context.DeadlineExceeded) {
 		t.Errorf("timeout: %v", e)
 	}
-	if v, e := r.Run(ctx, "<?= 42 ?>"); e != nil || v.Stdout != "42" {
+	if v, e := document(ctx, "<?= 42 ?>"); e != nil || v.Stdout != "42" {
 		t.Errorf("recovery: %+v %v", v, e)
 	}
 }
 
 func TestConcurrent(t *testing.T) {
 	ctx := context.Background()
-	r, err := php.New(ctx)
+	r, err := php.New(php.Config{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { r.Close(ctx) })
+	t.Cleanup(func() { r.Close() })
 	for _, name := range []string{"first", "second"} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			res, err := r.Run(ctx, "<?php echo '"+name+"';")
+			res, err := r.Eval(ctx, "echo '"+name+"';")
 			if err != nil || res.Stdout != name {
 				t.Errorf("%+v %v", res, err)
 			}
@@ -72,20 +75,20 @@ func TestConcurrent(t *testing.T) {
 
 func TestClose(t *testing.T) {
 	ctx := context.Background()
-	r, err := php.New(ctx)
+	r, err := php.New(php.Config{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.Run(ctx, "a\x00b"); err == nil {
+	if _, err := r.Eval(ctx, "a\x00b"); err == nil {
 		t.Fatal("accepted NUL in source")
 	}
 	done := make(chan error, 1)
 	go func() {
-		_, err := r.Run(ctx, "<?php while (true) {}")
+		_, err := r.Eval(ctx, "while (true) {}")
 		done <- err
 	}()
 	time.Sleep(20 * time.Millisecond)
-	if err := r.Close(ctx); err != nil {
+	if err := r.Close(); err != nil {
 		t.Fatal(err)
 	}
 	select {
@@ -96,7 +99,7 @@ func TestClose(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("Close did not cancel execution")
 	}
-	if _, err := r.Run(ctx, "<?= 42 ?>"); !errors.Is(err, context.Canceled) {
+	if _, err := r.Eval(ctx, "echo 42;"); !errors.Is(err, php.ErrClosed) {
 		t.Errorf("closed runtime: %v", err)
 	}
 }

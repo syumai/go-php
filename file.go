@@ -11,26 +11,16 @@ import (
 	"github.com/syumai/go-php/internal"
 )
 
-// ExitCode returns the process exit code for a CLI request.
-func (r Result) ExitCode() int {
-	if r.Status == 0 {
-		return 0
-	}
-	if r.Status >= 256 && r.Status <= 511 {
-		return int(r.Status) - 256
-	}
-	return 1
-}
-
-// RunFile runs a script relative to the application root with positional
-// arguments. PHP resolves includes, __FILE__ and __DIR__ in the mounted tree.
-func (r *Runtime) RunFile(ctx context.Context, name string, args ...string) (Result, error) {
+// RunFile runs a script in this interpreter, passing args after argv[0].
+// Output is written to Config.Stdout and Config.Stderr. A PHP failure is
+// returned as *PHPError. Use ExitCode to recognize exit().
+func (r *PHP) RunFile(ctx context.Context, name string, args []string) error {
 	name = path.Clean(strings.TrimPrefix(name, "/"))
-	if !fs.ValidPath(name) || name == "." || strings.ContainsRune(name, 0) || (r.opts.Root == "" && r.opts.FS == nil && r.opts.Image == nil) {
-		return Result{}, errors.New("expected a file in a mounted application")
+	if !fs.ValidPath(name) || name == "." || strings.ContainsRune(name, 0) || !r.mounted {
+		return errors.New("expected a file in a mounted application")
 	}
 	var s strings.Builder
-	s.WriteString("<?php $argv=[")
+	s.WriteString("$argv=[")
 	for _, v := range append([]string{"/" + name}, args...) {
 		s.WriteString("base64_decode('" + base64.StdEncoding.EncodeToString([]byte(v)) + "'),")
 	}
@@ -38,18 +28,27 @@ func (r *Runtime) RunFile(ctx context.Context, name string, args ...string) (Res
  $_SERVER['argv']=$argv; $_SERVER['argc']=$argc;
  $_SERVER['SCRIPT_FILENAME']=$_SERVER['SCRIPT_NAME']=$_SERVER['PHP_SELF']=$argv[0];
  $_SERVER['DOCUMENT_ROOT']='/';
- if(PHP_SAPI==='cli'){
+ if(PHP_SAPI==='cli' && !defined('STDIN')){
  define('STDIN',fopen('php://stdin','rb'));
  define('STDOUT',fopen('php://output','wb'));
  define('STDERR',fopen('php://stderr','wb'));
  }
  require $argv[0];`)
-	return r.Run(ctx, s.String())
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	result, err := r.eval(ctx, s.String())
+	if writeErr := r.write(result); writeErr != nil {
+		return writeErr
+	}
+	if err == nil && result.Error != nil {
+		return result.Error
+	}
+	return err
 }
 
 // Image is a shared read-only application snapshot created by PrepareFS.
 type Image = internal.Image
 
-// PrepareFS copies regular files and directories once. Multiple runtimes
+// PrepareFS copies regular files and directories once. Multiple interpreters
 // and concurrent requests can share the resulting image via Config.Image.
 func PrepareFS(ctx context.Context, src fs.FS) (*Image, error) { return internal.PrepareFS(ctx, src) }

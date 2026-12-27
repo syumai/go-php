@@ -2,6 +2,7 @@ package php_test
 
 import (
 	"context"
+	"errors"
 	"os"
 	"strings"
 	"testing"
@@ -26,30 +27,34 @@ func TestRunFile(t *testing.T) {
 		}
 	}
 	for _, cfg := range []php.Config{{FS: files}, {Root: root}} {
+		var output, diagnostics strings.Builder
+		cfg.Stdout, cfg.Stderr = &output, &diagnostics
 		cfg.Env = []string{"KEY=val"}
 		ctx := t.Context()
-		r, err := php.NewWithConfig(ctx, cfg)
+		r, err := php.New(cfg)
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer r.Close(ctx)
-		res, err := r.RunFile(ctx, "public/index.php", "'test")
-		if err != nil || res.Stdout != "hello/public/index.php:2:'test:val:ok" || res.Stderr != "" {
-			t.Errorf("%+v %v", res, err)
+		defer r.Close()
+		err = r.RunFile(ctx, "public/index.php", []string{"'test"})
+		if err != nil || output.String() != "hello/public/index.php:2:'test:val:ok" || diagnostics.Len() != 0 {
+			t.Errorf("%s %s %v", output.String(), diagnostics.String(), err)
 		}
 	}
 }
 
 func TestCLI(t *testing.T) {
 	ctx := t.Context()
-	r, err := php.NewWithConfig(ctx, php.Config{FS: fstest.MapFS{"cli.php": {Data: []byte(`<?php echo PHP_SAPI,":",fgets(STDIN); exit(42);`)}}, Env: []string{"GPHP_CLI=1"}, Stdin: strings.NewReader("hello")})
+	var out strings.Builder
+	r, err := php.New(php.Config{Stdout: &out, FS: fstest.MapFS{"cli.php": {Data: []byte(`<?php echo PHP_SAPI,":",fgets(STDIN); exit(42);`)}}, Env: []string{"GPHP_CLI=1"}, Stdin: strings.NewReader("hello")})
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer r.Close(ctx)
-	res, err := r.RunFile(ctx, "cli.php")
-	if err != nil || res.ExitCode() != 42 || res.Stdout != "cli:hello" {
-		t.Fatal(res, err)
+	defer r.Close()
+	err = r.RunFile(ctx, "cli.php", nil)
+	code, ok := php.ExitCode(err)
+	if !ok || code != 42 || out.String() != "cli:hello" {
+		t.Fatal(err)
 	}
 }
 
@@ -59,17 +64,17 @@ func TestApplicationBindings(t *testing.T) {
 	if err := os.WriteFile(root+"/start.php", []byte(`<?php declare(strict_types=1); file_put_contents('output',from_go());`), 0600); err != nil {
 		t.Fatal(err)
 	}
-	rt, err := php.NewWithConfig(ctx, php.Config{Root: root})
+	rt, err := php.New(php.Config{Root: root})
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer rt.Close(ctx)
+	defer rt.Close()
 	if err := rt.Bind("from_go", func(context.Context, []php.Value) (php.Value, error) { return php.ValueOf("value"), nil }); err != nil {
 		t.Fatal(err)
 	}
-	res, err := rt.RunFile(ctx, "start.php")
-	if err != nil || res.Status != 0 || res.Stderr != "" {
-		t.Fatal(res, err)
+	err = rt.RunFile(ctx, "start.php", nil)
+	if err != nil {
+		t.Fatal(err)
 	}
 	if b, err := os.ReadFile(root + "/output"); err != nil || string(b) != "value" {
 		t.Fatal(string(b), err)
@@ -79,22 +84,31 @@ func TestApplicationBindings(t *testing.T) {
 			t.Fatal(name, err)
 		}
 	}
-	if _, err := rt.RunFile(ctx, "../start.php"); err == nil {
+	if err := rt.RunFile(ctx, "../start.php", nil); err == nil {
 		t.Fatal("accepted parent path")
 	}
 }
 
 func TestRequestLocalFiles(t *testing.T) {
 	ctx := t.Context()
-	rt, err := php.NewWithConfig(ctx, php.Config{FS: fstest.MapFS{"start.php": {Data: []byte(`<?php echo file_exists("cache")?"old":"new";file_put_contents("cache","cached");`)}}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer rt.Close(ctx)
+	files := fstest.MapFS{"start.php": {Data: []byte(`<?php echo file_exists("cache")?"old":"new"; file_put_contents("cache","cached"); $n++;`)}}
 	for range 2 {
-		res, err := rt.RunFile(ctx, "start.php")
-		if err != nil || res.Stdout != "new" || res.Stderr != "" {
-			t.Fatal(res, err)
+		var out strings.Builder
+		rt, err := php.New(php.Config{FS: files, Stdout: &out})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer rt.Close()
+		if r, err := rt.Eval(ctx, "$n=40;"); err != nil || r.Error != nil {
+			t.Fatal(r, err)
+		}
+		for range 2 {
+			if err := rt.RunFile(ctx, "start.php", nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if r, err := rt.Eval(ctx, "echo $n;"); err != nil || r.Stdout != "42" || out.String() != "newold" {
+			t.Fatal(r, err, out.String())
 		}
 	}
 }
@@ -114,20 +128,20 @@ func TestImage(t *testing.T) {
 		t.Fatal(err)
 	}
 	src["dir/value"].Data[0] = 'X'
-	if _, err := php.NewWithConfig(ctx, php.Config{Image: image, FS: src}); err == nil {
+	if _, err := php.New(php.Config{Image: image, FS: src}); err == nil {
 		t.Fatal("conflicting filesystems")
 	}
-	rt, err := php.NewWithConfig(ctx, php.Config{Image: image})
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { rt.Close(context.Background()) })
 	for range 4 {
 		t.Run("read", func(t *testing.T) {
 			t.Parallel()
-			r, err := rt.RunFile(t.Context(), "main.php")
-			if err != nil || r.Status != 0 || r.Stdout != "original" || r.Stderr != "" {
-				t.Error(r, err)
+			var out, diag strings.Builder
+			rt, err := php.New(php.Config{Image: image, Stdout: &out, Stderr: &diag})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer rt.Close()
+			if err := rt.RunFile(t.Context(), "main.php", nil); err != nil || out.String() != "original" || diag.Len() != 0 {
+				t.Error(err, out.String(), diag.String())
 			}
 		})
 	}
@@ -136,12 +150,12 @@ func TestImage(t *testing.T) {
 func TestTemporaryFile(t *testing.T) {
 	ctx := t.Context()
 	for _, cfg := range []php.Config{{Root: t.TempDir()}, {FS: fstest.MapFS{}}} {
-		rt, err := php.NewWithConfig(ctx, cfg)
+		rt, err := php.New(cfg)
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer rt.Close(ctx)
-		r, err := rt.Run(ctx, `<?php
+		defer rt.Close()
+		r, err := rt.Eval(ctx, `
  mkdir('/cache');
  $a=tempnam('/cache','view');
  $b=tempnam('/cache','view');
@@ -150,7 +164,7 @@ func TestTemporaryFile(t *testing.T) {
  rename($a, '/cache/view.php');
  echo file_get_contents('/cache/view.php');
  unlink($b);`)
-		if err != nil || r.Status != 0 || r.Stdout != "compiled" || r.Stderr != "" {
+		if err != nil || r.Error != nil || r.Stdout != "compiled" || r.Stderr != "" {
 			t.Fatalf("%+v %v", r, err)
 		}
 	}
@@ -159,7 +173,7 @@ func TestTemporaryFile(t *testing.T) {
 func TestCLIStandardStreams(t *testing.T) {
 	ctx := t.Context()
 	var output strings.Builder
-	rt, err := php.NewWithConfig(ctx, php.Config{
+	rt, err := php.New(php.Config{
 		Env: []string{"GPHP_CLI=1"}, Stdin: strings.NewReader("hello"), Stdout: &output,
 		FS: fstest.MapFS{"bin/tool": {Data: []byte(`#!/usr/bin/env php
 <?php
@@ -171,29 +185,22 @@ echo "done";`)}},
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer rt.Close(ctx)
-	got, err := rt.RunFile(ctx, "bin/tool")
-	if err != nil || got.Status != 0 || got.Stderr != "" || got.Stdout != "done" || output.String() != "hello" {
-		t.Fatalf("%+v output=%q err=%v", got, output.String(), err)
+	defer rt.Close()
+	if err := rt.RunFile(ctx, "bin/tool", nil); err != nil || output.String() != "hellodone" {
+		t.Fatal(err, output.String())
 	}
 }
 
-func TestPrepend(t *testing.T) {
-	ctx := t.Context()
-	rt, err := php.New(ctx)
+func TestRunFilePHPError(t *testing.T) {
+	var diagnostics strings.Builder
+	p, err := php.New(php.Config{FS: fstest.MapFS{"bad.php": {Data: []byte(`<?php throw new Exception('broken script');`)}}, Stderr: &diagnostics})
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer rt.Close(ctx)
-	for _, doc := range []string{"<?php $n=1; ?>", "<?php $n++; ?>"} {
-		if err := rt.Prepend(doc); err != nil {
-			t.Fatal(err)
-		}
-	}
-	for range 2 {
-		result, err := rt.Run(ctx, "<?= $n ?>")
-		if err != nil || result.Stdout != "2" {
-			t.Fatalf("%+v %v", result, err)
-		}
+	defer p.Close()
+	var guest *php.PHPError
+	err = p.RunFile(t.Context(), "bad.php", nil)
+	if !errors.As(err, &guest) || !strings.Contains(guest.Message, "broken script") || !strings.Contains(diagnostics.String(), "broken script") {
+		t.Fatal(err, diagnostics.String())
 	}
 }

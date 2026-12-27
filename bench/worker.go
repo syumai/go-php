@@ -23,19 +23,21 @@ func main() {
 	}
 	source := string(data)
 	ctx := context.Background()
-	rt, err := php.New(ctx)
-	if err != nil {
-		panic(err)
-	}
-	defer rt.Close(ctx)
 	var start time.Time
 	for i := 0; i <= n; i++ {
 		if i == 1 {
 			start = time.Now()
 		}
-		result, err := rt.Run(ctx, source)
-		if err != nil || result.Status != 0 || result.Stderr != "" {
-			panic(fmt.Sprint(result.Status, err, result.Stderr))
+		rt, err := php.New(php.Config{})
+		if err != nil {
+			panic(err)
+		}
+		result, err := rt.Eval(ctx, "?>"+source)
+		if e := rt.Close(); e != nil {
+			panic(e)
+		}
+		if err != nil || result.Error != nil || result.Stderr != "" {
+			panic(fmt.Sprint(result.Error, err, result.Stderr))
 		}
 		fmt.Print(result.Stdout)
 	}

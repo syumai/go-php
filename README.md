@@ -27,107 +27,12 @@ go get github.com/syumai/go-php
 
 ## Go library
 
-### Run an application directory
+### Evaluate PHP
 
-```go
-rt, err := php.NewWithConfig(ctx, php.Config{
-    Root: "examples/shop",
-    Env: []string{"APP_ENV=development"},
-})
-if err != nil {
-    return err
-}
-defer rt.Close(ctx)
-
-result, err := rt.RunFile(ctx, "public/index.php", "Ada")
-if err != nil {
-    return err
-}
-fmt.Print(result.Stdout) // Hello, Ada!
-```
-
-RunFile loads the entry script with require, so strict_types, namespaces,
-`__DIR__`, `__FILE__`, relative includes and Composer autoloading work across
-files. Use Bind on the same runtime to call Go from application files.
-The names /go-request and /go-response are reserved while callbacks are active.
-
-Root exposes a **writable** host directory. To use an embedded filesystem in
-your own Go program, supply FS instead. Select its root with fs.Sub.
-
-```go
-//go:embed all:examples/shop
-var project embed.FS
-
-func openShop(ctx context.Context) (*php.Runtime, error) {
-    files, err := fs.Sub(project, "examples/shop")
-    if err != nil {
-        return nil, err
-    }
-    return php.NewWithConfig(ctx, php.Config{FS: files})
-}
-```
-
-
-### Serve a front controller with net/http
-
-Use `github.com/syumai/go-php/phphttp` to mount the same request adapter
-as `gphp http` on your own server.
-
-```go
-rt, err := php.NewWithConfig(ctx, php.Config{Root: "examples/shop"})
-if err != nil {
-    return err
-}
-defer rt.Close(ctx)
-
-mux := http.NewServeMux()
-mux.Handle("/", phphttp.Handler(rt, "public/index.php"))
-return http.ListenAndServe("127.0.0.1:8080", mux)
-```
-
-The handler forwards query strings, URL-encoded forms, cookies and headers.
-Read raw payloads including JSON from `php://input`. Bodies larger than 2 MiB
-receive HTTP 413.
-It uses the low-level callback for response metadata. Named Go bindings
-are unavailable in this handler. See [HTTP limitations](#http-and-container-builds).
-
-### Add locale-aware string comparison
-
-The optional [phpintl](./phpintl) package exposes a subset of Collator in
-`Run` and `RunFile`. Enable it once on a runtime before starting requests.
-
-```go
-if err := phpintl.EnableCollation(rt); err != nil {
-    return err
-}
-result, err := rt.Run(ctx, `<?= collator_create("de_DE")->compare("Ö", "Z") ?>`)
-```
-
-Use the constructor, `Collator::create`, `Collator::compare`, `collator_create`
-and `collator_compare` for Unicode comparisons. The Go implementation uses
-x/text locale tables. Ordering may differ from ICU. Empty and C locales use
-the Unicode root order. PHP still reports ext-intl as unavailable.
-
-This helper uses `Runtime.Bind` and `Runtime.Prepend`. Prepend registers a PHP
-document to run before each script, after the generated Go bindings. End
-the document with `?>`. Sessions, RunWithHost and phphttp bypass these
-bindings and prepended documents.
-
-### Share a read-only application across requests
-
-```go
-image, err := php.PrepareFS(ctx, os.DirFS("wordpress"))
-if err != nil {
-    return err
-}
-rt, err := php.NewWithConfig(ctx, php.Config{Image: image})
-```
-
-Prepare once and share the image across concurrent requests or runtimes.
-PHP state remains request-local. Writes to the snapshot fail, so use this
-for applications with immutable code and external storage.
-
-### Render a PHP document with a deadline
+Like [go-perl](https://github.com/goccy/go-perl) and
+[go-python](https://github.com/goccy/go-python), go-php gives each interpreter
+its own state. Create one with `php.New(php.Config{})` and call `Close()` when
+you finish. Variables, functions, classes and files survive across evaluations.
 
 ```go
 package main
@@ -142,74 +47,106 @@ import (
 )
 
 func main() {
-    ctx := context.Background()
-    rt, err := php.New(ctx)
+    p, err := php.New(php.Config{})
     if err != nil {
         log.Fatal(err)
     }
-    defer rt.Close(ctx)
+    defer p.Close()
 
-    runCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+    ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
     defer cancel()
-    result, err := rt.Run(runCtx, "Total <?= array_sum([10, 20, 12]) ?>")
-    if err != nil {
-        log.Print(err)
-        return
+    for _, code := range []string{`$n = 40;`, `echo $n + 2;`} {
+        r, err := p.Eval(ctx, code)
+        if err != nil {
+            log.Print(err)
+            return
+        }
+        if r.Error != nil {
+            log.Print(r.Error)
+            return
+        }
+        fmt.Print(r.Stdout)
     }
-    if result.Status != 0 {
-        log.Print(result.Stderr)
-        return
-    }
-    fmt.Println(result.Stdout) // Total 42
+    // Output: 42
 }
 ```
 
-### Keep state across evaluations
+Eval takes PHP statements without an opening tag. It captures the output of
+that evaluation in `Result.Stdout` and `Result.Stderr`. For mixed PHP and HTML
+in memory, use `p.Eval(ctx, "?>"+document)`. Use RunFile for PHP files.
 
-Use a Session for a REPL or notebook. Eval accepts PHP without opening tags.
-Variables, functions, classes, objects and request-local files persist until
-the session ends. Each result contains only that call's output.
+### Run an application directory
 
 ```go
-session, err := php.NewSession(ctx, php.Config{})
+p, err := php.New(php.Config{
+    Root: "examples/shop",
+    Env: []string{"APP_ENV=development"},
+    Stdout: os.Stdout,
+    Stderr: os.Stderr,
+})
 if err != nil {
     return err
 }
-defer session.Close(ctx)
+defer p.Close()
+return p.RunFile(ctx, "public/index.php", []string{"Ada"}) // Hello, Ada!
+```
 
-for _, code := range []string{
-    `$x = 41; function inc($n) { return $n + 1; } echo inc($x);`,
-    `echo inc(++$x);`,
-} {
-    result, err := session.Eval(ctx, code)
+RunFile shares state with Eval and writes output to the configured streams.
+It sets `$argv` and `$argc` and executes the script with `require`. Namespaces,
+strict types, relative includes, `__DIR__` and Composer autoloading work across
+files. An uncaught PHP exception returns a `*php.PHPError`.
+
+Root exposes a **writable** host directory. For an embedded application, use
+FS to copy a tree into private, writable storage when creating the interpreter.
+
+```go
+//go:embed all:examples/shop
+var project embed.FS
+
+func openShop() (*php.PHP, error) {
+    files, err := fs.Sub(project, "examples/shop")
     if err != nil {
-        return err
+        return nil, err
     }
-    if result.Status != 0 {
-        return fmt.Errorf("PHP status %d: %s", result.Status, result.Stderr)
-    }
-    fmt.Println(result.Stdout) // 42, then 43
+    return php.New(php.Config{FS: files, Stdout: os.Stdout, Stderr: os.Stderr})
 }
 ```
 
-Calls on a session are serialized. Set a deadline on each Eval to bound
-execution. A syntax error (status 2) allows the next cell. Overflow (3),
-an uncaught exception or fatal error (4), exit (256 plus the exit code),
-a trap or an interrupted evaluation ends the session. Later evaluations
-return ErrSessionClosed. Close returns output from shutdown functions.
-It is safe to call repeatedly. Use a new session for each independent user.
+### Serve a front controller with net/http
 
-Run and RunFile continue to use a fresh request per document. At the raw WASI
-boundary the old php_run method has been removed. See the
-[reactor migration guide](https://github.com/syumai/php-wasm/tree/20f9675#wasi-service-migration).
+`phphttp.Handler` accepts a configuration and starts a new interpreter for
+every HTTP request. Concurrent requests share no PHP globals. This is also
+the request adapter used by `gphp http`.
+
+```go
+cfg := php.Config{Root: "examples/shop"}
+handler := phphttp.Handler(cfg, "public/index.php")
+return http.ListenAndServe("127.0.0.1:8080", handler)
+```
+
+The handler forwards query strings, URL-encoded forms, cookies and headers.
+Read raw payloads including JSON from `php://input`. Bodies larger than 2 MiB
+receive HTTP 413. See [HTTP limitations](#http-and-container-builds).
+
+### Share a read-only application across requests
+
+```go
+image, err := php.PrepareFS(ctx, os.DirFS("wordpress"))
+if err != nil {
+    return err
+}
+handler := phphttp.Handler(php.Config{Image: image}, "index.php")
+```
+
+Prepare once and share the image across interpreters. Writes to the snapshot
+fail, so use this for applications with immutable code and external storage.
 
 ### Call Go from PHP
 
-Use `Runtime.Bind` to register a named Go function for subsequent `Run` calls.
-This example uses `context`, `errors` and `strings` from the standard library.
+Bind exposes a Go function to subsequent Eval and RunFile calls.
 
 ```go
-err := rt.Bind("go_upper", func(ctx context.Context, args []php.Value) (php.Value, error) {
+err := p.Bind("go_upper", func(ctx context.Context, args []php.Value) (php.Value, error) {
     if len(args) != 1 {
         return php.Value{}, errors.New("expected one string")
     }
@@ -220,51 +157,42 @@ err := rt.Bind("go_upper", func(ctx context.Context, args []php.Value) (php.Valu
     return php.ValueOf(strings.ToUpper(s)), nil
 })
 if err != nil {
-    log.Fatal(err)
+    return err
 }
-result, err := rt.Run(ctx, `<?= go_upper("hello") ?>`)
+result, err := p.Eval(ctx, `echo go_upper("hello");`)
 // result.Stdout == "HELLO"
 ```
 
-Each request snapshots the bindings. Rebinding a name replaces its function
-for future runs. Use unique ASCII names that avoid PHP builtins and reserved
-words. Arguments are positional and JSON-compatible values cross by copy.
-Use `As[T]` to decode an argument into a struct, slice or scalar. Go maps and
-structs return as PHP objects. Callback errors become catchable PHP
-`RuntimeException` messages, so keep sensitive details out of them.
-Callbacks must support concurrent calls and honor context cancellation.
+Each evaluation snapshots the bindings. Rebinding a name takes effect on the
+next call. Use unique ASCII names that avoid PHP builtins and reserved words.
+JSON-compatible values cross by copy. Go maps and structs return as PHP
+objects. Callbacks should respect cancellation and must not call Eval,
+RunFile or Close on their own interpreter. Callback errors become catchable
+PHP RuntimeException messages. Keep sensitive details out of them.
+The bridge reserves `go_call`, `/go-request` and `/go-response`.
 
-### Exchange binary strings
+### Add locale-aware string comparison
 
-Use `RunWithHost` for a single low-level callback without named bindings. PHP can exchange binary strings
-with it through `go_call`. Use JSON for structured arguments and validate them
-in Go before accessing other services.
-
-```go
-result, err := rt.RunWithHost(ctx, `<?= go_call("hello") ?>`,
-    func(ctx context.Context, input string) (string, error) {
-        return strings.ToUpper(input), nil
-    })
-// result.Stdout == "HELLO"
-```
-
-A callback error fails the request. The callback must honor context cancellation.
-Only use trusted PHP with this API. The function is prepended to the document,
-so use scripts without a leading namespace or strict_types declaration.
-Two private in-memory WASI files carry the request and reply. The callback
-can be invoked by direct file operations too. The default runtime mounts no host filesystem.
-A runtime without bindings exposes no callback through `Run`.
+Call `phpintl.EnableCollation(p)` once before using `Collator::create`,
+`Collator::compare`, `collator_create` or `collator_compare`. This optional
+helper uses Go x/text locale tables. Ordering can differ from ICU. Empty
+and C locales use Unicode root order. PHP reports ext-intl as unavailable.
 
 ### Status and limits
 
-- Each Run call gets a fresh PHP instance. Its linear memory is released on return.
-  A Runtime supports concurrent requests. Close signals active requests to stop.
-- Include PHP opening tags. Source is limited to 16 MiB and cannot contain NUL.
-  Output can contain binary data. Combined stdout and diagnostics over 8 MiB
-  produce ErrOutputLimit. Linear memory is capped at 256 MiB per instance.
-- Check Result.Status and Stderr for syntax errors and exceptions. Use Result.ExitCode()
-  to recover explicit PHP exit codes. Timeouts and runtime failures
-  return Go errors.
+- Calls on the same interpreter are serialized. For parallel work, create an
+  interpreter per task. Synchronize shared streams.
+- Eval reports PHP failures in `Result.Error`. Syntax errors allow another
+  evaluation. An uncaught exception, fatal error, interrupted execution or
+  output overflow ends the interpreter. Further calls return `php.ErrClosed`.
+- Both Eval and RunFile return an error for explicit exits. Use
+  `code, exited := php.ExitCode(err)` to recognize them, including `exit(0)`.
+- Close interrupts a running evaluation. On an idle interpreter it runs
+  shutdown functions with a 30-second timeout and sends their output to
+  Config.Stdout and Config.Stderr. Repeated calls are safe.
+- Source is limited to 16 MiB and cannot contain NUL. Combined output over
+  8 MiB in one evaluation returns ErrOutputLimit. Linear memory is capped
+  at 256 MiB per interpreter.
 - The default WASI configuration exposes no host files or environment variables.
   PHP includes filter, mbstring (without mbregex), DOM, XML, SimpleXML,
   XMLReader, XMLWriter, Phar, session, zlib, BCMath and GD with PNG support. WASI getrusage exposes

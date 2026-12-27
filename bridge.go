@@ -32,12 +32,12 @@ func As[T any](v Value) (T, error) {
 }
 
 // GoFunc implements a PHP function. Errors become catchable PHP exceptions.
-// Concurrent Run calls may invoke the same function concurrently.
+// Callbacks must not call Eval or Close on the same interpreter.
 type GoFunc func(context.Context, []Value) (Value, error)
 
-// Bind exposes fn as a global PHP function in subsequent Run calls.
+// Bind exposes fn as a global PHP function in subsequent evaluations.
 // Use a unique ASCII identifier that does not collide with PHP builtins or keywords.
-func (r *Runtime) Bind(name string, fn GoFunc) error {
+func (r *PHP) Bind(name string, fn GoFunc) error {
 	if fn == nil || name == "" || strings.EqualFold(name, "go_call") {
 		return errors.New("php: invalid function binding")
 	}
@@ -46,45 +46,37 @@ func (r *Runtime) Bind(name string, fn GoFunc) error {
 			return fmt.Errorf("php: invalid function name %q", name)
 		}
 	}
-	r.mu.Lock()
-	defer r.mu.Unlock()
+	r.bindingsMu.Lock()
+	defer r.bindingsMu.Unlock()
 	if err := r.lifetime.Err(); err != nil {
-		return err
+		return ErrClosed
 	}
-	if r.funcs == nil {
-		r.funcs = make(map[string]GoFunc)
-	}
-	r.funcs[strings.ToLower(name)] = fn
+	r.bindings[strings.ToLower(name)] = fn
+	r.bindingsChanged = true
 	return nil
 }
 
-// Prepend registers a PHP document to execute before subsequent Run and
-// RunFile calls, in registration order. Close the PHP tag before returning
-// to the next document. RunWithHost and sessions bypass this prelude.
-func (r *Runtime) Prepend(document string) error {
-	if err := checkSource(document); err != nil {
-		return err
-	}
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	if err := r.lifetime.Err(); err != nil {
-		return err
-	}
-	r.prepend += document
-	return nil
-}
-
-func (r *Runtime) runBound(ctx context.Context, source string) (Result, error) {
-	r.mu.RLock()
-	funcs := maps.Clone(r.funcs)
-	source = r.prepend + source
-	r.mu.RUnlock()
-	if len(funcs) == 0 {
-		return r.RunWithHost(ctx, source, nil)
+// Snapshot callbacks before entering PHP. A callback can replace a binding
+// for the next evaluation without changing the current call.
+func (r *PHP) bindingsForEval() string {
+	r.bindingsMu.Lock()
+	defer r.bindingsMu.Unlock()
+	if !r.bindingsChanged {
+		return ""
 	}
 	var prelude strings.Builder
-	prelude.WriteString("<?php ")
-	for _, name := range slices.Sorted(maps.Keys(funcs)) {
+	if len(r.active) == 0 {
+		prelude.WriteString(`function go_call(string $request): string {
+    if (file_put_contents('/go-request', $request) !== strlen($request)) throw new Exception("host write failed");
+    $value = file_get_contents('/go-response');
+    if ($value === false) throw new Exception("host read failed");
+    return $value;
+}`)
+	}
+	for _, name := range slices.Sorted(maps.Keys(r.bindings)) {
+		if r.active[name] != nil {
+			continue
+		}
 		fmt.Fprintf(&prelude, `function %s(...$args) {
  $reply=json_decode(go_call(json_encode(['%s',array_values($args)],JSON_THROW_ON_ERROR)),false,512,JSON_THROW_ON_ERROR);
  if (isset($reply->error)) throw new RuntimeException($reply->error);
@@ -92,10 +84,9 @@ func (r *Runtime) runBound(ctx context.Context, source string) (Result, error) {
 }
 `, name, name)
 	}
-	prelude.WriteString("?>")
-	return r.RunWithHost(ctx, prelude.String()+source, func(ctx context.Context, input string) (string, error) {
-		return dispatch(ctx, funcs, input), nil
-	})
+	r.active = maps.Clone(r.bindings)
+	r.bindingsChanged = false
+	return prelude.String()
 }
 
 func dispatch(ctx context.Context, funcs map[string]GoFunc, input string) (reply string) {

@@ -3,39 +3,16 @@ package php_test
 import (
 	"context"
 	"errors"
-	"strings"
+
 	"testing"
 
 	php "github.com/syumai/go-php"
 )
 
-func TestHost(t *testing.T) {
-	ctx := t.Context()
-	r, err := php.New(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer r.Close(ctx)
-	call := func(_ context.Context, req string) (string, error) { return strings.ToUpper(req), nil }
-	res, err := r.RunWithHost(ctx, `<?php echo go_call(str_repeat("x",65536)),go_call("a\0b"),go_call(""),go_call("two");`, call)
-	if err != nil || res.Stdout != strings.Repeat("X", 65536)+"A\x00BTWO" || res.Stderr != "" {
-		t.Fatalf("output length %d, %s, %v", len(res.Stdout), res.Stderr, err)
-	}
-	failure := errors.New("callback failure")
-	_, err = r.RunWithHost(ctx, `<?= go_call("test") ?>`, func(context.Context, string) (string, error) { return "", failure })
-	if !errors.Is(err, failure) {
-		t.Fatal(err)
-	}
-	res, err = r.Run(ctx, `<?= function_exists("go_call") || file_exists("/go-response") ? "leak" : "ok" ?>`)
-	if err != nil || res.Stdout != "ok" {
-		t.Fatal(res, err)
-	}
-}
-
 func TestBind(t *testing.T) {
 	ctx := t.Context()
-	rt, _ := php.New(ctx)
-	defer rt.Close(ctx)
+	rt, _ := php.New(php.Config{})
+	defer rt.Close()
 	fn := func(ctx context.Context, args []php.Value) (php.Value, error) {
 		if len(args) == 0 {
 			return php.Value{}, errors.New("missing argument")
@@ -54,18 +31,18 @@ func TestBind(t *testing.T) {
 	if err := rt.Bind("go_panic", func(context.Context, []php.Value) (php.Value, error) { panic("secret") }); err != nil {
 		t.Fatal(err)
 	}
-	r, err := rt.Run(ctx, `<?php echo Go_Inc(41)->n; try{go_inc();}catch(RuntimeException $e){echo $e->getMessage();} try{go_panic();}catch(RuntimeException $e){echo $e->getMessage();}`)
+	r, err := rt.Eval(ctx, `echo Go_Inc(41)->n; try{go_inc();}catch(RuntimeException $e){echo $e->getMessage();} try{go_panic();}catch(RuntimeException $e){echo $e->getMessage();}`)
 	if err != nil || r.Stdout != "42missing argumentGo callback panicked" {
 		t.Fatal(r, err)
 	}
 }
 
 func TestBindingSnapshot(t *testing.T) {
-	rt, err := php.New(t.Context())
+	rt, err := php.New(php.Config{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer rt.Close(t.Context())
+	defer rt.Close()
 	next := func(context.Context, []php.Value) (php.Value, error) { return php.ValueOf("B"), nil }
 	if err := rt.Bind("letter_go", func(context.Context, []php.Value) (php.Value, error) {
 		return php.ValueOf("A"), rt.Bind("LETTER_GO", next)
@@ -73,9 +50,34 @@ func TestBindingSnapshot(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{"AA", "BB"} {
-		r, err := rt.Run(t.Context(), `<?= letter_go(),letter_go() ?>`)
+		r, err := rt.Eval(t.Context(), `echo letter_go(),letter_go();`)
 		if err != nil || r.Stdout != want {
 			t.Fatal(r, err)
+		}
+	}
+}
+
+func TestBindingUsesCurrentEvalContext(t *testing.T) {
+	p, err := php.New(php.Config{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close()
+	type key struct{}
+	if _, err := p.Eval(t.Context(), "$prefix='bound:';"); err != nil {
+		t.Fatal(err)
+	}
+	if err := p.Bind("go_context", func(ctx context.Context, _ []php.Value) (php.Value, error) {
+		return php.ValueOf(ctx.Value(key{})), ctx.Err()
+	}); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"one", "two"} {
+		ctx, cancel := context.WithCancel(context.WithValue(t.Context(), key{}, want))
+		result, err := p.Eval(ctx, "echo $prefix,go_context();")
+		cancel()
+		if err != nil || result.Error != nil || result.Stdout != "bound:"+want {
+			t.Fatal(result, err)
 		}
 	}
 }

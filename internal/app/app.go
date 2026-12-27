@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io/fs"
@@ -63,29 +64,51 @@ func cliConfig() php.Config {
 func (s Spec) Eval(ctx context.Context, root, code string, args []string) (int, error) {
 	c := cliConfig()
 	c.Root = root
-	rt, err := php.NewWithConfig(ctx, c)
-	if err != nil {
-		return 1, err
-	}
-	defer rt.Close(ctx)
-	if s.Collation {
-		if err := phpintl.EnableCollation(rt); err != nil {
-			return 1, err
-		}
-	}
 	var b strings.Builder
-	b.WriteString("<?php $argv=['-',")
+	b.WriteString("$argv=['-',")
 	for _, v := range args {
 		fmt.Fprintf(&b, "base64_decode('%s'),", base64.StdEncoding.EncodeToString([]byte(v)))
 	}
 	b.WriteString("];$argc=count($argv);$_SERVER['argv']=$argv;$_SERVER['argc']=$argc;define('STDIN',fopen('php://stdin','rb'));define('STDOUT',fopen('php://output','wb'));define('STDERR',fopen('php://stderr','wb'));?>")
-	return printResult(rt.Run(ctx, b.String()+code))
+	return s.executePHP(ctx, c, func(p *php.PHP) error {
+		result, err := p.Eval(ctx, b.String()+code)
+		fmt.Print(result.Stdout)
+		fmt.Fprint(os.Stderr, result.Stderr)
+		if result.Error != nil {
+			return result.Error
+		}
+		return err
+	})
 }
 
-func printResult(res php.Result, err error) (int, error) {
-	fmt.Print(res.Stdout)
-	fmt.Fprint(os.Stderr, res.Stderr)
-	return res.ExitCode(), err
+func (s Spec) executePHP(ctx context.Context, c php.Config, run func(*php.PHP) error) (int, error) {
+	if err := ctx.Err(); err != nil {
+		return 1, err
+	}
+	p, err := php.New(c)
+	if err != nil {
+		return 1, err
+	}
+	if s.Collation {
+		err = phpintl.EnableCollation(p)
+	}
+	if err == nil {
+		err = run(p)
+	}
+	if closeErr := p.Close(); err == nil {
+		err = closeErr
+	}
+	if code, ok := php.ExitCode(err); ok {
+		return code, nil
+	}
+	var guest *php.PHPError
+	if errors.As(err, &guest) {
+		return 1, nil // Already written to stderr.
+	}
+	if err != nil {
+		return 1, err
+	}
+	return 0, nil
 }
 
 func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []string) (int, error) {
@@ -105,28 +128,18 @@ func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []stri
 	} else {
 		c.Root, c.FS = root, files
 	}
-	rt, err := php.NewWithConfig(ctx, c)
-	if err != nil {
-		return 1, err
-	}
-	defer rt.Close(ctx)
-	if s.Collation {
-		if err := phpintl.EnableCollation(rt); err != nil {
-			return 1, err
-		}
-	}
 	switch {
 	case s.HTTP:
 		if len(args) > 0 {
 			return 1, fmt.Errorf("unexpected HTTP argument %q", args[0])
 		}
-		return 0, s.serve(rt)
+		return 0, s.serve(c)
 	case s.Test:
 		if len(args) > 0 {
 			return 1, fmt.Errorf("unexpected test argument %q", args[0])
 		}
-		return s.runTests(ctx, rt)
+		return s.runTests(ctx, c)
 	default:
-		return printResult(rt.RunFile(ctx, s.Entry, args...))
+		return s.executePHP(ctx, c, func(p *php.PHP) error { return p.RunFile(ctx, s.Entry, args) })
 	}
 }

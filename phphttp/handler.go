@@ -19,11 +19,10 @@ import (
 	php "github.com/syumai/go-php"
 )
 
-// Handler routes requests to a trusted PHP entry point in the runtime's
-// mounted tree. It supports query strings, cookies, URL-encoded forms and raw bodies up to 2 MiB.
-// The handler reserves the low-level host callback for response metadata.
-// The caller owns rt and must keep it open while serving requests.
-func Handler(rt *php.Runtime, entry string) http.Handler {
+// Handler starts an independent interpreter per request, using a trusted
+// entry point in the mounted tree. It supports query strings, cookies, URL-encoded forms and raw bodies up to 2 MiB.
+// The handler captures output and reserves gphp_response for response metadata.
+func Handler(cfg php.Config, entry string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 		defer cancel()
@@ -66,7 +65,7 @@ func Handler(rt *php.Runtime, entry string) http.Handler {
 			cookies[c.Name] = c.Value
 		}
 		data, _ := json.Marshal([]any{server, cookies, form})
-		src := fmt.Sprintf(`<?php
+		src := fmt.Sprintf(`
 [$_SERVER,$_COOKIE,$form]=json_decode(base64_decode('%s'),true);
 $_COOKIE=(array)$_COOKIE;
 $body=base64_decode('%s');
@@ -76,16 +75,43 @@ $_POST=[];
 if ($form) parse_str($body,$_POST);
 unset($body,$form);
 $_REQUEST=array_merge($_GET,$_POST);
-register_shutdown_function(static function(){go_call(json_encode([http_response_code()?:200,headers_list()]));});
+register_shutdown_function(static function(){gphp_response(http_response_code()?:200,headers_list());});
 require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), base64.StdEncoding.EncodeToString(body))
 		status := 200
 		headers := []string{}
-		res, err := rt.RunWithHost(ctx, src, func(_ context.Context, input string) (string, error) {
-			meta := []any{&status, &headers}
-			return "", json.Unmarshal([]byte(input), &meta)
+		var out, diagnostics strings.Builder
+		c := cfg
+		c.Stdout, c.Stderr = &out, &diagnostics
+		p, err := php.New(c)
+		if err != nil {
+			http.Error(w, "PHP startup failed", 500)
+			return
+		}
+		err = p.Bind("gphp_response", func(_ context.Context, args []php.Value) (php.Value, error) {
+			if len(args) != 2 {
+				return php.Value{}, fmt.Errorf("invalid HTTP response")
+			}
+			code, err := php.As[int](args[0])
+			if err != nil {
+				return php.Value{}, err
+			}
+			fields, err := php.As[[]string](args[1])
+			if err != nil {
+				return php.Value{}, err
+			}
+			status, headers = code, fields
+			return php.Value{}, nil
 		})
-		if err != nil || res.Status != 0 || status < 200 || status > 599 {
-			log.Printf("PHP request failed: %v %s", err, res.Stderr)
+		var res php.Result
+		if err == nil {
+			res, err = p.Eval(ctx, src)
+		}
+		if code, ok := php.ExitCode(err); ok && code == 0 {
+			err = nil
+		}
+		closeErr := p.Close()
+		if err != nil || closeErr != nil || res.Error != nil || status < 200 || status > 599 || len(res.Stdout)+len(res.Stderr)+out.Len()+diagnostics.Len() > 8<<20 {
+			log.Printf("PHP request failed: %v %v %s%s", err, closeErr, res.Stderr, diagnostics.String())
 			http.Error(w, "PHP request failed", 500)
 			return
 		}
@@ -96,6 +122,6 @@ require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), 
 			}
 		}
 		w.WriteHeader(status)
-		fmt.Fprint(w, res.Stdout)
+		fmt.Fprint(w, res.Stdout, out.String())
 	})
 }

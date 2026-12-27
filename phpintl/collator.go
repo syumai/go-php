@@ -11,13 +11,13 @@ import (
 	"golang.org/x/text/language"
 )
 
-// EnableCollation installs the comparison subset of PHP Collator in Run and
+// EnableCollation installs the comparison subset of PHP Collator for Eval and
 // RunFile. It uses x/text locale tables, which may differ from ICU.
-func EnableCollation(rt *php.Runtime) error {
+func EnableCollation(rt *php.PHP) error {
 	if err := rt.Bind("gphp_collate_compare", compare); err != nil {
 		return err
 	}
-	return rt.Prepend(`<?php
+	r, err := rt.Eval(context.Background(), `
 if (!class_exists('Collator', false)) {
  class Collator {
     public function __construct(private string $locale) {}
@@ -31,7 +31,14 @@ if (!class_exists('Collator', false)) {
     return $object->compare($string1, $string2);
  }
 }
-?>`)
+`)
+	if err != nil {
+		return err
+	}
+	if r.Error != nil {
+		return r.Error
+	}
+	return nil
 }
 
 func compare(_ context.Context, args []php.Value) (php.Value, error) {

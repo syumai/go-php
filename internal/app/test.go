@@ -49,13 +49,14 @@ func Discover(files fs.FS, paths []string) ([]string, error) {
 	return slices.Compact(tests), nil
 }
 
-func (s Spec) runTests(ctx context.Context, rt *php.Runtime) (int, error) {
+func (s Spec) runTests(ctx context.Context, cfg php.Config) (int, error) {
 	if s.Jobs < 1 {
 		return 2, fmt.Errorf("-j must be positive")
 	}
 	type outcome struct {
-		res php.Result
-		err error
+		stdout, stderr strings.Builder
+		code           int
+		err            error
 	}
 	results := make([]outcome, len(s.Tests))
 	work := make(chan int)
@@ -63,7 +64,10 @@ func (s Spec) runTests(ctx context.Context, rt *php.Runtime) (int, error) {
 	for range min(s.Jobs, len(s.Tests)) {
 		wg.Go(func() {
 			for i := range work {
-				results[i].res, results[i].err = rt.RunFile(ctx, s.Tests[i])
+				out := &results[i]
+				c := cfg
+				c.Stdout, c.Stderr = &out.stdout, &out.stderr
+				out.code, out.err = s.executePHP(ctx, c, func(p *php.PHP) error { return p.RunFile(ctx, s.Tests[i], nil) })
 			}
 		})
 	}
@@ -73,9 +77,10 @@ func (s Spec) runTests(ctx context.Context, rt *php.Runtime) (int, error) {
 	close(work)
 	wg.Wait()
 	failed := 0
-	for i, v := range results {
+	for i := range results {
+		v := &results[i]
 		status := "ok"
-		if v.err != nil || v.res.ExitCode() != 0 {
+		if v.err != nil || v.code != 0 {
 			failed++
 			status = "FAIL"
 		}
@@ -84,7 +89,8 @@ func (s Spec) runTests(ctx context.Context, rt *php.Runtime) (int, error) {
 			fmt.Fprintln(os.Stderr, v.err)
 		}
 		if s.Verbose || status == "FAIL" {
-			printResult(v.res, nil)
+			fmt.Print(v.stdout.String())
+			fmt.Fprint(os.Stderr, v.stderr.String())
 		}
 	}
 	fmt.Printf("%d tests, %d failed\n", len(results), failed)

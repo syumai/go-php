@@ -76,6 +76,10 @@ func (r *Reactor) Open(ctx context.Context, opts RequestOptions, call func(conte
 		if err != nil {
 			return err
 		}
+		r.files, cfg.Env, err = withTempDir(r.files, cfg.Env)
+		if err != nil {
+			return err
+		}
 		cfg.FS = r.files
 	}
 	if call != nil {

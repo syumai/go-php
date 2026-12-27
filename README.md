@@ -147,6 +147,19 @@ handler := phphttp.Handler(php.Config{Image: image}, "index.php")
 Prepare once and share the image across interpreters. Writes to the snapshot
 fail, so use this for applications with immutable code and external storage.
 
+### Temporary files
+
+PHP uses `/tmp` by default. If the application has no entry there, each
+interpreter gets its own writable in-memory directory, including when using
+a read-only image. Closing the interpreter discards these files. A file
+rename across the temporary mount and the application root can fail with
+EXDEV. Create a temporary file beside its destination for atomic replacement.
+
+An existing application `tmp` entry keeps its original permissions and
+storage. Set `TMPDIR` in Config.Env to choose another guest directory.
+The CLI falls back to `/tmp` when the inherited TMPDIR path is missing
+from the guest filesystem.
+
 ### Call Go from PHP
 
 Bind exposes a Go function to subsequent Eval and RunFile calls.

@@ -14,20 +14,20 @@ var _ = unsafe.Pointer(nil)
 
 var _ = base.Module{}
 
-func Fn6253(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32, l6 int32) (r0 int32)
+func Fn12114(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32, l6 int32) (r0 int32)
 
-//go:linkname gcasmLNgcasmFwdFn6254 github.com/syumai/go-php/internal/internal/wasm2go/p50.Fn6254
-func gcasmLNgcasmFwdFn6254(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
+//go:linkname gcasmLNgcasmFwdFn12115 github.com/syumai/go-php/internal/internal/wasm2go/p79.Fn12115
+func gcasmLNgcasmFwdFn12115(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
 
-func gcasmFwdFn6254(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn6254(a0, a1, a2, a3)
+func gcasmFwdFn12115(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
+	return gcasmLNgcasmFwdFn12115(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn6255 github.com/syumai/go-php/internal/internal/wasm2go/p30.Fn6255
-func gcasmLNgcasmFwdFn6255(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
+//go:linkname gcasmLNgcasmFwdFn12116 github.com/syumai/go-php/internal/internal/wasm2go/p49.Fn12116
+func gcasmLNgcasmFwdFn12116(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
 
-func gcasmFwdFn6255(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
-	return gcasmLNgcasmFwdFn6255(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn12116(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
+	return gcasmLNgcasmFwdFn12116(a0, a1, a2, a3, a4, a5)
 }
 
 //go:linkname gcasmLNgcasmH0 github.com/syumai/go-php/internal/internal/wasm2go/base.StepsOut

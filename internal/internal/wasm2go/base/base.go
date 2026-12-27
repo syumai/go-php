@@ -604,6 +604,8 @@ func I32_popcnt(x int32) int32 { return int32(bits.OnesCount32(uint32(x))) }
 
 func I64_clz(x int64) int64 { return int64(bits.LeadingZeros64(uint64(x))) }
 
+func I64_popcnt(x int64) int64 { return int64(bits.OnesCount64(uint64(x))) }
+
 func F64_ceil(x float64) float64  { return math.Ceil(x) }
 func F32_floor(x float32) float32 { return float32(math.Floor(float64(x))) }
 func F64_floor(x float64) float64 { return math.Floor(x) }

@@ -1,0 +1,7 @@
+go version go1.27.5 darwin/arm64 CGO_ENABLED=0
+repo  run  cold_s  warm_s  bytes  stripped_bytes
+. 1 13.765 0.102 72570946 48948930
+. 2 13.764 0.102 72570946 48948930
+. 3 12.654 0.1 72570946 48948930
+. median 13.764 0.102 72570946 48948930
+bin/gphp bytes 48948930 median_ms 31.734

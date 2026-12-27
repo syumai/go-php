@@ -201,10 +201,33 @@ and C locales use Unicode root order. PHP reports ext-intl as unavailable.
   at 256 MiB per interpreter.
 - The default WASI configuration exposes no host files or environment variables.
   PHP includes filter, mbstring (without mbregex), DOM, XML, SimpleXML,
-  XMLReader, XMLWriter, Phar, session, zlib, BCMath and GD with PNG support. WASI getrusage exposes
+  XMLReader, XMLWriter, Phar, session, zlib, BCMath, GD with PNG support,
+  PDO SQLite and OpenSSL. WASI getrusage exposes
   emulated user and system time fields only.
   Fibers, OPcache, dynamic extensions, networking and subprocesses are unavailable.
   This experimental build has not been audited for running untrusted code.
+
+### SQLite and OpenSSL
+
+The interpreter embeds PDO SQLite (SQLite 3.55.0) and PHP's OpenSSL
+extension ([OpenSSL 3.5.10](LICENSE.openssl)). Both run without cgo or
+system libraries. SQL statements, transactions and OpenSSL operations
+work through the standard PHP APIs.
+
+```php
+$db = new PDO('sqlite::memory:');
+$db->exec('CREATE TABLE posts (title TEXT)');
+$db->prepare('INSERT INTO posts VALUES (?)')->execute(['Hello']);
+echo $db->query('SELECT title FROM posts')->fetchColumn();
+```
+
+An in-memory database lives on its connection. For a file-backed database
+set Config.Root to a writable directory and use a guest path such as
+`sqlite:/posts.db`. See the [reopen test](extensions_test.go).
+HTTP requests use separate
+interpreters. This build omits PDO MySQL, SQLite WAL, loadable SQLite
+extensions and TLS socket transports. Use OpenSSL for in-process operations
+such as signed data and Laravel cookie encryption.
 
 ## The gphp command
 
@@ -376,12 +399,12 @@ tracking. These PHP 8.5.0 measurements exclude memory mapped for the guest.
 
 ### gphp build and startup (PHP 8.6.1)
 
-The CLI with GD, XML, mbstring, BCMath and the other extensions listed
-above takes **8.805 s** to build with a fresh Go cache on an Apple M2 Pro
-(Go 1.27.5, darwin/arm64, CGO_ENABLED=0). An unchanged rebuild takes 94 ms.
-The default binary is 49,217,410 bytes and the stripped binary is 33,295,714
-bytes. The stripped command takes 25.335 ms to start, print 42 and exit.
-These are medians of three builds and 30 launches. [Raw measurements](benchmarks/gphp-8.6.1.txt)
+The CLI with PDO SQLite, OpenSSL and the other extensions listed
+above takes **13.764 s** to build with a fresh Go cache on an Apple M2 Pro
+(Go 1.27.5, darwin/arm64, CGO_ENABLED=0). An unchanged rebuild takes 102 ms.
+The default binary is 72,570,946 bytes and the stripped binary is 48,948,930
+bytes. The stripped command takes 31.734 ms to start, print 42 and exit.
+These are medians of three builds and 30 launches. [Raw measurements](benchmarks/gphp-8.6.1-sqlite-openssl.txt)
 exclude the PHP to Wasm and Wasm to Go translation steps.
 
 ### Earlier resource footprint measurements (PHP 8.5.0)
@@ -442,7 +465,7 @@ pass `-N -l` to these two packages alone.
 
 [wasm2go](https://github.com/goccy/wasm2go/blob/v0.9.1/docs/large-modules.md)
 precompiles large functions into assembly on amd64 and arm64.
-On arm64 with Go 1.27 or newer, p2, p3 and p7 use Go for faster WordPress
+On arm64 with Go 1.27 or newer, p2, p4 and p18 use Go for faster WordPress
 execution. Smaller functions and other CPUs use Go implementations. The generated chunks
 compile in six parallel chains. Use `go build -p 2 ./cmd/gphp` to limit memory use.
 

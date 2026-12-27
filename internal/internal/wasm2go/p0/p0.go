@@ -1,3 +1,3 @@
 package p0
 
-var _consts = [1]uintptr{9212496}
+var _consts = [1]uintptr{9436832}

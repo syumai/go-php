@@ -5,6 +5,7 @@
 package p7
 
 import (
+	"math/bits"
 	"unsafe"
 
 	base "github.com/syumai/go-php/internal/internal/wasm2go/base"
@@ -14,15 +15,17 @@ var _ = unsafe.Pointer(nil)
 
 var _ = base.Module{}
 
+func gcasmBitsOnesCount64(x uint64) int { return bits.OnesCount64(x) }
+
 // Jump-table dispatch tables, filled at init by signature scan.
 
-func Fn4829_jtpc() unsafe.Pointer
+func Fn16631_jtpc() unsafe.Pointer
 
-var Fn4829_jt10202 [14]uint64
+var Fn16631_jt19064 [20]uint64
 
 func init() {
-	gcasmJTInit(Fn4829_jtpc(), []gcasmJTSpec{
-		{tab: Fn4829_jt10202[:], entries: []uint16{0x0, 0x1, 0x2, 0x3, 0x4, 0x3, 0x3, 0x5, 0x3, 0x3, 0x3, 0x3, 0x3, 0x6}, sigs: []uint64{0x59d8dcff, 0x59e74600, 0xd5089d2a, 0xd13b20a5, 0xd12fc6fb, 0xd135f4f4, 0xd13e2e49}},
+	gcasmJTInit(Fn16631_jtpc(), []gcasmJTSpec{
+		{tab: Fn16631_jt19064[:], entries: []uint16{0x0, 0x1, 0x2, 0x2, 0x2, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8, 0x9, 0x8, 0xa, 0x8, 0x8, 0x8, 0xb, 0xc}, sigs: []uint64{0x3822344e, 0xe35ffde6, 0xb7471114, 0x2ce3007a, 0xcd3cff02, 0x3835d4e5, 0x11b4c901, 0x7bfe2821, 0xaaacc9d7, 0x3451a1a6, 0xa4c3e4cf, 0x97859930, 0x4276f59d}},
 	})
 }
 

@@ -214,11 +214,22 @@ and C locales use Unicode root order. PHP reports ext-intl as unavailable.
   at 256 MiB per interpreter.
 - The default WASI configuration exposes no host files or environment variables.
   PHP includes filter, mbstring (without mbregex), DOM, XML, SimpleXML,
-  XMLReader, XMLWriter, Phar, session, zlib, BCMath, GD with PNG support,
+  XMLReader, XMLWriter, Phar, session, zlib, BCMath, GD with PNG and FreeType support,
   PDO SQLite and OpenSSL. WASI getrusage exposes
   emulated user and system time fields only.
   Fibers, OPcache, dynamic extensions, networking and subprocesses are unavailable.
   This experimental build has not been audited for running untrusted code.
+
+### FreeType and Argon2
+
+The interpreter embeds FreeType 2.15.0 and libargon2 (20190702).
+GD can measure and draw text with imageftbbox() and imagettftext().
+Supply a font file in the guest filesystem and pass its guest path to GD.
+The runtime does not bundle fonts.
+
+PHP's password API supports PASSWORD_ARGON2I and PASSWORD_ARGON2ID.
+The single-threaded WASI build processes lanes sequentially, preserving
+the requested parallelism parameter in the encoded hash.
 
 ### SQLite and OpenSSL
 
@@ -412,12 +423,12 @@ tracking. These PHP 8.5.0 measurements exclude memory mapped for the guest.
 
 ### gphp build and startup (PHP 8.6.1)
 
-The CLI with PDO SQLite, OpenSSL and the other extensions listed
-above takes **13.764 s** to build with a fresh Go cache on an Apple M2 Pro
+The CLI with FreeType, Argon2, PDO SQLite, OpenSSL and the extensions listed
+above takes **12.856 s** to build with a fresh Go cache on an Apple M2 Pro
 (Go 1.27.5, darwin/arm64, CGO_ENABLED=0). An unchanged rebuild takes 102 ms.
-The default binary is 72,570,946 bytes and the stripped binary is 48,948,930
-bytes. The stripped command takes 31.734 ms to start, print 42 and exit.
-These are medians of three builds and 30 launches. [Raw measurements](benchmarks/gphp-8.6.1-sqlite-openssl.txt)
+The default binary is 76,393,362 bytes and the stripped binary is 51,415,698
+bytes. The stripped command takes 31.508 ms to start, print 42 and exit.
+These are medians of three builds and 30 launches. [Raw measurements](benchmarks/gphp-8.6.1-freetype-argon2.txt)
 exclude the PHP to Wasm and Wasm to Go translation steps.
 
 ### Earlier resource footprint measurements (PHP 8.5.0)
@@ -478,7 +489,7 @@ pass `-N -l` to these two packages alone.
 
 [wasm2go](https://github.com/goccy/wasm2go/blob/v0.9.1/docs/large-modules.md)
 precompiles large functions into assembly on amd64 and arm64.
-On arm64 with Go 1.27 or newer, p2, p4 and p18 use Go for faster WordPress
+On arm64 with Go 1.27 or newer, p2, p11 and p19 use Go for faster WordPress
 execution. Smaller functions and other CPUs use Go implementations. The generated chunks
 compile in six parallel chains. Use `go build -p 2 ./cmd/gphp` to limit memory use.
 
@@ -509,3 +520,8 @@ The vet target disables that check only for the generated wasm2go packages.
 
 This product includes PHP software, freely available from https://www.php.net/.
 See NOTICE.php.txt and the LICENSE.* files for third-party notices.
+
+Portions of this software are copyright © 2026 The FreeType Project
+(https://freetype.org). All rights reserved. This software is based in
+part on the work of the FreeType Team. See the [FreeType license](LICENSE.freetype)
+and the [Argon2 license](LICENSE.argon2).

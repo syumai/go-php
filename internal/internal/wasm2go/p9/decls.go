@@ -14,994 +14,966 @@ var _ = unsafe.Pointer(nil)
 
 var _ = base.Module{}
 
-func Fn15884(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32)
-func Fn4744(m *base.Module, l0 int32, l1 int32)
-func Fn5857(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) (r0 int32)
-func Fn5858(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) (r0 int32)
-func Fn5859(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) (r0 int32)
-func Fn5935(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32)
-func Fn5936(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32)
-func Fn5938(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) (r0 int32)
-func Fn5939(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32) (r0 int32)
+func Fn16794(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32)
+func Fn18478(m *base.Module, l0 int32) (r0 int32)
+func Fn5887(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) (r0 int32)
+func Fn5888(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) (r0 int32)
+func Fn5889(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) (r0 int32)
+func Fn5965(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32)
+func Fn5966(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32)
+func Fn5968(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) (r0 int32)
+func Fn5969(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32) (r0 int32)
 
-//go:linkname gcasmLNgcasmFwdFn12073 github.com/syumai/go-php/internal/internal/wasm2go/p44.Fn12073
-func gcasmLNgcasmFwdFn12073(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
+//go:linkname gcasmLNgcasmFwdFn12103 github.com/syumai/go-php/internal/internal/wasm2go/p48.Fn12103
+func gcasmLNgcasmFwdFn12103(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
 
-func gcasmFwdFn12073(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
-	return gcasmLNgcasmFwdFn12073(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn12103(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
+	return gcasmLNgcasmFwdFn12103(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn12074 github.com/syumai/go-php/internal/internal/wasm2go/p30.Fn12074
-func gcasmLNgcasmFwdFn12074(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32
+//go:linkname gcasmLNgcasmFwdFn12104 github.com/syumai/go-php/internal/internal/wasm2go/p33.Fn12104
+func gcasmLNgcasmFwdFn12104(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32
 
-func gcasmFwdFn12074(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32 {
-	return gcasmLNgcasmFwdFn12074(a0, a1, a2, a3, a4, a5, a6, a7)
+func gcasmFwdFn12104(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32 {
+	return gcasmLNgcasmFwdFn12104(a0, a1, a2, a3, a4, a5, a6, a7)
 }
 
-//go:linkname gcasmLNgcasmFwdFn12076 github.com/syumai/go-php/internal/internal/wasm2go/p32.Fn12076
-func gcasmLNgcasmFwdFn12076(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
+//go:linkname gcasmLNgcasmFwdFn12106 github.com/syumai/go-php/internal/internal/wasm2go/p36.Fn12106
+func gcasmLNgcasmFwdFn12106(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
 
-func gcasmFwdFn12076(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
-	return gcasmLNgcasmFwdFn12076(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn12106(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
+	return gcasmLNgcasmFwdFn12106(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn12077 github.com/syumai/go-php/internal/internal/wasm2go/p32.Fn12077
-func gcasmLNgcasmFwdFn12077(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32
+//go:linkname gcasmLNgcasmFwdFn12107 github.com/syumai/go-php/internal/internal/wasm2go/p35.Fn12107
+func gcasmLNgcasmFwdFn12107(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32
 
-func gcasmFwdFn12077(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32 {
-	return gcasmLNgcasmFwdFn12077(a0, a1, a2, a3, a4, a5, a6, a7)
+func gcasmFwdFn12107(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32 {
+	return gcasmLNgcasmFwdFn12107(a0, a1, a2, a3, a4, a5, a6, a7)
 }
 
-//go:linkname gcasmLNgcasmFwdFn12082 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn12082
-func gcasmLNgcasmFwdFn12082(a0 *base.Module, a1 int32)
+//go:linkname gcasmLNgcasmFwdFn12112 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn12112
+func gcasmLNgcasmFwdFn12112(a0 *base.Module, a1 int32)
 
-func gcasmFwdFn12082(a0 *base.Module, a1 int32) {
-	gcasmLNgcasmFwdFn12082(a0, a1)
+func gcasmFwdFn12112(a0 *base.Module, a1 int32) {
+	gcasmLNgcasmFwdFn12112(a0, a1)
 }
 
-//go:linkname gcasmLNgcasmFwdFn12083 github.com/syumai/go-php/internal/internal/wasm2go/p29.Fn12083
-func gcasmLNgcasmFwdFn12083(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32) int32
+//go:linkname gcasmLNgcasmFwdFn12113 github.com/syumai/go-php/internal/internal/wasm2go/p32.Fn12113
+func gcasmLNgcasmFwdFn12113(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32) int32
 
-func gcasmFwdFn12083(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32) int32 {
-	return gcasmLNgcasmFwdFn12083(a0, a1, a2, a3, a4, a5, a6, a7, a8)
+func gcasmFwdFn12113(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32) int32 {
+	return gcasmLNgcasmFwdFn12113(a0, a1, a2, a3, a4, a5, a6, a7, a8)
 }
 
-//go:linkname gcasmLNgcasmFwdFn12084 github.com/syumai/go-php/internal/internal/wasm2go/p54.Fn12084
-func gcasmLNgcasmFwdFn12084(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
+//go:linkname gcasmLNgcasmFwdFn12114 github.com/syumai/go-php/internal/internal/wasm2go/p59.Fn12114
+func gcasmLNgcasmFwdFn12114(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
 
-func gcasmFwdFn12084(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
-	return gcasmLNgcasmFwdFn12084(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn12114(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
+	return gcasmLNgcasmFwdFn12114(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn12090 github.com/syumai/go-php/internal/internal/wasm2go/p58.Fn12090
-func gcasmLNgcasmFwdFn12090(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) int32
+//go:linkname gcasmLNgcasmFwdFn12120 github.com/syumai/go-php/internal/internal/wasm2go/p63.Fn12120
+func gcasmLNgcasmFwdFn12120(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) int32
 
-func gcasmFwdFn12090(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) int32 {
-	return gcasmLNgcasmFwdFn12090(a0, a1, a2, a3, a4, a5, a6)
+func gcasmFwdFn12120(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) int32 {
+	return gcasmLNgcasmFwdFn12120(a0, a1, a2, a3, a4, a5, a6)
 }
 
-//go:linkname gcasmLNgcasmFwdFn12093 github.com/syumai/go-php/internal/internal/wasm2go/p13.Fn12093
-func gcasmLNgcasmFwdFn12093(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32, a10 int32, a11 int32, a12 int32, a13 int32, a14 int32) int32
+//go:linkname gcasmLNgcasmFwdFn12123 github.com/syumai/go-php/internal/internal/wasm2go/p13.Fn12123
+func gcasmLNgcasmFwdFn12123(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32, a10 int32, a11 int32, a12 int32, a13 int32, a14 int32) int32
 
-func gcasmFwdFn12093(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32, a10 int32, a11 int32, a12 int32, a13 int32, a14 int32) int32 {
-	return gcasmLNgcasmFwdFn12093(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14)
+func gcasmFwdFn12123(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32, a10 int32, a11 int32, a12 int32, a13 int32, a14 int32) int32 {
+	return gcasmLNgcasmFwdFn12123(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14)
 }
 
-//go:linkname gcasmLNgcasmFwdFn12094 github.com/syumai/go-php/internal/internal/wasm2go/p77.Fn12094
-func gcasmLNgcasmFwdFn12094(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
+//go:linkname gcasmLNgcasmFwdFn12124 github.com/syumai/go-php/internal/internal/wasm2go/p83.Fn12124
+func gcasmLNgcasmFwdFn12124(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
 
-func gcasmFwdFn12094(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
-	return gcasmLNgcasmFwdFn12094(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn12124(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
+	return gcasmLNgcasmFwdFn12124(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn12095 github.com/syumai/go-php/internal/internal/wasm2go/p74.Fn12095
-func gcasmLNgcasmFwdFn12095(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
+//go:linkname gcasmLNgcasmFwdFn12125 github.com/syumai/go-php/internal/internal/wasm2go/p80.Fn12125
+func gcasmLNgcasmFwdFn12125(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
 
-func gcasmFwdFn12095(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn12095(a0, a1, a2, a3)
+func gcasmFwdFn12125(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
+	return gcasmLNgcasmFwdFn12125(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn12096 github.com/syumai/go-php/internal/internal/wasm2go/p69.Fn12096
-func gcasmLNgcasmFwdFn12096(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
+//go:linkname gcasmLNgcasmFwdFn12126 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn12126
+func gcasmLNgcasmFwdFn12126(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
 
-func gcasmFwdFn12096(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
-	return gcasmLNgcasmFwdFn12096(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn12126(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
+	return gcasmLNgcasmFwdFn12126(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn12097 github.com/syumai/go-php/internal/internal/wasm2go/p33.Fn12097
-func gcasmLNgcasmFwdFn12097(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
+//go:linkname gcasmLNgcasmFwdFn12127 github.com/syumai/go-php/internal/internal/wasm2go/p36.Fn12127
+func gcasmLNgcasmFwdFn12127(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
 
-func gcasmFwdFn12097(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
-	return gcasmLNgcasmFwdFn12097(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn12127(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
+	return gcasmLNgcasmFwdFn12127(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn12102 github.com/syumai/go-php/internal/internal/wasm2go/p82.Fn12102
-func gcasmLNgcasmFwdFn12102(a0 *base.Module, a1 int32, a2 int32) int32
+//go:linkname gcasmLNgcasmFwdFn12132 github.com/syumai/go-php/internal/internal/wasm2go/p88.Fn12132
+func gcasmLNgcasmFwdFn12132(a0 *base.Module, a1 int32, a2 int32) int32
 
-func gcasmFwdFn12102(a0 *base.Module, a1 int32, a2 int32) int32 {
-	return gcasmLNgcasmFwdFn12102(a0, a1, a2)
+func gcasmFwdFn12132(a0 *base.Module, a1 int32, a2 int32) int32 {
+	return gcasmLNgcasmFwdFn12132(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15327 github.com/syumai/go-php/internal/internal/wasm2go/p95.Fn15327
-func gcasmLNgcasmFwdFn15327(a0 *base.Module, a1 int32, a2 int32)
+//go:linkname gcasmLNgcasmFwdFn16238 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn16238
+func gcasmLNgcasmFwdFn16238(a0 *base.Module, a1 int32, a2 int32)
 
-func gcasmFwdFn15327(a0 *base.Module, a1 int32, a2 int32) {
-	gcasmLNgcasmFwdFn15327(a0, a1, a2)
+func gcasmFwdFn16238(a0 *base.Module, a1 int32, a2 int32) {
+	gcasmLNgcasmFwdFn16238(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15328 github.com/syumai/go-php/internal/internal/wasm2go/p20.Fn15328
-func gcasmLNgcasmFwdFn15328(a0 *base.Module, a1 int32, a2 int32)
+//go:linkname gcasmLNgcasmFwdFn16239 github.com/syumai/go-php/internal/internal/wasm2go/p21.Fn16239
+func gcasmLNgcasmFwdFn16239(a0 *base.Module, a1 int32, a2 int32)
 
-func gcasmFwdFn15328(a0 *base.Module, a1 int32, a2 int32) {
-	gcasmLNgcasmFwdFn15328(a0, a1, a2)
+func gcasmFwdFn16239(a0 *base.Module, a1 int32, a2 int32) {
+	gcasmLNgcasmFwdFn16239(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15332 github.com/syumai/go-php/internal/internal/wasm2go/p8.Fn15332
-func gcasmLNgcasmFwdFn15332(a0 *base.Module) int32
+//go:linkname gcasmLNgcasmFwdFn16243 github.com/syumai/go-php/internal/internal/wasm2go/p5.Fn16243
+func gcasmLNgcasmFwdFn16243(a0 *base.Module) int32
 
-func gcasmFwdFn15332(a0 *base.Module) int32 {
-	return gcasmLNgcasmFwdFn15332(a0)
+func gcasmFwdFn16243(a0 *base.Module) int32 {
+	return gcasmLNgcasmFwdFn16243(a0)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15334 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn15334
-func gcasmLNgcasmFwdFn15334(a0 *base.Module, a1 int32)
+//go:linkname gcasmLNgcasmFwdFn16245 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn16245
+func gcasmLNgcasmFwdFn16245(a0 *base.Module, a1 int32)
 
-func gcasmFwdFn15334(a0 *base.Module, a1 int32) {
-	gcasmLNgcasmFwdFn15334(a0, a1)
+func gcasmFwdFn16245(a0 *base.Module, a1 int32) {
+	gcasmLNgcasmFwdFn16245(a0, a1)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15347 github.com/syumai/go-php/internal/internal/wasm2go/p8.Fn15347
-func gcasmLNgcasmFwdFn15347(a0 *base.Module, a1 int32, a2 int64) int32
+//go:linkname gcasmLNgcasmFwdFn16258 github.com/syumai/go-php/internal/internal/wasm2go/p5.Fn16258
+func gcasmLNgcasmFwdFn16258(a0 *base.Module, a1 int32, a2 int64) int32
 
-func gcasmFwdFn15347(a0 *base.Module, a1 int32, a2 int64) int32 {
-	return gcasmLNgcasmFwdFn15347(a0, a1, a2)
+func gcasmFwdFn16258(a0 *base.Module, a1 int32, a2 int64) int32 {
+	return gcasmLNgcasmFwdFn16258(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15352 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn15352
-func gcasmLNgcasmFwdFn15352(a0 *base.Module, a1 int32, a2 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16263 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn16263
+func gcasmLNgcasmFwdFn16263(a0 *base.Module, a1 int32, a2 int32) int32
 
-func gcasmFwdFn15352(a0 *base.Module, a1 int32, a2 int32) int32 {
-	return gcasmLNgcasmFwdFn15352(a0, a1, a2)
+func gcasmFwdFn16263(a0 *base.Module, a1 int32, a2 int32) int32 {
+	return gcasmLNgcasmFwdFn16263(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15374 github.com/syumai/go-php/internal/internal/wasm2go/p67.Fn15374
-func gcasmLNgcasmFwdFn15374(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16285 github.com/syumai/go-php/internal/internal/wasm2go/p73.Fn16285
+func gcasmLNgcasmFwdFn16285(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32
 
-func gcasmFwdFn15374(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32 {
-	return gcasmLNgcasmFwdFn15374(a0, a1, a2, a3, a4, a5, a6, a7)
+func gcasmFwdFn16285(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32 {
+	return gcasmLNgcasmFwdFn16285(a0, a1, a2, a3, a4, a5, a6, a7)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15379 github.com/syumai/go-php/internal/internal/wasm2go/p90.Fn15379
-func gcasmLNgcasmFwdFn15379(a0 *base.Module, a1 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16290 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn16290
+func gcasmLNgcasmFwdFn16290(a0 *base.Module, a1 int32) int32
 
-func gcasmFwdFn15379(a0 *base.Module, a1 int32) int32 {
-	return gcasmLNgcasmFwdFn15379(a0, a1)
+func gcasmFwdFn16290(a0 *base.Module, a1 int32) int32 {
+	return gcasmLNgcasmFwdFn16290(a0, a1)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15384 github.com/syumai/go-php/internal/internal/wasm2go/p8.Fn15384
-func gcasmLNgcasmFwdFn15384(a0 *base.Module, a1 int32, a2 int32, a3 int32)
+//go:linkname gcasmLNgcasmFwdFn16295 github.com/syumai/go-php/internal/internal/wasm2go/p5.Fn16295
+func gcasmLNgcasmFwdFn16295(a0 *base.Module, a1 int32, a2 int32, a3 int32)
 
-func gcasmFwdFn15384(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
-	gcasmLNgcasmFwdFn15384(a0, a1, a2, a3)
+func gcasmFwdFn16295(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
+	gcasmLNgcasmFwdFn16295(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15401 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn15401
-func gcasmLNgcasmFwdFn15401(a0 *base.Module, a1 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16312 github.com/syumai/go-php/internal/internal/wasm2go/p81.Fn16312
+func gcasmLNgcasmFwdFn16312(a0 *base.Module, a1 int32) int32
 
-func gcasmFwdFn15401(a0 *base.Module, a1 int32) int32 {
-	return gcasmLNgcasmFwdFn15401(a0, a1)
+func gcasmFwdFn16312(a0 *base.Module, a1 int32) int32 {
+	return gcasmLNgcasmFwdFn16312(a0, a1)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15404 github.com/syumai/go-php/internal/internal/wasm2go/p72.Fn15404
-func gcasmLNgcasmFwdFn15404(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16315 github.com/syumai/go-php/internal/internal/wasm2go/p78.Fn16315
+func gcasmLNgcasmFwdFn16315(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
 
-func gcasmFwdFn15404(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
-	return gcasmLNgcasmFwdFn15404(a0, a1, a2, a3, a4)
+func gcasmFwdFn16315(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
+	return gcasmLNgcasmFwdFn16315(a0, a1, a2, a3, a4)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15409 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn15409
-func gcasmLNgcasmFwdFn15409(a0 *base.Module, a1 int32)
+//go:linkname gcasmLNgcasmFwdFn16320 github.com/syumai/go-php/internal/internal/wasm2go/p81.Fn16320
+func gcasmLNgcasmFwdFn16320(a0 *base.Module, a1 int32)
 
-func gcasmFwdFn15409(a0 *base.Module, a1 int32) {
-	gcasmLNgcasmFwdFn15409(a0, a1)
+func gcasmFwdFn16320(a0 *base.Module, a1 int32) {
+	gcasmLNgcasmFwdFn16320(a0, a1)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15437 github.com/syumai/go-php/internal/internal/wasm2go/p61.Fn15437
-func gcasmLNgcasmFwdFn15437(a0 *base.Module, a1 int32)
+//go:linkname gcasmLNgcasmFwdFn16348 github.com/syumai/go-php/internal/internal/wasm2go/p67.Fn16348
+func gcasmLNgcasmFwdFn16348(a0 *base.Module, a1 int32)
 
-func gcasmFwdFn15437(a0 *base.Module, a1 int32) {
-	gcasmLNgcasmFwdFn15437(a0, a1)
+func gcasmFwdFn16348(a0 *base.Module, a1 int32) {
+	gcasmLNgcasmFwdFn16348(a0, a1)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15440 github.com/syumai/go-php/internal/internal/wasm2go/p87.Fn15440
-func gcasmLNgcasmFwdFn15440(a0 *base.Module, a1 int32)
+//go:linkname gcasmLNgcasmFwdFn16351 github.com/syumai/go-php/internal/internal/wasm2go/p94.Fn16351
+func gcasmLNgcasmFwdFn16351(a0 *base.Module, a1 int32)
 
-func gcasmFwdFn15440(a0 *base.Module, a1 int32) {
-	gcasmLNgcasmFwdFn15440(a0, a1)
+func gcasmFwdFn16351(a0 *base.Module, a1 int32) {
+	gcasmLNgcasmFwdFn16351(a0, a1)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15452 github.com/syumai/go-php/internal/internal/wasm2go/p61.Fn15452
-func gcasmLNgcasmFwdFn15452(a0 *base.Module, a1 int32, a2 int32, a3 int64, a4 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16363 github.com/syumai/go-php/internal/internal/wasm2go/p66.Fn16363
+func gcasmLNgcasmFwdFn16363(a0 *base.Module, a1 int32, a2 int32, a3 int64, a4 int32) int32
 
-func gcasmFwdFn15452(a0 *base.Module, a1 int32, a2 int32, a3 int64, a4 int32) int32 {
-	return gcasmLNgcasmFwdFn15452(a0, a1, a2, a3, a4)
+func gcasmFwdFn16363(a0 *base.Module, a1 int32, a2 int32, a3 int64, a4 int32) int32 {
+	return gcasmLNgcasmFwdFn16363(a0, a1, a2, a3, a4)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15458 github.com/syumai/go-php/internal/internal/wasm2go/p92.Fn15458
-func gcasmLNgcasmFwdFn15458(a0 *base.Module, a1 int32)
+//go:linkname gcasmLNgcasmFwdFn16369 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn16369
+func gcasmLNgcasmFwdFn16369(a0 *base.Module, a1 int32)
 
-func gcasmFwdFn15458(a0 *base.Module, a1 int32) {
-	gcasmLNgcasmFwdFn15458(a0, a1)
+func gcasmFwdFn16369(a0 *base.Module, a1 int32) {
+	gcasmLNgcasmFwdFn16369(a0, a1)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15477 github.com/syumai/go-php/internal/internal/wasm2go/p51.Fn15477
-func gcasmLNgcasmFwdFn15477(a0 *base.Module, a1 int32, a2 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16388 github.com/syumai/go-php/internal/internal/wasm2go/p56.Fn16388
+func gcasmLNgcasmFwdFn16388(a0 *base.Module, a1 int32, a2 int32) int32
 
-func gcasmFwdFn15477(a0 *base.Module, a1 int32, a2 int32) int32 {
-	return gcasmLNgcasmFwdFn15477(a0, a1, a2)
+func gcasmFwdFn16388(a0 *base.Module, a1 int32, a2 int32) int32 {
+	return gcasmLNgcasmFwdFn16388(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15480 github.com/syumai/go-php/internal/internal/wasm2go/p63.Fn15480
-func gcasmLNgcasmFwdFn15480(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16391 github.com/syumai/go-php/internal/internal/wasm2go/p69.Fn16391
+func gcasmLNgcasmFwdFn16391(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
 
-func gcasmFwdFn15480(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
-	return gcasmLNgcasmFwdFn15480(a0, a1, a2, a3, a4)
+func gcasmFwdFn16391(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
+	return gcasmLNgcasmFwdFn16391(a0, a1, a2, a3, a4)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15481 github.com/syumai/go-php/internal/internal/wasm2go/p30.Fn15481
-func gcasmLNgcasmFwdFn15481(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16392 github.com/syumai/go-php/internal/internal/wasm2go/p33.Fn16392
+func gcasmLNgcasmFwdFn16392(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
 
-func gcasmFwdFn15481(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
-	return gcasmLNgcasmFwdFn15481(a0, a1, a2, a3, a4)
+func gcasmFwdFn16392(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
+	return gcasmLNgcasmFwdFn16392(a0, a1, a2, a3, a4)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15483 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn15483
-func gcasmLNgcasmFwdFn15483(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16394 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn16394
+func gcasmLNgcasmFwdFn16394(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
 
-func gcasmFwdFn15483(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn15483(a0, a1, a2, a3)
+func gcasmFwdFn16394(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
+	return gcasmLNgcasmFwdFn16394(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15486 github.com/syumai/go-php/internal/internal/wasm2go/p84.Fn15486
-func gcasmLNgcasmFwdFn15486(a0 *base.Module, a1 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16397 github.com/syumai/go-php/internal/internal/wasm2go/p91.Fn16397
+func gcasmLNgcasmFwdFn16397(a0 *base.Module, a1 int32) int32
 
-func gcasmFwdFn15486(a0 *base.Module, a1 int32) int32 {
-	return gcasmLNgcasmFwdFn15486(a0, a1)
+func gcasmFwdFn16397(a0 *base.Module, a1 int32) int32 {
+	return gcasmLNgcasmFwdFn16397(a0, a1)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15487 github.com/syumai/go-php/internal/internal/wasm2go/p92.Fn15487
-func gcasmLNgcasmFwdFn15487(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16398 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn16398
+func gcasmLNgcasmFwdFn16398(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) int32
 
-func gcasmFwdFn15487(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) int32 {
-	return gcasmLNgcasmFwdFn15487(a0, a1, a2, a3, a4, a5, a6)
+func gcasmFwdFn16398(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) int32 {
+	return gcasmLNgcasmFwdFn16398(a0, a1, a2, a3, a4, a5, a6)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15489 github.com/syumai/go-php/internal/internal/wasm2go/p77.Fn15489
-func gcasmLNgcasmFwdFn15489(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32)
+//go:linkname gcasmLNgcasmFwdFn16400 github.com/syumai/go-php/internal/internal/wasm2go/p83.Fn16400
+func gcasmLNgcasmFwdFn16400(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32)
 
-func gcasmFwdFn15489(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) {
-	gcasmLNgcasmFwdFn15489(a0, a1, a2, a3, a4)
+func gcasmFwdFn16400(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) {
+	gcasmLNgcasmFwdFn16400(a0, a1, a2, a3, a4)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15493 github.com/syumai/go-php/internal/internal/wasm2go/p33.Fn15493
-func gcasmLNgcasmFwdFn15493(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16404 github.com/syumai/go-php/internal/internal/wasm2go/p36.Fn16404
+func gcasmLNgcasmFwdFn16404(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
 
-func gcasmFwdFn15493(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn15493(a0, a1, a2, a3)
+func gcasmFwdFn16404(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
+	return gcasmLNgcasmFwdFn16404(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15499 github.com/syumai/go-php/internal/internal/wasm2go/p95.Fn15499
-func gcasmLNgcasmFwdFn15499(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16410 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn16410
+func gcasmLNgcasmFwdFn16410(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
 
-func gcasmFwdFn15499(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
-	return gcasmLNgcasmFwdFn15499(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn16410(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
+	return gcasmLNgcasmFwdFn16410(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15500 github.com/syumai/go-php/internal/internal/wasm2go/p94.Fn15500
-func gcasmLNgcasmFwdFn15500(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16411 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn16411
+func gcasmLNgcasmFwdFn16411(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) int32
 
-func gcasmFwdFn15500(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) int32 {
-	return gcasmLNgcasmFwdFn15500(a0, a1, a2, a3, a4, a5, a6)
+func gcasmFwdFn16411(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) int32 {
+	return gcasmLNgcasmFwdFn16411(a0, a1, a2, a3, a4, a5, a6)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15501 github.com/syumai/go-php/internal/internal/wasm2go/p86.Fn15501
-func gcasmLNgcasmFwdFn15501(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16412 github.com/syumai/go-php/internal/internal/wasm2go/p93.Fn16412
+func gcasmLNgcasmFwdFn16412(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
 
-func gcasmFwdFn15501(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn15501(a0, a1, a2, a3)
+func gcasmFwdFn16412(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
+	return gcasmLNgcasmFwdFn16412(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15505 github.com/syumai/go-php/internal/internal/wasm2go/p20.Fn15505
-func gcasmLNgcasmFwdFn15505(a0 *base.Module, a1 int32, a2 int32)
+//go:linkname gcasmLNgcasmFwdFn16416 github.com/syumai/go-php/internal/internal/wasm2go/p21.Fn16416
+func gcasmLNgcasmFwdFn16416(a0 *base.Module, a1 int32, a2 int32)
 
-func gcasmFwdFn15505(a0 *base.Module, a1 int32, a2 int32) {
-	gcasmLNgcasmFwdFn15505(a0, a1, a2)
+func gcasmFwdFn16416(a0 *base.Module, a1 int32, a2 int32) {
+	gcasmLNgcasmFwdFn16416(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15521 github.com/syumai/go-php/internal/internal/wasm2go/p39.Fn15521
-func gcasmLNgcasmFwdFn15521(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16432 github.com/syumai/go-php/internal/internal/wasm2go/p43.Fn16432
+func gcasmLNgcasmFwdFn16432(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
 
-func gcasmFwdFn15521(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
-	return gcasmLNgcasmFwdFn15521(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn16432(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
+	return gcasmLNgcasmFwdFn16432(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15529 github.com/syumai/go-php/internal/internal/wasm2go/p69.Fn15529
-func gcasmLNgcasmFwdFn15529(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32, a10 int32, a11 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16440 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn16440
+func gcasmLNgcasmFwdFn16440(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32, a10 int32, a11 int32) int32
 
-func gcasmFwdFn15529(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32, a10 int32, a11 int32) int32 {
-	return gcasmLNgcasmFwdFn15529(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11)
+func gcasmFwdFn16440(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32, a10 int32, a11 int32) int32 {
+	return gcasmLNgcasmFwdFn16440(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15530 github.com/syumai/go-php/internal/internal/wasm2go/p44.Fn15530
-func gcasmLNgcasmFwdFn15530(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16441 github.com/syumai/go-php/internal/internal/wasm2go/p49.Fn16441
+func gcasmLNgcasmFwdFn16441(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
 
-func gcasmFwdFn15530(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
-	return gcasmLNgcasmFwdFn15530(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn16441(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
+	return gcasmLNgcasmFwdFn16441(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15765 github.com/syumai/go-php/internal/internal/wasm2go/p95.Fn15765
-func gcasmLNgcasmFwdFn15765(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16675 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn16675
+func gcasmLNgcasmFwdFn16675(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
 
-func gcasmFwdFn15765(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
-	return gcasmLNgcasmFwdFn15765(a0, a1, a2, a3, a4)
+func gcasmFwdFn16675(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
+	return gcasmLNgcasmFwdFn16675(a0, a1, a2, a3, a4)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15766 github.com/syumai/go-php/internal/internal/wasm2go/p95.Fn15766
-func gcasmLNgcasmFwdFn15766(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16676 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn16676
+func gcasmLNgcasmFwdFn16676(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
 
-func gcasmFwdFn15766(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
-	return gcasmLNgcasmFwdFn15766(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn16676(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
+	return gcasmLNgcasmFwdFn16676(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15772 github.com/syumai/go-php/internal/internal/wasm2go/p86.Fn15772
-func gcasmLNgcasmFwdFn15772(a0 *base.Module, a1 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16682 github.com/syumai/go-php/internal/internal/wasm2go/p92.Fn16682
+func gcasmLNgcasmFwdFn16682(a0 *base.Module, a1 int32) int32
 
-func gcasmFwdFn15772(a0 *base.Module, a1 int32) int32 {
-	return gcasmLNgcasmFwdFn15772(a0, a1)
+func gcasmFwdFn16682(a0 *base.Module, a1 int32) int32 {
+	return gcasmLNgcasmFwdFn16682(a0, a1)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15896 github.com/syumai/go-php/internal/internal/wasm2go/p83.Fn15896
-func gcasmLNgcasmFwdFn15896(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16806 github.com/syumai/go-php/internal/internal/wasm2go/p90.Fn16806
+func gcasmLNgcasmFwdFn16806(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32
 
-func gcasmFwdFn15896(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32 {
-	return gcasmLNgcasmFwdFn15896(a0, a1, a2, a3, a4, a5, a6, a7)
+func gcasmFwdFn16806(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32 {
+	return gcasmLNgcasmFwdFn16806(a0, a1, a2, a3, a4, a5, a6, a7)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15897 github.com/syumai/go-php/internal/internal/wasm2go/p77.Fn15897
-func gcasmLNgcasmFwdFn15897(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32)
+//go:linkname gcasmLNgcasmFwdFn16807 github.com/syumai/go-php/internal/internal/wasm2go/p83.Fn16807
+func gcasmLNgcasmFwdFn16807(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32)
 
-func gcasmFwdFn15897(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) {
-	gcasmLNgcasmFwdFn15897(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn16807(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) {
+	gcasmLNgcasmFwdFn16807(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15898 github.com/syumai/go-php/internal/internal/wasm2go/p85.Fn15898
-func gcasmLNgcasmFwdFn15898(a0 *base.Module, a1 int32, a2 int32, a3 int32)
+//go:linkname gcasmLNgcasmFwdFn16808 github.com/syumai/go-php/internal/internal/wasm2go/p92.Fn16808
+func gcasmLNgcasmFwdFn16808(a0 *base.Module, a1 int32, a2 int32, a3 int32)
 
-func gcasmFwdFn15898(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
-	gcasmLNgcasmFwdFn15898(a0, a1, a2, a3)
+func gcasmFwdFn16808(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
+	gcasmLNgcasmFwdFn16808(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15899 github.com/syumai/go-php/internal/internal/wasm2go/p94.Fn15899
-func gcasmLNgcasmFwdFn15899(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16809 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn16809
+func gcasmLNgcasmFwdFn16809(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
 
-func gcasmFwdFn15899(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
-	return gcasmLNgcasmFwdFn15899(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn16809(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
+	return gcasmLNgcasmFwdFn16809(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15900 github.com/syumai/go-php/internal/internal/wasm2go/p64.Fn15900
-func gcasmLNgcasmFwdFn15900(a0 *base.Module, a1 int32, a2 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16810 github.com/syumai/go-php/internal/internal/wasm2go/p70.Fn16810
+func gcasmLNgcasmFwdFn16810(a0 *base.Module, a1 int32, a2 int32) int32
 
-func gcasmFwdFn15900(a0 *base.Module, a1 int32, a2 int32) int32 {
-	return gcasmLNgcasmFwdFn15900(a0, a1, a2)
+func gcasmFwdFn16810(a0 *base.Module, a1 int32, a2 int32) int32 {
+	return gcasmLNgcasmFwdFn16810(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15902 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn15902
-func gcasmLNgcasmFwdFn15902(a0 *base.Module, a1 int32, a2 int32, a3 int32)
+//go:linkname gcasmLNgcasmFwdFn16812 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn16812
+func gcasmLNgcasmFwdFn16812(a0 *base.Module, a1 int32, a2 int32, a3 int32)
 
-func gcasmFwdFn15902(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
-	gcasmLNgcasmFwdFn15902(a0, a1, a2, a3)
+func gcasmFwdFn16812(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
+	gcasmLNgcasmFwdFn16812(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15903 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn15903
-func gcasmLNgcasmFwdFn15903(a0 *base.Module, a1 int32, a2 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16813 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn16813
+func gcasmLNgcasmFwdFn16813(a0 *base.Module, a1 int32, a2 int32) int32
 
-func gcasmFwdFn15903(a0 *base.Module, a1 int32, a2 int32) int32 {
-	return gcasmLNgcasmFwdFn15903(a0, a1, a2)
+func gcasmFwdFn16813(a0 *base.Module, a1 int32, a2 int32) int32 {
+	return gcasmLNgcasmFwdFn16813(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15904 github.com/syumai/go-php/internal/internal/wasm2go/p95.Fn15904
-func gcasmLNgcasmFwdFn15904(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16814 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn16814
+func gcasmLNgcasmFwdFn16814(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
 
-func gcasmFwdFn15904(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn15904(a0, a1, a2, a3)
+func gcasmFwdFn16814(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
+	return gcasmLNgcasmFwdFn16814(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15905 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn15905
-func gcasmLNgcasmFwdFn15905(a0 *base.Module, a1 int32, a2 int32)
+//go:linkname gcasmLNgcasmFwdFn16815 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn16815
+func gcasmLNgcasmFwdFn16815(a0 *base.Module, a1 int32, a2 int32)
 
-func gcasmFwdFn15905(a0 *base.Module, a1 int32, a2 int32) {
-	gcasmLNgcasmFwdFn15905(a0, a1, a2)
+func gcasmFwdFn16815(a0 *base.Module, a1 int32, a2 int32) {
+	gcasmLNgcasmFwdFn16815(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15914 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn15914
-func gcasmLNgcasmFwdFn15914(a0 *base.Module, a1 int32, a2 int32)
+//go:linkname gcasmLNgcasmFwdFn16824 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn16824
+func gcasmLNgcasmFwdFn16824(a0 *base.Module, a1 int32, a2 int32)
 
-func gcasmFwdFn15914(a0 *base.Module, a1 int32, a2 int32) {
-	gcasmLNgcasmFwdFn15914(a0, a1, a2)
+func gcasmFwdFn16824(a0 *base.Module, a1 int32, a2 int32) {
+	gcasmLNgcasmFwdFn16824(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15918 github.com/syumai/go-php/internal/internal/wasm2go/p26.Fn15918
-func gcasmLNgcasmFwdFn15918(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16828 github.com/syumai/go-php/internal/internal/wasm2go/p28.Fn16828
+func gcasmLNgcasmFwdFn16828(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
 
-func gcasmFwdFn15918(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
-	return gcasmLNgcasmFwdFn15918(a0, a1, a2, a3, a4)
+func gcasmFwdFn16828(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
+	return gcasmLNgcasmFwdFn16828(a0, a1, a2, a3, a4)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15931 github.com/syumai/go-php/internal/internal/wasm2go/p48.Fn15931
-func gcasmLNgcasmFwdFn15931(a0 *base.Module, a1 int32, a2 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16841 github.com/syumai/go-php/internal/internal/wasm2go/p52.Fn16841
+func gcasmLNgcasmFwdFn16841(a0 *base.Module, a1 int32, a2 int32) int32
 
-func gcasmFwdFn15931(a0 *base.Module, a1 int32, a2 int32) int32 {
-	return gcasmLNgcasmFwdFn15931(a0, a1, a2)
+func gcasmFwdFn16841(a0 *base.Module, a1 int32, a2 int32) int32 {
+	return gcasmLNgcasmFwdFn16841(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15937 github.com/syumai/go-php/internal/internal/wasm2go/p26.Fn15937
-func gcasmLNgcasmFwdFn15937(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16847 github.com/syumai/go-php/internal/internal/wasm2go/p28.Fn16847
+func gcasmLNgcasmFwdFn16847(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
 
-func gcasmFwdFn15937(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn15937(a0, a1, a2, a3)
+func gcasmFwdFn16847(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
+	return gcasmLNgcasmFwdFn16847(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15967 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn15967
-func gcasmLNgcasmFwdFn15967(a0 *base.Module, a1 int32, a2 int32)
+//go:linkname gcasmLNgcasmFwdFn16877 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn16877
+func gcasmLNgcasmFwdFn16877(a0 *base.Module, a1 int32, a2 int32)
 
-func gcasmFwdFn15967(a0 *base.Module, a1 int32, a2 int32) {
-	gcasmLNgcasmFwdFn15967(a0, a1, a2)
+func gcasmFwdFn16877(a0 *base.Module, a1 int32, a2 int32) {
+	gcasmLNgcasmFwdFn16877(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15980 github.com/syumai/go-php/internal/internal/wasm2go/p42.Fn15980
-func gcasmLNgcasmFwdFn15980(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32)
+//go:linkname gcasmLNgcasmFwdFn16890 github.com/syumai/go-php/internal/internal/wasm2go/p45.Fn16890
+func gcasmLNgcasmFwdFn16890(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32)
 
-func gcasmFwdFn15980(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) {
-	gcasmLNgcasmFwdFn15980(a0, a1, a2, a3, a4)
+func gcasmFwdFn16890(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) {
+	gcasmLNgcasmFwdFn16890(a0, a1, a2, a3, a4)
 }
 
-//go:linkname gcasmLNgcasmFwdFn15983 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn15983
-func gcasmLNgcasmFwdFn15983(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32)
+//go:linkname gcasmLNgcasmFwdFn16893 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn16893
+func gcasmLNgcasmFwdFn16893(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32)
 
-func gcasmFwdFn15983(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) {
-	gcasmLNgcasmFwdFn15983(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn16893(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) {
+	gcasmLNgcasmFwdFn16893(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16005 github.com/syumai/go-php/internal/internal/wasm2go/p83.Fn16005
-func gcasmLNgcasmFwdFn16005(a0 *base.Module, a1 int32, a2 int32)
+//go:linkname gcasmLNgcasmFwdFn16915 github.com/syumai/go-php/internal/internal/wasm2go/p90.Fn16915
+func gcasmLNgcasmFwdFn16915(a0 *base.Module, a1 int32, a2 int32)
 
-func gcasmFwdFn16005(a0 *base.Module, a1 int32, a2 int32) {
-	gcasmLNgcasmFwdFn16005(a0, a1, a2)
+func gcasmFwdFn16915(a0 *base.Module, a1 int32, a2 int32) {
+	gcasmLNgcasmFwdFn16915(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16006 github.com/syumai/go-php/internal/internal/wasm2go/p52.Fn16006
-func gcasmLNgcasmFwdFn16006(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32)
+//go:linkname gcasmLNgcasmFwdFn16916 github.com/syumai/go-php/internal/internal/wasm2go/p57.Fn16916
+func gcasmLNgcasmFwdFn16916(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32)
 
-func gcasmFwdFn16006(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) {
-	gcasmLNgcasmFwdFn16006(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn16916(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) {
+	gcasmLNgcasmFwdFn16916(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16007 github.com/syumai/go-php/internal/internal/wasm2go/p67.Fn16007
-func gcasmLNgcasmFwdFn16007(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16917 github.com/syumai/go-php/internal/internal/wasm2go/p73.Fn16917
+func gcasmLNgcasmFwdFn16917(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32) int32
 
-func gcasmFwdFn16007(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32) int32 {
-	return gcasmLNgcasmFwdFn16007(a0, a1, a2, a3, a4, a5, a6, a7, a8)
+func gcasmFwdFn16917(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32) int32 {
+	return gcasmLNgcasmFwdFn16917(a0, a1, a2, a3, a4, a5, a6, a7, a8)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16008 github.com/syumai/go-php/internal/internal/wasm2go/p78.Fn16008
-func gcasmLNgcasmFwdFn16008(a0 *base.Module, a1 int32, a2 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16918 github.com/syumai/go-php/internal/internal/wasm2go/p84.Fn16918
+func gcasmLNgcasmFwdFn16918(a0 *base.Module, a1 int32, a2 int32) int32
 
-func gcasmFwdFn16008(a0 *base.Module, a1 int32, a2 int32) int32 {
-	return gcasmLNgcasmFwdFn16008(a0, a1, a2)
+func gcasmFwdFn16918(a0 *base.Module, a1 int32, a2 int32) int32 {
+	return gcasmLNgcasmFwdFn16918(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16015 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn16015
-func gcasmLNgcasmFwdFn16015(a0 *base.Module, a1 int32, a2 int32, a3 int32)
+//go:linkname gcasmLNgcasmFwdFn16925 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn16925
+func gcasmLNgcasmFwdFn16925(a0 *base.Module, a1 int32, a2 int32, a3 int32)
 
-func gcasmFwdFn16015(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
-	gcasmLNgcasmFwdFn16015(a0, a1, a2, a3)
+func gcasmFwdFn16925(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
+	gcasmLNgcasmFwdFn16925(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16027 github.com/syumai/go-php/internal/internal/wasm2go/p92.Fn16027
-func gcasmLNgcasmFwdFn16027(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16937 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn16937
+func gcasmLNgcasmFwdFn16937(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
 
-func gcasmFwdFn16027(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn16027(a0, a1, a2, a3)
+func gcasmFwdFn16937(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
+	return gcasmLNgcasmFwdFn16937(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16034 github.com/syumai/go-php/internal/internal/wasm2go/p79.Fn16034
-func gcasmLNgcasmFwdFn16034(a0 *base.Module, a1 int32, a2 int32)
+//go:linkname gcasmLNgcasmFwdFn16944 github.com/syumai/go-php/internal/internal/wasm2go/p85.Fn16944
+func gcasmLNgcasmFwdFn16944(a0 *base.Module, a1 int32, a2 int32)
 
-func gcasmFwdFn16034(a0 *base.Module, a1 int32, a2 int32) {
-	gcasmLNgcasmFwdFn16034(a0, a1, a2)
+func gcasmFwdFn16944(a0 *base.Module, a1 int32, a2 int32) {
+	gcasmLNgcasmFwdFn16944(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16035 github.com/syumai/go-php/internal/internal/wasm2go/p87.Fn16035
-func gcasmLNgcasmFwdFn16035(a0 *base.Module, a1 int32, a2 int32)
+//go:linkname gcasmLNgcasmFwdFn16945 github.com/syumai/go-php/internal/internal/wasm2go/p94.Fn16945
+func gcasmLNgcasmFwdFn16945(a0 *base.Module, a1 int32, a2 int32)
 
-func gcasmFwdFn16035(a0 *base.Module, a1 int32, a2 int32) {
-	gcasmLNgcasmFwdFn16035(a0, a1, a2)
+func gcasmFwdFn16945(a0 *base.Module, a1 int32, a2 int32) {
+	gcasmLNgcasmFwdFn16945(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16036 github.com/syumai/go-php/internal/internal/wasm2go/p92.Fn16036
-func gcasmLNgcasmFwdFn16036(a0 *base.Module, a1 int32, a2 int32)
+//go:linkname gcasmLNgcasmFwdFn16946 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn16946
+func gcasmLNgcasmFwdFn16946(a0 *base.Module, a1 int32, a2 int32)
 
-func gcasmFwdFn16036(a0 *base.Module, a1 int32, a2 int32) {
-	gcasmLNgcasmFwdFn16036(a0, a1, a2)
+func gcasmFwdFn16946(a0 *base.Module, a1 int32, a2 int32) {
+	gcasmLNgcasmFwdFn16946(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16037 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn16037
-func gcasmLNgcasmFwdFn16037(a0 *base.Module, a1 int32, a2 int64)
+//go:linkname gcasmLNgcasmFwdFn16947 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn16947
+func gcasmLNgcasmFwdFn16947(a0 *base.Module, a1 int32, a2 int64)
 
-func gcasmFwdFn16037(a0 *base.Module, a1 int32, a2 int64) {
-	gcasmLNgcasmFwdFn16037(a0, a1, a2)
+func gcasmFwdFn16947(a0 *base.Module, a1 int32, a2 int64) {
+	gcasmLNgcasmFwdFn16947(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16039 github.com/syumai/go-php/internal/internal/wasm2go/p88.Fn16039
-func gcasmLNgcasmFwdFn16039(a0 *base.Module, a1 int32, a2 int32)
+//go:linkname gcasmLNgcasmFwdFn16949 github.com/syumai/go-php/internal/internal/wasm2go/p95.Fn16949
+func gcasmLNgcasmFwdFn16949(a0 *base.Module, a1 int32, a2 int32)
 
-func gcasmFwdFn16039(a0 *base.Module, a1 int32, a2 int32) {
-	gcasmLNgcasmFwdFn16039(a0, a1, a2)
+func gcasmFwdFn16949(a0 *base.Module, a1 int32, a2 int32) {
+	gcasmLNgcasmFwdFn16949(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16040 github.com/syumai/go-php/internal/internal/wasm2go/p69.Fn16040
-func gcasmLNgcasmFwdFn16040(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32)
+//go:linkname gcasmLNgcasmFwdFn16950 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn16950
+func gcasmLNgcasmFwdFn16950(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32)
 
-func gcasmFwdFn16040(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) {
-	gcasmLNgcasmFwdFn16040(a0, a1, a2, a3, a4)
+func gcasmFwdFn16950(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) {
+	gcasmLNgcasmFwdFn16950(a0, a1, a2, a3, a4)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16041 github.com/syumai/go-php/internal/internal/wasm2go/p93.Fn16041
-func gcasmLNgcasmFwdFn16041(a0 *base.Module, a1 int32, a2 int32, a3 int32)
+//go:linkname gcasmLNgcasmFwdFn16951 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn16951
+func gcasmLNgcasmFwdFn16951(a0 *base.Module, a1 int32, a2 int32, a3 int32)
 
-func gcasmFwdFn16041(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
-	gcasmLNgcasmFwdFn16041(a0, a1, a2, a3)
+func gcasmFwdFn16951(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
+	gcasmLNgcasmFwdFn16951(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16042 github.com/syumai/go-php/internal/internal/wasm2go/p73.Fn16042
-func gcasmLNgcasmFwdFn16042(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16952 github.com/syumai/go-php/internal/internal/wasm2go/p79.Fn16952
+func gcasmLNgcasmFwdFn16952(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
 
-func gcasmFwdFn16042(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn16042(a0, a1, a2, a3)
+func gcasmFwdFn16952(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
+	return gcasmLNgcasmFwdFn16952(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16044 github.com/syumai/go-php/internal/internal/wasm2go/p86.Fn16044
-func gcasmLNgcasmFwdFn16044(a0 *base.Module, a1 int32, a2 int32, a3 int32)
+//go:linkname gcasmLNgcasmFwdFn16954 github.com/syumai/go-php/internal/internal/wasm2go/p92.Fn16954
+func gcasmLNgcasmFwdFn16954(a0 *base.Module, a1 int32, a2 int32, a3 int32)
 
-func gcasmFwdFn16044(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
-	gcasmLNgcasmFwdFn16044(a0, a1, a2, a3)
+func gcasmFwdFn16954(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
+	gcasmLNgcasmFwdFn16954(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16045 github.com/syumai/go-php/internal/internal/wasm2go/p40.Fn16045
-func gcasmLNgcasmFwdFn16045(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32)
+//go:linkname gcasmLNgcasmFwdFn16955 github.com/syumai/go-php/internal/internal/wasm2go/p44.Fn16955
+func gcasmLNgcasmFwdFn16955(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32)
 
-func gcasmFwdFn16045(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) {
-	gcasmLNgcasmFwdFn16045(a0, a1, a2, a3, a4)
+func gcasmFwdFn16955(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) {
+	gcasmLNgcasmFwdFn16955(a0, a1, a2, a3, a4)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16046 github.com/syumai/go-php/internal/internal/wasm2go/p54.Fn16046
-func gcasmLNgcasmFwdFn16046(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16956 github.com/syumai/go-php/internal/internal/wasm2go/p59.Fn16956
+func gcasmLNgcasmFwdFn16956(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32) int32
 
-func gcasmFwdFn16046(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32) int32 {
-	return gcasmLNgcasmFwdFn16046(a0, a1, a2, a3, a4, a5, a6, a7, a8)
+func gcasmFwdFn16956(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32) int32 {
+	return gcasmLNgcasmFwdFn16956(a0, a1, a2, a3, a4, a5, a6, a7, a8)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16047 github.com/syumai/go-php/internal/internal/wasm2go/p49.Fn16047
-func gcasmLNgcasmFwdFn16047(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
+//go:linkname gcasmLNgcasmFwdFn16957 github.com/syumai/go-php/internal/internal/wasm2go/p27.Fn16957
+func gcasmLNgcasmFwdFn16957(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
 
-func gcasmFwdFn16047(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
-	return gcasmLNgcasmFwdFn16047(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn16957(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
+	return gcasmLNgcasmFwdFn16957(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn16087 github.com/syumai/go-php/internal/internal/wasm2go/p76.Fn16087
-func gcasmLNgcasmFwdFn16087(a0 *base.Module, a1 int32, a2 int32, a3 int32)
+//go:linkname gcasmLNgcasmFwdFn16997 github.com/syumai/go-php/internal/internal/wasm2go/p83.Fn16997
+func gcasmLNgcasmFwdFn16997(a0 *base.Module, a1 int32, a2 int32, a3 int32)
 
-func gcasmFwdFn16087(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
-	gcasmLNgcasmFwdFn16087(a0, a1, a2, a3)
+func gcasmFwdFn16997(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
+	gcasmLNgcasmFwdFn16997(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn17670 github.com/syumai/go-php/internal/internal/wasm2go/p88.Fn17670
-func gcasmLNgcasmFwdFn17670(a0 *base.Module, a1 int32) int32
+//go:linkname gcasmLNgcasmFwdFn18585 github.com/syumai/go-php/internal/internal/wasm2go/p95.Fn18585
+func gcasmLNgcasmFwdFn18585(a0 *base.Module, a1 int32) int32
 
-func gcasmFwdFn17670(a0 *base.Module, a1 int32) int32 {
-	return gcasmLNgcasmFwdFn17670(a0, a1)
+func gcasmFwdFn18585(a0 *base.Module, a1 int32) int32 {
+	return gcasmLNgcasmFwdFn18585(a0, a1)
 }
 
-//go:linkname gcasmLNgcasmFwdFn17677 github.com/syumai/go-php/internal/internal/wasm2go/p88.Fn17677
-func gcasmLNgcasmFwdFn17677(a0 *base.Module, a1 int32, a2 int32) int32
+//go:linkname gcasmLNgcasmFwdFn18592 github.com/syumai/go-php/internal/internal/wasm2go/p95.Fn18592
+func gcasmLNgcasmFwdFn18592(a0 *base.Module, a1 int32, a2 int32) int32
 
-func gcasmFwdFn17677(a0 *base.Module, a1 int32, a2 int32) int32 {
-	return gcasmLNgcasmFwdFn17677(a0, a1, a2)
+func gcasmFwdFn18592(a0 *base.Module, a1 int32, a2 int32) int32 {
+	return gcasmLNgcasmFwdFn18592(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn4469 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn4469
-func gcasmLNgcasmFwdFn4469(a0 *base.Module, a1 int32, a2 int32, a3 int32)
+//go:linkname gcasmLNgcasmFwdFn5057 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn5057
+func gcasmLNgcasmFwdFn5057(a0 *base.Module, a1 int32, a2 int32) int32
 
-func gcasmFwdFn4469(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
-	gcasmLNgcasmFwdFn4469(a0, a1, a2, a3)
+func gcasmFwdFn5057(a0 *base.Module, a1 int32, a2 int32) int32 {
+	return gcasmLNgcasmFwdFn5057(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn4471 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn4471
-func gcasmLNgcasmFwdFn4471(a0 *base.Module, a1 int32, a2 int32, a3 int32)
+//go:linkname gcasmLNgcasmFwdFn5058 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn5058
+func gcasmLNgcasmFwdFn5058(a0 *base.Module, a1 int32) int32
 
-func gcasmFwdFn4471(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
-	gcasmLNgcasmFwdFn4471(a0, a1, a2, a3)
+func gcasmFwdFn5058(a0 *base.Module, a1 int32) int32 {
+	return gcasmLNgcasmFwdFn5058(a0, a1)
 }
 
-//go:linkname gcasmLNgcasmFwdFn4701 github.com/syumai/go-php/internal/internal/wasm2go/p94.Fn4701
-func gcasmLNgcasmFwdFn4701(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5061 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn5061
+func gcasmLNgcasmFwdFn5061(a0 *base.Module, a1 int32, a2 int32) int32
 
-func gcasmFwdFn4701(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
-	return gcasmLNgcasmFwdFn4701(a0, a1, a2, a3, a4)
+func gcasmFwdFn5061(a0 *base.Module, a1 int32, a2 int32) int32 {
+	return gcasmLNgcasmFwdFn5061(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn4746 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn4746
-func gcasmLNgcasmFwdFn4746(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5072 github.com/syumai/go-php/internal/internal/wasm2go/p94.Fn5072
+func gcasmLNgcasmFwdFn5072(a0 *base.Module, a1 int32, a2 int32) int32
 
-func gcasmFwdFn4746(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn4746(a0, a1, a2, a3)
+func gcasmFwdFn5072(a0 *base.Module, a1 int32, a2 int32) int32 {
+	return gcasmLNgcasmFwdFn5072(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5027 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn5027
-func gcasmLNgcasmFwdFn5027(a0 *base.Module, a1 int32, a2 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5111 github.com/syumai/go-php/internal/internal/wasm2go/p79.Fn5111
+func gcasmLNgcasmFwdFn5111(a0 *base.Module, a1 int32)
 
-func gcasmFwdFn5027(a0 *base.Module, a1 int32, a2 int32) int32 {
-	return gcasmLNgcasmFwdFn5027(a0, a1, a2)
+func gcasmFwdFn5111(a0 *base.Module, a1 int32) {
+	gcasmLNgcasmFwdFn5111(a0, a1)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5028 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn5028
-func gcasmLNgcasmFwdFn5028(a0 *base.Module, a1 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5477 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn5477
+func gcasmLNgcasmFwdFn5477(a0 *base.Module, a1 int32) int32
 
-func gcasmFwdFn5028(a0 *base.Module, a1 int32) int32 {
-	return gcasmLNgcasmFwdFn5028(a0, a1)
+func gcasmFwdFn5477(a0 *base.Module, a1 int32) int32 {
+	return gcasmLNgcasmFwdFn5477(a0, a1)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5031 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn5031
-func gcasmLNgcasmFwdFn5031(a0 *base.Module, a1 int32, a2 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5507 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn5507
+func gcasmLNgcasmFwdFn5507(a0 *base.Module, a1 int32, a2 int32) int32
 
-func gcasmFwdFn5031(a0 *base.Module, a1 int32, a2 int32) int32 {
-	return gcasmLNgcasmFwdFn5031(a0, a1, a2)
+func gcasmFwdFn5507(a0 *base.Module, a1 int32, a2 int32) int32 {
+	return gcasmLNgcasmFwdFn5507(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5042 github.com/syumai/go-php/internal/internal/wasm2go/p87.Fn5042
-func gcasmLNgcasmFwdFn5042(a0 *base.Module, a1 int32, a2 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5520 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn5520
+func gcasmLNgcasmFwdFn5520(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32)
 
-func gcasmFwdFn5042(a0 *base.Module, a1 int32, a2 int32) int32 {
-	return gcasmLNgcasmFwdFn5042(a0, a1, a2)
+func gcasmFwdFn5520(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) {
+	gcasmLNgcasmFwdFn5520(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5081 github.com/syumai/go-php/internal/internal/wasm2go/p73.Fn5081
-func gcasmLNgcasmFwdFn5081(a0 *base.Module, a1 int32)
+//go:linkname gcasmLNgcasmFwdFn5542 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn5542
+func gcasmLNgcasmFwdFn5542(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
 
-func gcasmFwdFn5081(a0 *base.Module, a1 int32) {
-	gcasmLNgcasmFwdFn5081(a0, a1)
+func gcasmFwdFn5542(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
+	return gcasmLNgcasmFwdFn5542(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5447 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn5447
-func gcasmLNgcasmFwdFn5447(a0 *base.Module, a1 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5858 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn5858
+func gcasmLNgcasmFwdFn5858(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32)
 
-func gcasmFwdFn5447(a0 *base.Module, a1 int32) int32 {
-	return gcasmLNgcasmFwdFn5447(a0, a1)
+func gcasmFwdFn5858(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32) {
+	gcasmLNgcasmFwdFn5858(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5477 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn5477
-func gcasmLNgcasmFwdFn5477(a0 *base.Module, a1 int32, a2 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5859 github.com/syumai/go-php/internal/internal/wasm2go/p70.Fn5859
+func gcasmLNgcasmFwdFn5859(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32, a10 int32)
 
-func gcasmFwdFn5477(a0 *base.Module, a1 int32, a2 int32) int32 {
-	return gcasmLNgcasmFwdFn5477(a0, a1, a2)
+func gcasmFwdFn5859(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32, a10 int32) {
+	gcasmLNgcasmFwdFn5859(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5490 github.com/syumai/go-php/internal/internal/wasm2go/p69.Fn5490
-func gcasmLNgcasmFwdFn5490(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32)
+//go:linkname gcasmLNgcasmFwdFn5865 github.com/syumai/go-php/internal/internal/wasm2go/p100.Fn5865
+func gcasmLNgcasmFwdFn5865(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
 
-func gcasmFwdFn5490(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) {
-	gcasmLNgcasmFwdFn5490(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn5865(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
+	return gcasmLNgcasmFwdFn5865(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5512 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn5512
-func gcasmLNgcasmFwdFn5512(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
-
-func gcasmFwdFn5512(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn5512(a0, a1, a2, a3)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5828 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn5828
-func gcasmLNgcasmFwdFn5828(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32)
-
-func gcasmFwdFn5828(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32) {
-	gcasmLNgcasmFwdFn5828(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5829 github.com/syumai/go-php/internal/internal/wasm2go/p64.Fn5829
-func gcasmLNgcasmFwdFn5829(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32, a10 int32)
-
-func gcasmFwdFn5829(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32, a10 int32) {
-	gcasmLNgcasmFwdFn5829(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5835 github.com/syumai/go-php/internal/internal/wasm2go/p93.Fn5835
-func gcasmLNgcasmFwdFn5835(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
-
-func gcasmFwdFn5835(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn5835(a0, a1, a2, a3)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5837 github.com/syumai/go-php/internal/internal/wasm2go/p37.Fn5837
-func gcasmLNgcasmFwdFn5837(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
-
-func gcasmFwdFn5837(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn5837(a0, a1, a2, a3)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5838 github.com/syumai/go-php/internal/internal/wasm2go/p55.Fn5838
-func gcasmLNgcasmFwdFn5838(a0 *base.Module, a1 int32, a2 int32, a3 int32)
-
-func gcasmFwdFn5838(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
-	gcasmLNgcasmFwdFn5838(a0, a1, a2, a3)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5844 github.com/syumai/go-php/internal/internal/wasm2go/p94.Fn5844
-func gcasmLNgcasmFwdFn5844(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32)
-
-func gcasmFwdFn5844(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) {
-	gcasmLNgcasmFwdFn5844(a0, a1, a2, a3, a4, a5, a6, a7)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5845 github.com/syumai/go-php/internal/internal/wasm2go/p86.Fn5845
-func gcasmLNgcasmFwdFn5845(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32)
-
-func gcasmFwdFn5845(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32) {
-	gcasmLNgcasmFwdFn5845(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5847 github.com/syumai/go-php/internal/internal/wasm2go/p73.Fn5847
-func gcasmLNgcasmFwdFn5847(a0 *base.Module, a1 int32, a2 int32) int32
-
-func gcasmFwdFn5847(a0 *base.Module, a1 int32, a2 int32) int32 {
-	return gcasmLNgcasmFwdFn5847(a0, a1, a2)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5848 github.com/syumai/go-php/internal/internal/wasm2go/p93.Fn5848
-func gcasmLNgcasmFwdFn5848(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
-
-func gcasmFwdFn5848(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
-	return gcasmLNgcasmFwdFn5848(a0, a1, a2, a3, a4)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5849 github.com/syumai/go-php/internal/internal/wasm2go/p53.Fn5849
-func gcasmLNgcasmFwdFn5849(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32)
-
-func gcasmFwdFn5849(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) {
-	gcasmLNgcasmFwdFn5849(a0, a1, a2, a3, a4, a5, a6, a7)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5850 github.com/syumai/go-php/internal/internal/wasm2go/p69.Fn5850
-func gcasmLNgcasmFwdFn5850(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32
-
-func gcasmFwdFn5850(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32 {
-	return gcasmLNgcasmFwdFn5850(a0, a1, a2, a3, a4, a5, a6, a7)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5851 github.com/syumai/go-php/internal/internal/wasm2go/p54.Fn5851
-func gcasmLNgcasmFwdFn5851(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
-
-func gcasmFwdFn5851(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn5851(a0, a1, a2, a3)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5852 github.com/syumai/go-php/internal/internal/wasm2go/p86.Fn5852
-func gcasmLNgcasmFwdFn5852(a0 *base.Module, a1 int32, a2 int32)
-
-func gcasmFwdFn5852(a0 *base.Module, a1 int32, a2 int32) {
-	gcasmLNgcasmFwdFn5852(a0, a1, a2)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5854 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn5854
-func gcasmLNgcasmFwdFn5854(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32)
-
-func gcasmFwdFn5854(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32) {
-	gcasmLNgcasmFwdFn5854(a0, a1, a2, a3, a4, a5, a6, a7, a8)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5860 github.com/syumai/go-php/internal/internal/wasm2go/p82.Fn5860
-func gcasmLNgcasmFwdFn5860(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
-
-func gcasmFwdFn5860(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
-	return gcasmLNgcasmFwdFn5860(a0, a1, a2, a3, a4, a5)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5861 github.com/syumai/go-php/internal/internal/wasm2go/p94.Fn5861
-func gcasmLNgcasmFwdFn5861(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
-
-func gcasmFwdFn5861(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
-	return gcasmLNgcasmFwdFn5861(a0, a1, a2, a3, a4, a5)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5862 github.com/syumai/go-php/internal/internal/wasm2go/p93.Fn5862
-func gcasmLNgcasmFwdFn5862(a0 *base.Module, a1 int32, a2 int32, a3 int32)
-
-func gcasmFwdFn5862(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
-	gcasmLNgcasmFwdFn5862(a0, a1, a2, a3)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5863 github.com/syumai/go-php/internal/internal/wasm2go/p95.Fn5863
-func gcasmLNgcasmFwdFn5863(a0 *base.Module, a1 int32, a2 int32) int32
-
-func gcasmFwdFn5863(a0 *base.Module, a1 int32, a2 int32) int32 {
-	return gcasmLNgcasmFwdFn5863(a0, a1, a2)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5864 github.com/syumai/go-php/internal/internal/wasm2go/p87.Fn5864
-func gcasmLNgcasmFwdFn5864(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32)
-
-func gcasmFwdFn5864(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) {
-	gcasmLNgcasmFwdFn5864(a0, a1, a2, a3, a4, a5, a6)
-}
-
-//go:linkname gcasmLNgcasmFwdFn5867 github.com/syumai/go-php/internal/internal/wasm2go/p86.Fn5867
+//go:linkname gcasmLNgcasmFwdFn5867 github.com/syumai/go-php/internal/internal/wasm2go/p40.Fn5867
 func gcasmLNgcasmFwdFn5867(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
 
 func gcasmFwdFn5867(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
 	return gcasmLNgcasmFwdFn5867(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5928 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn5928
-func gcasmLNgcasmFwdFn5928(a0 *base.Module, a1 int32)
+//go:linkname gcasmLNgcasmFwdFn5868 github.com/syumai/go-php/internal/internal/wasm2go/p60.Fn5868
+func gcasmLNgcasmFwdFn5868(a0 *base.Module, a1 int32, a2 int32, a3 int32)
 
-func gcasmFwdFn5928(a0 *base.Module, a1 int32) {
-	gcasmLNgcasmFwdFn5928(a0, a1)
+func gcasmFwdFn5868(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
+	gcasmLNgcasmFwdFn5868(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5931 github.com/syumai/go-php/internal/internal/wasm2go/p70.Fn5931
-func gcasmLNgcasmFwdFn5931(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5874 github.com/syumai/go-php/internal/internal/wasm2go/p101.Fn5874
+func gcasmLNgcasmFwdFn5874(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32)
 
-func gcasmFwdFn5931(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32 {
-	return gcasmLNgcasmFwdFn5931(a0, a1, a2, a3, a4, a5, a6, a7)
+func gcasmFwdFn5874(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) {
+	gcasmLNgcasmFwdFn5874(a0, a1, a2, a3, a4, a5, a6, a7)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5932 github.com/syumai/go-php/internal/internal/wasm2go/p94.Fn5932
-func gcasmLNgcasmFwdFn5932(a0 *base.Module, a1 int32, a2 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5875 github.com/syumai/go-php/internal/internal/wasm2go/p92.Fn5875
+func gcasmLNgcasmFwdFn5875(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32)
 
-func gcasmFwdFn5932(a0 *base.Module, a1 int32, a2 int32) int32 {
-	return gcasmLNgcasmFwdFn5932(a0, a1, a2)
+func gcasmFwdFn5875(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32, a9 int32) {
+	gcasmLNgcasmFwdFn5875(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5933 github.com/syumai/go-php/internal/internal/wasm2go/p92.Fn5933
-func gcasmLNgcasmFwdFn5933(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5877 github.com/syumai/go-php/internal/internal/wasm2go/p79.Fn5877
+func gcasmLNgcasmFwdFn5877(a0 *base.Module, a1 int32, a2 int32) int32
 
-func gcasmFwdFn5933(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn5933(a0, a1, a2, a3)
+func gcasmFwdFn5877(a0 *base.Module, a1 int32, a2 int32) int32 {
+	return gcasmLNgcasmFwdFn5877(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5934 github.com/syumai/go-php/internal/internal/wasm2go/p83.Fn5934
-func gcasmLNgcasmFwdFn5934(a0 *base.Module, a1 int32, a2 int32)
+//go:linkname gcasmLNgcasmFwdFn5878 github.com/syumai/go-php/internal/internal/wasm2go/p100.Fn5878
+func gcasmLNgcasmFwdFn5878(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
 
-func gcasmFwdFn5934(a0 *base.Module, a1 int32, a2 int32) {
-	gcasmLNgcasmFwdFn5934(a0, a1, a2)
+func gcasmFwdFn5878(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
+	return gcasmLNgcasmFwdFn5878(a0, a1, a2, a3, a4)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5937 github.com/syumai/go-php/internal/internal/wasm2go/p62.Fn5937
-func gcasmLNgcasmFwdFn5937(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5879 github.com/syumai/go-php/internal/internal/wasm2go/p58.Fn5879
+func gcasmLNgcasmFwdFn5879(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32)
 
-func gcasmFwdFn5937(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn5937(a0, a1, a2, a3)
+func gcasmFwdFn5879(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) {
+	gcasmLNgcasmFwdFn5879(a0, a1, a2, a3, a4, a5, a6, a7)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5940 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn5940
-func gcasmLNgcasmFwdFn5940(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5880 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn5880
+func gcasmLNgcasmFwdFn5880(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32
 
-func gcasmFwdFn5940(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn5940(a0, a1, a2, a3)
+func gcasmFwdFn5880(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32 {
+	return gcasmLNgcasmFwdFn5880(a0, a1, a2, a3, a4, a5, a6, a7)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5941 github.com/syumai/go-php/internal/internal/wasm2go/p72.Fn5941
-func gcasmLNgcasmFwdFn5941(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5881 github.com/syumai/go-php/internal/internal/wasm2go/p59.Fn5881
+func gcasmLNgcasmFwdFn5881(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
 
-func gcasmFwdFn5941(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
-	return gcasmLNgcasmFwdFn5941(a0, a1, a2, a3, a4)
+func gcasmFwdFn5881(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
+	return gcasmLNgcasmFwdFn5881(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5942 github.com/syumai/go-php/internal/internal/wasm2go/p70.Fn5942
-func gcasmLNgcasmFwdFn5942(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5882 github.com/syumai/go-php/internal/internal/wasm2go/p92.Fn5882
+func gcasmLNgcasmFwdFn5882(a0 *base.Module, a1 int32, a2 int32)
 
-func gcasmFwdFn5942(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
-	return gcasmLNgcasmFwdFn5942(a0, a1, a2, a3, a4, a5)
+func gcasmFwdFn5882(a0 *base.Module, a1 int32, a2 int32) {
+	gcasmLNgcasmFwdFn5882(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5943 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn5943
-func gcasmLNgcasmFwdFn5943(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32)
+//go:linkname gcasmLNgcasmFwdFn5884 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn5884
+func gcasmLNgcasmFwdFn5884(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32)
 
-func gcasmFwdFn5943(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) {
-	gcasmLNgcasmFwdFn5943(a0, a1, a2, a3, a4)
+func gcasmFwdFn5884(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32, a8 int32) {
+	gcasmLNgcasmFwdFn5884(a0, a1, a2, a3, a4, a5, a6, a7, a8)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5944 github.com/syumai/go-php/internal/internal/wasm2go/p88.Fn5944
-func gcasmLNgcasmFwdFn5944(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5890 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn5890
+func gcasmLNgcasmFwdFn5890(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
 
-func gcasmFwdFn5944(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
-	return gcasmLNgcasmFwdFn5944(a0, a1, a2, a3, a4)
+func gcasmFwdFn5890(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
+	return gcasmLNgcasmFwdFn5890(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5945 github.com/syumai/go-php/internal/internal/wasm2go/p80.Fn5945
-func gcasmLNgcasmFwdFn5945(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5891 github.com/syumai/go-php/internal/internal/wasm2go/p101.Fn5891
+func gcasmLNgcasmFwdFn5891(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
 
-func gcasmFwdFn5945(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
-	return gcasmLNgcasmFwdFn5945(a0, a1, a2, a3, a4)
+func gcasmFwdFn5891(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
+	return gcasmLNgcasmFwdFn5891(a0, a1, a2, a3, a4, a5)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5946 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn5946
-func gcasmLNgcasmFwdFn5946(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5892 github.com/syumai/go-php/internal/internal/wasm2go/p100.Fn5892
+func gcasmLNgcasmFwdFn5892(a0 *base.Module, a1 int32, a2 int32, a3 int32)
 
-func gcasmFwdFn5946(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
-	return gcasmLNgcasmFwdFn5946(a0, a1, a2, a3, a4)
+func gcasmFwdFn5892(a0 *base.Module, a1 int32, a2 int32, a3 int32) {
+	gcasmLNgcasmFwdFn5892(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5947 github.com/syumai/go-php/internal/internal/wasm2go/p13.Fn5947
-func gcasmLNgcasmFwdFn5947(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5893 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn5893
+func gcasmLNgcasmFwdFn5893(a0 *base.Module, a1 int32, a2 int32) int32
 
-func gcasmFwdFn5947(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
-	return gcasmLNgcasmFwdFn5947(a0, a1, a2, a3, a4)
+func gcasmFwdFn5893(a0 *base.Module, a1 int32, a2 int32) int32 {
+	return gcasmLNgcasmFwdFn5893(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5948 github.com/syumai/go-php/internal/internal/wasm2go/p84.Fn5948
-func gcasmLNgcasmFwdFn5948(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5894 github.com/syumai/go-php/internal/internal/wasm2go/p93.Fn5894
+func gcasmLNgcasmFwdFn5894(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32)
 
-func gcasmFwdFn5948(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
-	return gcasmLNgcasmFwdFn5948(a0, a1, a2, a3, a4)
+func gcasmFwdFn5894(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) {
+	gcasmLNgcasmFwdFn5894(a0, a1, a2, a3, a4, a5, a6)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5949 github.com/syumai/go-php/internal/internal/wasm2go/p88.Fn5949
-func gcasmLNgcasmFwdFn5949(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5897 github.com/syumai/go-php/internal/internal/wasm2go/p93.Fn5897
+func gcasmLNgcasmFwdFn5897(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
 
-func gcasmFwdFn5949(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
-	return gcasmLNgcasmFwdFn5949(a0, a1, a2, a3, a4)
+func gcasmFwdFn5897(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
+	return gcasmLNgcasmFwdFn5897(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5950 github.com/syumai/go-php/internal/internal/wasm2go/p54.Fn5950
-func gcasmLNgcasmFwdFn5950(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5958 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn5958
+func gcasmLNgcasmFwdFn5958(a0 *base.Module, a1 int32)
 
-func gcasmFwdFn5950(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
-	return gcasmLNgcasmFwdFn5950(a0, a1, a2, a3)
+func gcasmFwdFn5958(a0 *base.Module, a1 int32) {
+	gcasmLNgcasmFwdFn5958(a0, a1)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5951 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn5951
-func gcasmLNgcasmFwdFn5951(a0 *base.Module, a1 int32, a2 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5961 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn5961
+func gcasmLNgcasmFwdFn5961(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32
 
-func gcasmFwdFn5951(a0 *base.Module, a1 int32, a2 int32) int32 {
-	return gcasmLNgcasmFwdFn5951(a0, a1, a2)
+func gcasmFwdFn5961(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32, a7 int32) int32 {
+	return gcasmLNgcasmFwdFn5961(a0, a1, a2, a3, a4, a5, a6, a7)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5952 github.com/syumai/go-php/internal/internal/wasm2go/p73.Fn5952
-func gcasmLNgcasmFwdFn5952(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5962 github.com/syumai/go-php/internal/internal/wasm2go/p101.Fn5962
+func gcasmLNgcasmFwdFn5962(a0 *base.Module, a1 int32, a2 int32) int32
 
-func gcasmFwdFn5952(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) int32 {
-	return gcasmLNgcasmFwdFn5952(a0, a1, a2, a3, a4, a5, a6)
+func gcasmFwdFn5962(a0 *base.Module, a1 int32, a2 int32) int32 {
+	return gcasmLNgcasmFwdFn5962(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5989 github.com/syumai/go-php/internal/internal/wasm2go/p64.Fn5989
-func gcasmLNgcasmFwdFn5989(a0 *base.Module, a1 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5963 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn5963
+func gcasmLNgcasmFwdFn5963(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
 
-func gcasmFwdFn5989(a0 *base.Module, a1 int32) int32 {
-	return gcasmLNgcasmFwdFn5989(a0, a1)
+func gcasmFwdFn5963(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
+	return gcasmLNgcasmFwdFn5963(a0, a1, a2, a3)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5993 github.com/syumai/go-php/internal/internal/wasm2go/p92.Fn5993
-func gcasmLNgcasmFwdFn5993(a0 *base.Module, a1 int32)
+//go:linkname gcasmLNgcasmFwdFn5964 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn5964
+func gcasmLNgcasmFwdFn5964(a0 *base.Module, a1 int32, a2 int32)
 
-func gcasmFwdFn5993(a0 *base.Module, a1 int32) {
-	gcasmLNgcasmFwdFn5993(a0, a1)
+func gcasmFwdFn5964(a0 *base.Module, a1 int32, a2 int32) {
+	gcasmLNgcasmFwdFn5964(a0, a1, a2)
 }
 
-//go:linkname gcasmLNgcasmFwdFn5994 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn5994
-func gcasmLNgcasmFwdFn5994(a0 *base.Module, a1 int32, a2 int32) int32
+//go:linkname gcasmLNgcasmFwdFn5967 github.com/syumai/go-php/internal/internal/wasm2go/p67.Fn5967
+func gcasmLNgcasmFwdFn5967(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
 
-func gcasmFwdFn5994(a0 *base.Module, a1 int32, a2 int32) int32 {
-	return gcasmLNgcasmFwdFn5994(a0, a1, a2)
+func gcasmFwdFn5967(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
+	return gcasmLNgcasmFwdFn5967(a0, a1, a2, a3)
+}
+
+//go:linkname gcasmLNgcasmFwdFn5970 github.com/syumai/go-php/internal/internal/wasm2go/p81.Fn5970
+func gcasmLNgcasmFwdFn5970(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
+
+func gcasmFwdFn5970(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
+	return gcasmLNgcasmFwdFn5970(a0, a1, a2, a3)
+}
+
+//go:linkname gcasmLNgcasmFwdFn5971 github.com/syumai/go-php/internal/internal/wasm2go/p78.Fn5971
+func gcasmLNgcasmFwdFn5971(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+
+func gcasmFwdFn5971(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
+	return gcasmLNgcasmFwdFn5971(a0, a1, a2, a3, a4)
+}
+
+//go:linkname gcasmLNgcasmFwdFn5972 github.com/syumai/go-php/internal/internal/wasm2go/p76.Fn5972
+func gcasmLNgcasmFwdFn5972(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32
+
+func gcasmFwdFn5972(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32) int32 {
+	return gcasmLNgcasmFwdFn5972(a0, a1, a2, a3, a4, a5)
+}
+
+//go:linkname gcasmLNgcasmFwdFn5973 github.com/syumai/go-php/internal/internal/wasm2go/p81.Fn5973
+func gcasmLNgcasmFwdFn5973(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32)
+
+func gcasmFwdFn5973(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) {
+	gcasmLNgcasmFwdFn5973(a0, a1, a2, a3, a4)
+}
+
+//go:linkname gcasmLNgcasmFwdFn5974 github.com/syumai/go-php/internal/internal/wasm2go/p95.Fn5974
+func gcasmLNgcasmFwdFn5974(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+
+func gcasmFwdFn5974(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
+	return gcasmLNgcasmFwdFn5974(a0, a1, a2, a3, a4)
+}
+
+//go:linkname gcasmLNgcasmFwdFn5975 github.com/syumai/go-php/internal/internal/wasm2go/p86.Fn5975
+func gcasmLNgcasmFwdFn5975(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+
+func gcasmFwdFn5975(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
+	return gcasmLNgcasmFwdFn5975(a0, a1, a2, a3, a4)
+}
+
+//go:linkname gcasmLNgcasmFwdFn5976 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn5976
+func gcasmLNgcasmFwdFn5976(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+
+func gcasmFwdFn5976(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
+	return gcasmLNgcasmFwdFn5976(a0, a1, a2, a3, a4)
+}
+
+//go:linkname gcasmLNgcasmFwdFn5977 github.com/syumai/go-php/internal/internal/wasm2go/p12.Fn5977
+func gcasmLNgcasmFwdFn5977(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+
+func gcasmFwdFn5977(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
+	return gcasmLNgcasmFwdFn5977(a0, a1, a2, a3, a4)
+}
+
+//go:linkname gcasmLNgcasmFwdFn5978 github.com/syumai/go-php/internal/internal/wasm2go/p91.Fn5978
+func gcasmLNgcasmFwdFn5978(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+
+func gcasmFwdFn5978(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
+	return gcasmLNgcasmFwdFn5978(a0, a1, a2, a3, a4)
+}
+
+//go:linkname gcasmLNgcasmFwdFn5979 github.com/syumai/go-php/internal/internal/wasm2go/p94.Fn5979
+func gcasmLNgcasmFwdFn5979(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32
+
+func gcasmFwdFn5979(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32) int32 {
+	return gcasmLNgcasmFwdFn5979(a0, a1, a2, a3, a4)
+}
+
+//go:linkname gcasmLNgcasmFwdFn5980 github.com/syumai/go-php/internal/internal/wasm2go/p59.Fn5980
+func gcasmLNgcasmFwdFn5980(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32
+
+func gcasmFwdFn5980(a0 *base.Module, a1 int32, a2 int32, a3 int32) int32 {
+	return gcasmLNgcasmFwdFn5980(a0, a1, a2, a3)
+}
+
+//go:linkname gcasmLNgcasmFwdFn5981 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn5981
+func gcasmLNgcasmFwdFn5981(a0 *base.Module, a1 int32, a2 int32) int32
+
+func gcasmFwdFn5981(a0 *base.Module, a1 int32, a2 int32) int32 {
+	return gcasmLNgcasmFwdFn5981(a0, a1, a2)
+}
+
+//go:linkname gcasmLNgcasmFwdFn5982 github.com/syumai/go-php/internal/internal/wasm2go/p79.Fn5982
+func gcasmLNgcasmFwdFn5982(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) int32
+
+func gcasmFwdFn5982(a0 *base.Module, a1 int32, a2 int32, a3 int32, a4 int32, a5 int32, a6 int32) int32 {
+	return gcasmLNgcasmFwdFn5982(a0, a1, a2, a3, a4, a5, a6)
+}
+
+//go:linkname gcasmLNgcasmFwdFn6019 github.com/syumai/go-php/internal/internal/wasm2go/p70.Fn6019
+func gcasmLNgcasmFwdFn6019(a0 *base.Module, a1 int32) int32
+
+func gcasmFwdFn6019(a0 *base.Module, a1 int32) int32 {
+	return gcasmLNgcasmFwdFn6019(a0, a1)
+}
+
+//go:linkname gcasmLNgcasmFwdFn6023 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn6023
+func gcasmLNgcasmFwdFn6023(a0 *base.Module, a1 int32)
+
+func gcasmFwdFn6023(a0 *base.Module, a1 int32) {
+	gcasmLNgcasmFwdFn6023(a0, a1)
+}
+
+//go:linkname gcasmLNgcasmFwdFn6024 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn6024
+func gcasmLNgcasmFwdFn6024(a0 *base.Module, a1 int32, a2 int32) int32
+
+func gcasmFwdFn6024(a0 *base.Module, a1 int32, a2 int32) int32 {
+	return gcasmLNgcasmFwdFn6024(a0, a1, a2)
 }
 
 //go:linkname gcasmLNgcasmH0 github.com/syumai/go-php/internal/internal/wasm2go/base.StepsOut
@@ -1051,13 +1023,6 @@ func gcasmLNgcasmH76(a0 int32, a1 int32) int32
 
 func gcasmH76(a0 int32, a1 int32) int32 {
 	return gcasmLNgcasmH76(a0, a1)
-}
-
-//go:linkname gcasmLNgcasmH95 github.com/syumai/go-php/internal/internal/wasm2go/base.Wasm_trap_unreachable
-func gcasmLNgcasmH95()
-
-func gcasmH95() {
-	gcasmLNgcasmH95()
 }
 
 func gcasmTypePtr(v any) uintptr {

@@ -7,8 +7,8 @@ import (
 	_ "unsafe"
 )
 
-//go:linkname Fn12115 github.com/syumai/go-php/internal/internal/wasm2go/p79.Fn12115
-func Fn12115(*base.Module, int32, int32, int32) int32
+//go:linkname Fn12145 github.com/syumai/go-php/internal/internal/wasm2go/p85.Fn12145
+func Fn12145(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn12116 github.com/syumai/go-php/internal/internal/wasm2go/p49.Fn12116
-func Fn12116(*base.Module, int32, int32, int32, int32, int32) int32
+//go:linkname Fn12146 github.com/syumai/go-php/internal/internal/wasm2go/p53.Fn12146
+func Fn12146(*base.Module, int32, int32, int32, int32, int32) int32

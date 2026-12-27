@@ -56,3 +56,7 @@ test-gphp: gphp
 .PHONY: bench-wordpress
 bench-wordpress: gphp
 	cd bench && sh run.sh wordpress
+
+.PHONY: test-argon2
+test-argon2: gphp
+	sh scripts/test-argon2.sh

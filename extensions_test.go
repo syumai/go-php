@@ -1,8 +1,11 @@
 package php_test
 
 import (
-	php "github.com/syumai/go-php"
+	"os"
 	"testing"
+	"testing/fstest"
+
+	php "github.com/syumai/go-php"
 )
 
 func TestPDOSQLiteAndOpenSSL(t *testing.T) {
@@ -67,6 +70,69 @@ func TestSQLiteReopen(t *testing.T) {
 		r, err := p.Eval(t.Context(), `$db=new PDO('sqlite:/posts.db');`+tc.src)
 		closeErr := p.Close()
 		if err != nil || closeErr != nil || r.Error != nil || r.Stderr != "" || r.Stdout != tc.want {
+			t.Fatal(r, err, closeErr)
+		}
+	}
+}
+
+func TestArgon2(t *testing.T) {
+	p, err := php.New(php.Config{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close()
+	r, err := p.Eval(t.Context(), `
+foreach ([PASSWORD_ARGON2I, PASSWORD_ARGON2ID] as $algo) {
+    $options = ['memory_cost' => 1024, 'time_cost' => 2, 'threads' => 2];
+    $hash = password_hash('example', $algo, $options);
+    $info = password_get_info($hash);
+    if ($info['algoName'] !== $algo || $info['options'] != $options ||
+        !password_verify('example', $hash) || password_verify('other', $hash) ||
+        password_needs_rehash($hash, $algo, $options) ||
+        !password_needs_rehash($hash, $algo, ['threads' => 1] + $options)) {
+        throw new Exception('Unexpected password API result');
+    }
+    echo $algo, " ";
+}`)
+	if err != nil || r.Error != nil || r.Stderr != "" || r.Stdout != "argon2i argon2id " {
+		t.Fatal(r, err)
+	}
+}
+
+func TestFreeType(t *testing.T) {
+	font, err := os.ReadFile("testdata/Tuffy.ttf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files := fstest.MapFS{"fonts/Tuffy.ttf": {Data: font}}
+	image, err := php.PrepareFS(t.Context(), files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, cfg := range []php.Config{{FS: files}, {Image: image}} {
+		p, err := php.New(cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, err := p.Eval(t.Context(), `
+$font = '/fonts/Tuffy.ttf';
+$box = imageftbbox(20, 0, $font, 'Hello');
+$im = imagecreatetruecolor(140, 60);
+$white = imagecolorallocate($im, 255, 255, 255);
+$bounds = imagettftext($im, 20, 0, 10, 40, $white, $font, 'Hello');
+if (count($box) !== 8 || $box[2] <= $box[0] || $bounds[2] <= $bounds[0]) {
+    throw new Exception('Invalid glyph bounds');
+}
+for ($y = 0; $y < 60; $y++) {
+    for ($x = 0; $x < 140; $x++) {
+        if (imagecolorat($im, $x, $y) !== 0) {
+            echo 'drawn';
+            break 2;
+        }
+    }
+}`)
+		closeErr := p.Close()
+		if err != nil || closeErr != nil || r.Error != nil || r.Stderr != "" || r.Stdout != "drawn" {
 			t.Fatal(r, err, closeErr)
 		}
 	}

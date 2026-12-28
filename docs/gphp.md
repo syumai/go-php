@@ -229,8 +229,8 @@ some incremental decoding and large integer inputs.
 
 Redis server connections, network commands and Redis-backed session
 storage are unavailable. The profile uses an igbinary release candidate.
-PECL support is limited to the pinned packages. The lightweight
-`gphp ext build` SDK remains a separate path for custom C extensions.
+The bundled profile is limited to the pinned modules. For UUID and LZF
+use the [native PECL and PIE build](../ext#pecl-and-pie-packages).
 Use the build machine's Go module cache for notices. The default release
 attestation does not cover this prerelease.
 
@@ -240,6 +240,15 @@ Use [gphp ext](../ext) to compile an SDK-compatible C file and optional
 static libraries. Pass the resulting directory with `-ext` on run,
 test or build commands. See the [two-extension example](../examples/ext).
 Native linking and loading run trusted code with host privileges.
+
+Run `gphp ext list` for supported source packages. Pass a selector
+directly with `-ext` or build it once with `gphp ext build`.
+
+```sh
+gphp run -ext pie:pecl/uuid -r 'echo uuid_create(), PHP_EOL;'
+GPHPNATIVE=load gphp ext build -o lzf pecl:lzf
+gphp build -ext lzf -o app app.php
+```
 
 The default `GPHPNATIVE=link` links a trusted native extension with cgo.
 `GPHPNATIVE=load` embeds a shared library. Both run inside the host

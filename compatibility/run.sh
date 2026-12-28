@@ -28,6 +28,7 @@ cat "$report/versions.txt"
 status=0
 if [ "$mode" = full ]; then
     sh scripts/test-ext.sh
+    sh scripts/test-native-packages.sh
     sh scripts/test-pecl.sh
 fi
 if [ "$mode" != packages ]; then

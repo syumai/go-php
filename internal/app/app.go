@@ -78,6 +78,7 @@ func cliConfig() php.Config {
 func (s Spec) Eval(ctx context.Context, root, code string, args []string) (int, error) {
 	c := cliConfig()
 	c.Root = root
+	c.Extensions = Extensions
 	var b strings.Builder
 	b.WriteString("$argv=['-',")
 	for _, v := range args {

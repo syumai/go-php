@@ -163,6 +163,28 @@ func pack(dir, exclude, target string, spec app.Spec) error {
 	if err := z.SetComment(archiveMarker); err != nil {
 		return err
 	}
+	// Keep notices with the application even after removing the extension directory.
+	for i := range spec.ExtensionPaths {
+		src := filepath.Join(filepath.Dir(target), fmt.Sprintf("ext%d", i), "THIRD_PARTY_NOTICES")
+		notice, err := os.ReadFile(src)
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		name := fmt.Sprintf("THIRD_PARTY_NOTICES.gphp-ext%d", i)
+		if _, err := root.Stat(name); !os.IsNotExist(err) {
+			return fmt.Errorf("reserved extension notice path %s", name)
+		}
+		out, err := z.Create(name)
+		if err != nil {
+			return err
+		}
+		if _, err = out.Write(notice); err != nil {
+			return err
+		}
+	}
 	missing := map[string]bool{}
 	if spec.Entry != "" {
 		missing[spec.Entry] = true

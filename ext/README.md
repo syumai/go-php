@@ -20,6 +20,7 @@ gphp build -ext demo.gphpext -o hello index.php
 You can pass a C file directly, for example `gphp run -ext demo.c index.php`.
 Use prebuilt packages to avoid repeating C compilation.
 Repeat `-ext` for additional packages. It works with script files,
+inline code (`-r`), standard input,
 `test`, `test -c`, `http run` and `http build`. The scratch images created by
 `gphp image build` do not support `-ext`.
 The run commands compile a temporary launcher and use the application on disk.
@@ -55,6 +56,65 @@ globals persist across requests. Calls through each native adapter are
 serialized. Never retain argument pointers. Treat sources, libraries and
 prebuilt packages as trusted build inputs. Prebuilt packages contain Go
 code that is compiled into your application.
+
+## PECL and PIE packages
+
+Use `gphp ext list` to see the pinned releases. Both distribution
+channels use the same native build pipeline. The first column uses
+[PECL](https://pecl.php.net/) release archives. The second uses the
+Packagist distribution of a [PIE](https://github.com/php/pie) package.
+The builder fetches the locked URL, checks SHA-256, validates `package.xml`
+or `composer.json`, and compiles the original C sources with a
+[compatibility header](../internal/gphp/adapters/package.h). It needs
+no system PHP, PECL, PIE, Composer or phpize. See the
+[release table](../internal/gphp/packages.go) for exact revisions.
+
+| PECL input | PIE input | Exposed functions |
+| --- | --- | --- |
+| `pecl:lzf@1.7.1` | `pie:pecl/lzf@1.7.1` | lzf_compress, lzf_decompress, lzf_optimized_for |
+| `pecl:uuid@1.3.0` | `pie:pecl/uuid@1.3.0` | uuid_create, uuid_is_valid, uuid_compare, uuid_is_null, uuid_parse, uuid_unparse, uuid_mac |
+
+Omit the version to use the pinned release. Unknown names and other
+versions fail before compilation. Use the macOS SDK or install libuuid
+headers on Linux (e.g. `uuid-dev` on Debian). Linux programs using UUID
+also need the system libuuid shared library even in link mode.
+LZF uses the bundled C library.
+
+```sh
+gphp ext list
+gphp run -ext pie:pecl/uuid -r 'echo uuid_create(), PHP_EOL;'
+GPHPNATIVE=link gphp ext build -o uuid pie:pecl/uuid@1.3.0
+GPHPNATIVE=load gphp ext build -o lzf pecl:lzf@1.7.1
+gphp build -ext uuid -ext lzf -o check examples/ext/packages.php
+./check
+gphp licenses -binary ./check > notices.txt
+```
+
+Run the example above from the repository root. A direct selector in
+`-ext` downloads and builds the package each time. Keep the output of
+`ext build` to reuse the package offline with a populated Go module cache.
+Each package directory includes `THIRD_PARTY_NOTICES`. Standalone
+applications carry those notices in the application archive.
+
+Only the scalar APIs in the table are available. Check functions with
+`function_exists`. The adapter omits module hooks, UUID constants, LZF
+stream filters and Zend error reporting. Invalid arguments can produce
+a RuntimeException. The [bundled PECL profile](../docs/gphp.md#pecl-extensions)
+runs a different set of extensions as Zend modules with their lifecycle
+and class registrations. `GPHPNATIVE` controls only native compilation.
+
+For your own trusted SDK-compatible source directory, use
+`gphp ext build -o demo.gphpext ./src`. The builder looks for
+`composer.json` with type `php-ext` and `php-ext.extension-name`, then
+falls back to PECL `package.xml` when the JSON file is absent. Supply a
+single `<extension-name>.c` file at the package root. This path uses
+the standard SDK and does not run install scripts or apply release
+recipes. Other Zend extensions require additional build and ABI support.
+
+Run `make gphp && sh scripts/test-native-packages.sh` with Python 3.9+
+and network access to test both channels and modes. It runs the FILE
+sections of eight upstream fixtures against their EXPECT output.
+The SDK exposes wrappers, so the full PHPT module checks do not apply.
 
 ## SDK v1
 

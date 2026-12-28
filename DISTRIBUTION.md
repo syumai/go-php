@@ -7,6 +7,14 @@ in LICENSE. Retain its copyright and permission notice. Third-party code,
 generated representations of that code, fonts and data retain their own
 terms. The MIT grant covers only the project's original contributions.
 
+## Native extension packages
+
+`gphp ext build` stores source URLs, hashes, credits and license texts
+in `THIRD_PARTY_NOTICES` for the pinned UUID and LZF recipes. Standalone
+builds carry these files and `gphp licenses -binary ./app` includes them
+in the report. Review linked system libraries, source and relinking
+requirements separately. Include your own notices for local SDK sources.
+
 ## PECL builds
 
 The `-pecl` distribution includes the standard libraries listed below,

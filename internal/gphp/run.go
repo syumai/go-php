@@ -16,14 +16,15 @@ import (
 
 const usage = `gphp runs PHP applications on the embedded Go interpreter.
 
-  gphp ext sdk DIR | ext build [-I include] [-o DIR] file.c [library.a ...]
-  gphp run [-pecl] [-ext DIR] [-timeout duration] [-root dir] script.php [args...]
-  gphp run [-pecl] [-f file | -r code | -] [args...]
+  gphp ext list | ext sdk DIR | ext build [-I include] [-o DIR] file.c|DIR [library.a ...]
+  gphp ext build [-o DIR] pecl:name[@version] | pie:vendor/name[@version]
+  gphp run [-pecl] [-ext SOURCE] [-timeout duration] [-root dir] script.php [args...]
+  gphp run [-pecl] [-ext SOURCE] [-f file | -r code | -] [args...]
   gphp run [-pecl] -l file.php | -m | -v
-  gphp build [-pecl] [-ext DIR] [-root dir] [-o output] script.php
-  gphp test [-pecl] [-ext DIR] [-root dir] [-v] [-j N] [-c -o output] [paths...]
-  gphp http run [-pecl] [-ext DIR] [-readonly] [-root dir] [-addr localhost:8080] public/index.php
-  gphp http build [-pecl] [-ext DIR] [-readonly] [-root dir] [-o output] public/index.php
+  gphp build [-pecl] [-ext SOURCE] [-root dir] [-o output] script.php
+  gphp test [-pecl] [-ext SOURCE] [-root dir] [-v] [-j N] [-c -o output] [paths...]
+  gphp http run [-pecl] [-ext SOURCE] [-readonly] [-root dir] [-addr localhost:8080] public/index.php
+  gphp http build [-pecl] [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
   gphp image build [-pecl] [-http] [-push] -t tag script.php
   gphp get package[@version]...
   gphp mod tidy | download [--locked] [--no-dev] [--composer]
@@ -31,6 +32,7 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
   gphp licenses [-strict] [-binary executable]
   gphp version
 
+SOURCE is a C file, a prebuilt directory or a package shown by gphp ext list.
 GPHPNATIVE selects link (default) or load for trusted native C extensions.
 Both execute with host privileges.
 Use -no-sync to skip first-run installation of locked dependencies.`
@@ -73,7 +75,7 @@ func Run(ctx context.Context, args []string) (int, error) {
 	f := flag.NewFlagSet(command, flag.ContinueOnError)
 	f.BoolVar(&spec.PECL, "pecl", false, "use PHP with igbinary, msgpack, ds, redis, brotli and timezonedb")
 	if command != "image" {
-		f.Func("ext", "trusted extension package or C source (repeatable)", func(v string) error {
+		f.Func("ext", "trusted extension directory, package or C source (repeatable)", func(v string) error {
 			if v == "" {
 				return fmt.Errorf("missing extension path")
 			}
@@ -116,8 +118,8 @@ func Run(ctx context.Context, args []string) (int, error) {
 		return 2, err
 	}
 	args = f.Args()
-	if len(spec.ExtensionPaths) > 0 && command == "run" && (php.inline || php.modules || php.version || php.lint || len(args) == 0 && php.file == "" || len(args) > 0 && args[0] == "-") {
-		return 2, fmt.Errorf("-ext requires a script file")
+	if len(spec.ExtensionPaths) > 0 && command == "run" && (php.modules || php.version || php.lint) {
+		return 2, fmt.Errorf("-ext requires a script, -r code or standard input")
 	}
 	if timeout < 0 {
 		return 2, fmt.Errorf("-timeout cannot be negative")

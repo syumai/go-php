@@ -33,3 +33,21 @@ gphp build -ext build/demo -ext build/compress -o build/combined compression.php
 The second extension compresses data with zlib. PHP's built-in
 `gzuncompress` verifies the result. See the [SDK guide](../../ext)
 for native linking, trust boundaries and supported PHP APIs.
+
+## Native PECL and PIE sources
+
+Use a native compiler and the macOS SDK or Linux libuuid development
+files. Both modes execute trusted C code with host privileges.
+
+```sh
+mkdir -p build
+gphp ext list
+GPHPNATIVE=link gphp ext build -o build/uuid pie:pecl/uuid
+GPHPNATIVE=load gphp ext build -o build/lzf pecl:lzf
+gphp build -ext build/uuid -ext build/lzf -o build/packages packages.php
+./build/packages
+gphp licenses -binary ./build/packages > build/notices.txt
+```
+
+The program prints `UUID and LZF passed`. See the
+[native package limitations](../../ext#pecl-and-pie-packages).

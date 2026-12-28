@@ -37,10 +37,18 @@ test -s default/module.o
 test "$("$gphp" run -ext app/demo.c app/index.php)" = 'Hello, PHP!'
 for mode in link load; do
     echo "Checking $mode"
-    GPHPNATIVE=$mode "$gphp" ext build -o "$mode" app/demo.c
+    mkdir "$mode-src"
+    cp app/demo.c "$mode-src/"
+    case "$mode" in
+        link) echo '<package><channel>pecl.php.net</channel><name>Demo</name><version><release>1.0</release></version></package>' > "$mode-src/package.xml" ;;
+        load) echo '{"name":"example/demo","type":"php-ext","php-ext":{"extension-name":"demo"}}' > "$mode-src/composer.json" ;;
+    esac
+    GPHPNATIVE=$mode "$gphp" ext build -o "$mode" "$mode-src"
     "$gphp" build -ext "$mode" -o "cli-$mode" app/index.php
     test "$(./cli-"$mode")" = 'Hello, PHP!'
 done
+test "$("$gphp" run -ext link -r 'echo demo_answer();')" = 42
+test "$(echo '<?php echo demo_answer();' | "$gphp" run -ext load -)" = 42
 test "$("$gphp" run -ext load app/index.php)" = 'Hello, PHP!'
 "$gphp" test -c -ext default -o tests -root app demo.test.php
 "$gphp" http build -readonly -ext load -o server app/index.php

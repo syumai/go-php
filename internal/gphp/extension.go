@@ -8,30 +8,39 @@ import (
 	"flag"
 	"fmt"
 	"go/format"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 
 	"github.com/syumai/go-php/ext"
 	"github.com/syumai/go-php/internal/app"
 )
 
-//go:embed adapters/*.txt
+//go:embed adapters/*.txt adapters/*.h
 var adapters embed.FS
 
 type extensionInfo struct {
 	ABI          int
 	Mode, Target string
+	Package      string `json:",omitempty"`
 }
 
 func extensionCmd(ctx context.Context, args []string) error {
+	if len(args) == 1 && args[0] == "list" {
+		for _, key := range slices.Sorted(maps.Keys(nativeReleases)) {
+			fmt.Printf("%s@%s\n", key, nativeReleases[key].version)
+		}
+		return nil
+	}
 	if len(args) == 2 && args[0] == "sdk" {
 		return ext.WriteSDK(args[1])
 	}
 	if len(args) < 1 || args[0] != "build" {
-		return fmt.Errorf("expected ext sdk DIR or ext build [-I include] [-o DIR] file.c [library.a ...]")
+		return fmt.Errorf("expected ext list, ext sdk DIR or ext build [-I include] [-o DIR] file.c|package [library.a ...]")
 	}
 	f := flag.NewFlagSet("ext build", flag.ContinueOnError)
 	var include []string
@@ -48,10 +57,27 @@ func extensionCmd(ctx context.Context, args []string) error {
 		return err
 	}
 	if f.NArg() == 0 {
-		return fmt.Errorf("missing C source")
+		return fmt.Errorf("missing C source or extension package")
+	}
+	sources := f.Args()
+	if !packageSpec(sources[0]) {
+		if stat, err := os.Stat(sources[0]); err == nil && stat.IsDir() {
+			path, err := localPackage(sources[0])
+			if err != nil {
+				return err
+			}
+			sources[0] = path
+		}
+	}
+	if packageSpec(sources[0]) && *out == "" {
+		r, err := lookupRelease(sources[0])
+		if err != nil {
+			return err
+		}
+		*out = r.name + ".gphpext"
 	}
 	if *out == "" {
-		*out = strings.TrimSuffix(filepath.Base(f.Arg(0)), ".c") + ".gphpext"
+		*out = strings.TrimSuffix(filepath.Base(sources[0]), ".c") + ".gphpext"
 	}
 	if _, err := os.Lstat(*out); !os.IsNotExist(err) {
 		return fmt.Errorf("extension output must be a new directory: %s", *out)
@@ -61,7 +87,7 @@ func extensionCmd(ctx context.Context, args []string) error {
 		return err
 	}
 	defer os.RemoveAll(dir)
-	if err := compileExtension(ctx, f.Args(), dir, include...); err != nil {
+	if err := compileExtension(ctx, sources, dir, include...); err != nil {
 		return err
 	}
 	return os.Rename(dir, *out)
@@ -93,6 +119,28 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 	if err != nil {
 		return err
 	}
+	work, err := os.MkdirTemp("", "gphp-sdk-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(work)
+	if err := ext.WriteSDK(work); err != nil {
+		return err
+	}
+	var pkg nativeRelease
+	if packageSpec(sources[0]) {
+		if len(sources) != 1 || len(include) != 0 {
+			return fmt.Errorf("package builds do not accept extra archives or headers")
+		}
+		pkg, err = lookupRelease(sources[0])
+		if err != nil {
+			return err
+		}
+		if err = pkg.prepare(ctx, work, dst); err != nil {
+			return err
+		}
+		sources = []string{filepath.Join(work, pkg.name+".c")}
+	}
 	src, err := filepath.Abs(sources[0])
 	if err != nil {
 		return err
@@ -104,20 +152,18 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 	if err != nil {
 		return err
 	}
-	work, err := os.MkdirTemp("", "gphp-sdk-")
-	if err != nil {
-		return err
-	}
-	defer os.RemoveAll(work)
-	if err := ext.WriteSDK(work); err != nil {
-		return err
-	}
 	symbol := fmt.Sprintf("gphp_entry_%x", sha256.Sum256(data))
 	code := append(data, []byte("\n#include \"entry.c\"\n")...)
 	if err := os.WriteFile(filepath.Join(work, "unit.c"), code, 0600); err != nil {
 		return err
 	}
 	args := []string{"-O2", "-Iinclude", "-iquote", filepath.Dir(src), "-DCOMPILE_DL_" + strings.ToUpper(strings.TrimSuffix(filepath.Base(src), ".c")), "-DGPHP_ENTRY=" + symbol, "unit.c"}
+	if pkg.name != "" {
+		args = append(args, "-include", "package.h")
+		if pkg.name == "uuid" {
+			args = append(args, "-DHAVE_UUID=1")
+		}
+	}
 	for _, inc := range include {
 		args = append(args, "-I", inc)
 	}
@@ -137,6 +183,9 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 		return err
 	}
 	info := extensionInfo{ABI: 1, Mode: mode}
+	if pkg.name != "" {
+		info.Package = pkg.name + "@" + pkg.version
+	}
 	info.Target = runtime.GOOS + "/" + runtime.GOARCH
 	if runtime.GOOS != "darwin" && runtime.GOOS != "linux" {
 		return fmt.Errorf("unsupported native extension target %s", info.Target)
@@ -146,8 +195,21 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 		cc = "cc"
 	}
 	args = append(args, "-fPIC", "-fvisibility=hidden")
+	if pkg.name == "lzf" {
+		args = append(args, "-Ilib")
+		for _, name := range []string{"lzf_c", "lzf_d"} {
+			if err := runTool(ctx, work, cc, "-fPIC", "-fvisibility=hidden", "-O2", "-DINIT_HTAB=1", "-DSTRICT_ALIGN=1", "-c", "lib/"+name+".c", "-o", name+".o"); err != nil {
+				return err
+			}
+			archives = append(archives, name+".o")
+		}
+	}
+	libuuid := pkg.name == "uuid" && runtime.GOOS == "linux"
 	if mode == "load" {
 		args = append(args, archives...)
+		if libuuid {
+			args = append(args, "-luuid")
+		}
 		args = append(args, "-shared", "-o", filepath.Join(dst, "module.so"))
 	} else {
 		args = append(args, "-c", "-o", "raw.o")
@@ -172,6 +234,9 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 	adapter, err := adapters.ReadFile("adapters/" + mode + ".txt")
 	if err != nil {
 		return err
+	}
+	if libuuid && mode == "link" {
+		adapter = []byte(strings.Replace(string(adapter), "${SRCDIR}/module.o", "${SRCDIR}/module.o -luuid", 1))
 	}
 	b, err := format.Source([]byte(strings.ReplaceAll(string(adapter), "GPHP_ENTRY", symbol)))
 	if err != nil {
@@ -200,10 +265,11 @@ func attachExtensions(temp string, spec app.Spec, mod []byte, env []string) ([]b
 	imports.WriteString("package main\nimport (\n\"github.com/syumai/go-php/internal/app\"\n")
 	init.WriteString("func init(){\n")
 	load := false
+	packages := map[string]bool{}
 	for i, source := range spec.ExtensionPaths {
 		name := fmt.Sprintf("ext%d", i)
 		dst := filepath.Join(temp, name)
-		if filepath.Ext(source) == ".c" {
+		if packageSpec(source) || filepath.Ext(source) == ".c" {
 			if err := os.Mkdir(dst, 0700); err != nil {
 				return nil, "", err
 			}
@@ -225,6 +291,15 @@ func attachExtensions(temp string, spec app.Spec, mod []byte, env []string) ([]b
 		var info extensionInfo
 		if json.Unmarshal(data, &info) != nil || info.ABI != 1 {
 			return nil, "", fmt.Errorf("invalid gphp extension %s", source)
+		}
+		if info.Package != "" {
+			if packages[info.Package] {
+				return nil, "", fmt.Errorf("duplicate extension package %s", info.Package)
+			}
+			packages[info.Package] = true
+			if _, err := os.Stat(filepath.Join(dst, "THIRD_PARTY_NOTICES")); err != nil {
+				return nil, "", err
+			}
 		}
 		switch info.Mode {
 		case "link":

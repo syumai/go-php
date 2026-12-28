@@ -182,6 +182,19 @@ gphp build -pecl -o hello script.php
 [See versions and limits](docs/gphp.md#pecl-extensions), including
 offline-only Redis support and known msgpack decoding failures.
 
+### Native PECL and PIE packages
+
+Use `gphp ext list` to see the pinned [native extension packages](ext#pecl-and-pie-packages).
+The SDK builds selected functions from LZF and UUID with either native
+backend. These functions run with host privileges. The separate `-pecl`
+profile above supplies six Zend modules inside the translated interpreter.
+
+```sh
+gphp run -ext pie:pecl/uuid -r 'echo uuid_create(), PHP_EOL;'
+GPHPNATIVE=load gphp build -ext pecl:lzf -ext pie:pecl/uuid -o check examples/ext/packages.php
+./check
+```
+
 ### Add C extensions
 
 Build a [C extension](ext) once and reuse it with `-ext`. The SDK follows

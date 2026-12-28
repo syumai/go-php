@@ -1,6 +1,6 @@
 <?php
-namespace Symfony\Component\Process {
-    function exec($command) { return false; }
+namespace {
+    require __DIR__.'/process.php';
 }
 
 namespace Composer\Util {

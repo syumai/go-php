@@ -105,4 +105,14 @@ func TestResolvePackagist(t *testing.T) {
 	if b, err := os.ReadFile("vendor/custom.php"); err != nil || string(b) != "local" {
 		t.Fatal("lost local changes")
 	}
+	// Exercise the optional Composer installer against the same resolved lock.
+	if err := os.Rename("vendor", "previous"); err != nil {
+		t.Fatal(err)
+	}
+	if code, err := Run(t.Context(), []string{"mod", "download", "--locked", "--composer"}); err != nil || code != 0 {
+		t.Fatal(code, err)
+	}
+	if code, err := Run(t.Context(), []string{"run", "-r", `require 'vendor/autoload.php'; new Psr\Log\NullLogger();`}); err != nil || code != 0 {
+		t.Fatal(code, err)
+	}
 }

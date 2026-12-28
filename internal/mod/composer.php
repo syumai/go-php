@@ -10,9 +10,8 @@ namespace Composer\Util {
     }
 }
 
-// Symfony's executable probe otherwise tries to spawn a shell under WASI.
-namespace Symfony\Component\Process {
-    function exec($command) { return false; }
+namespace {
+    require __DIR__.'/process.php';
 }
 
 namespace {

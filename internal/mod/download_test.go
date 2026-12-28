@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -106,4 +107,23 @@ func TestPrivateModuleCache(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(home, "composer")); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func TestComposerSuiteVersion(t *testing.T) {
+	data, err := os.ReadFile("../../compatibility/tools/composer.lock")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var lock struct {
+		Packages []struct{ Name, Version string }
+	}
+	if err := json.Unmarshal(data, &lock); err != nil {
+		t.Fatal(err)
+	}
+	for _, pkg := range lock.Packages {
+		if pkg.Name == "composer/composer" && pkg.Version == composerVersion {
+			return
+		}
+	}
+	t.Fatalf("update compatibility/tools to test Composer %s", composerVersion)
 }

@@ -1,0 +1,11 @@
+{
+    "name": "syumai/gphp-tool-tests",
+    "require": {
+        "composer/composer": "2.11.4",
+        "phpunit/phpunit": "^9.6.34"
+    },
+    "config": {
+        "allow-plugins": false,
+        "platform-check": "php-only"
+    }
+}

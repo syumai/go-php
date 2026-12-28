@@ -7,7 +7,7 @@ ifneq ($(filter go1.25.%,$(shell go env GOVERSION)),)
 FLAGS := -gcflags='github.com/syumai/go-php/internal/internal/wasm2go/p5=-N -l' -gcflags='github.com/syumai/go-php/internal/internal/wasm2go/p10=-N -l'
 endif
 
-.PHONY: build gphp test vet generate sync verify packagist compatibility
+.PHONY: build gphp test vet generate sync verify packagist tool-tests compatibility
 build: gphp
 gphp:
 	go build $(FLAGS) -buildvcs=false -ldflags="-s -w" -o bin/gphp ./cmd/gphp
@@ -21,9 +21,9 @@ generate:
 	$(MAKE) sync
 sync verify:
 	sh scripts/wasm.sh $@
-packagist compatibility:
+packagist tool-tests compatibility:
 	python3 -m unittest discover -s compatibility
-	./compatibility/run.sh $(if $(filter compatibility,$@),full,packages)
+	./compatibility/run.sh $@
 
 .PHONY: test-gphp test-argon2 test-extensions bench bench-build bench-compare bench-wordpress
 test-gphp test-argon2: gphp

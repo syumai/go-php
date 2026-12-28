@@ -42,7 +42,7 @@ jobs:
       - name: Publish package results
         if: always()
         run: |
-          for file in versions.txt packagist.md upstream.md; do
+          for file in versions.txt tools.md packagist.md upstream.md; do
             if test -f "bin/compatibility/$file"; then
               cat "bin/compatibility/$file" >> "$GITHUB_STEP_SUMMARY"
               echo >> "$GITHUB_STEP_SUMMARY"

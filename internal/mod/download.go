@@ -26,7 +26,11 @@ import (
 //go:embed composer.php
 var composerBootstrap []byte
 
-const composerURL = "https://getcomposer.org/download/2.11.4/composer.phar"
+//go:embed process.php
+var processPHP []byte
+
+const composerVersion = "2.11.4"
+const composerURL = "https://getcomposer.org/download/" + composerVersion + "/composer.phar"
 const composerDigest = "564e8ef1c09f08d3e3244b652e61379ee5153a8ea014debce0490ac9f81ec8de"
 
 type lockedPackage struct {
@@ -210,7 +214,7 @@ func download(ctx context.Context, root string, args []string) (int, error) {
 	}
 	defer os.RemoveAll(dir)
 	dir = filepath.Base(dir)
-	for name, content := range map[string][]byte{"composer.phar": phar, "install.php": composerBootstrap, "config.json": []byte(`{"repositories":{"packagist.org":false}}`)} {
+	for name, content := range map[string][]byte{"composer.phar": phar, "process.php": processPHP, "install.php": composerBootstrap, "config.json": []byte(`{"repositories":{"packagist.org":false}}`)} {
 		if err := os.WriteFile(filepath.Join(dir, name), content, 0600); err != nil {
 			return 1, err
 		}

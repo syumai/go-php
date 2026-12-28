@@ -50,6 +50,10 @@ covers 160 upstream test files from 13 packages. Both runtimes reported
 or errors. All 11 CLI checks passed. The [test plan](compatibility) lists the
 pinned versions and operations covered.
 
+[Upstream tool tests](compatibility/TOOLS.md) compare 1,205 selected Composer
+tests and 2,309 composer/semver tests on PHP CLI and gphp. Run
+`make tool-tests` to check the same cases locally.
+
 ## Highlights
 
 - **Pure Go.** Build with `CGO_ENABLED=0`. Use `GOOS` and `GOARCH` to cross-compile.

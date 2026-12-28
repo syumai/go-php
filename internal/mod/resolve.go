@@ -78,7 +78,7 @@ func resolve(ctx context.Context, action string, args []string) (int, error) {
 	}
 	defer os.RemoveAll(dir)
 	dir = filepath.Base(dir)
-	for name, content := range map[string][]byte{"composer.phar": phar, "resolve.php": resolverPHP} {
+	for name, content := range map[string][]byte{"composer.phar": phar, "process.php": processPHP, "resolve.php": resolverPHP} {
 		if err := os.WriteFile(filepath.Join(dir, name), content, 0600); err != nil {
 			return 1, err
 		}

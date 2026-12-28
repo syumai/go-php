@@ -80,7 +80,7 @@ func unpack(data []byte, dest string) error {
 
 func installRuntime(ctx context.Context, cache, vendor string) error {
 	for path, hash := range runtimeFiles {
-		data, err := fetchComposerFile(ctx, cache, "runtime/"+hash, "https://raw.githubusercontent.com/composer/composer/2.11.4/"+path, func(b []byte) error {
+		data, err := fetchComposerFile(ctx, cache, "runtime/"+hash, "https://raw.githubusercontent.com/composer/composer/"+composerVersion+"/"+path, func(b []byte) error {
 			if fmt.Sprintf("%x", sha256.Sum256(b)) != hash {
 				return fmt.Errorf("runtime checksum mismatch")
 			}

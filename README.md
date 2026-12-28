@@ -321,13 +321,29 @@ tests/*.json
 gphp get psr/log       # composer require psr/log
 gphp mod tidy          # composer update
 gphp mod download      # composer install
+gphp mod download --locked --no-dev  # use the embedded PHP runtime
 gphp clean -modcache   # composer clear-cache
 ```
 
-Only these dependency commands require a local Composer installation. Run them
-in the project directory before building. gphp uses the existing vendor/ tree
-and never runs install scripts implicitly. Dependencies must work with the
-extensions in the embedded PHP build.
+Run `gphp mod download --locked` in a project with composer.json and
+composer.lock. Go fetches a SHA-256-pinned Composer 2.11.4 PHAR and public
+GitHub ZIP distributions pinned to commits. gphp runs Composer on its own
+PHP interpreter to check the lock, install packages and generate autoloaders.
+No system PHP or Composer is needed. Use `--no-dev` for production packages.
+The first run requires Internet access. `gphp clean -modcache` clears this
+cache and the system Composer cache if Composer is installed.
+
+The embedded installer disables plugins and scripts, does not query Packagist
+for advisories and does not preserve executable permissions from archives.
+Only use trusted projects and reviewed lockfiles. Composer may warn about
+unavailable unzip tools. gphp extracts ZIPs with PharData. To skip a specific
+platform check use `--ignore-platform-req=ext-name` only after checking the
+application can run without that extension.
+
+Without `--locked`, download uses system Composer when available and falls
+back to the embedded installer otherwise. Changing constraints with `get`
+or `mod tidy`, creating a lockfile and installing other distribution formats
+still require system Composer. Application builds use the existing vendor/ tree.
 
 ```sh
 gphp test -root examples/shop -v -j 2

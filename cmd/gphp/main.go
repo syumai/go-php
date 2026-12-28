@@ -24,7 +24,7 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
   gphp http build [-readonly] [-root dir] [-o output] public/index.php
   gphp image build [-http] [-push] -t tag script.php
   gphp get package[:version]...
-  gphp mod tidy | download
+  gphp mod tidy | download [--locked] [--no-dev]
   gphp clean -modcache
   gphp licenses [-strict] [-binary executable]
   gphp version`
@@ -60,17 +60,25 @@ func run(args []string) (int, error) {
 		if len(args) != 1 || args[0] != "-modcache" {
 			return 2, fmt.Errorf("expected clean -modcache")
 		}
-		return 0, composer("clear-cache", nil)
+		dir, err := composerCache()
+		if err != nil {
+			return 1, err
+		}
+		if err := os.RemoveAll(dir); err != nil {
+			return 1, err
+		}
+		if _, err := exec.LookPath("composer"); err == nil {
+			return 0, composer("clear-cache", nil)
+		}
+		return 0, nil
 	case "get":
 		return 0, composer("require", args)
 	case "mod":
-		if len(args) == 1 {
-			switch args[0] {
-			case "download":
-				return 0, composer("install", nil)
-			case "tidy":
-				return 0, composer("update", nil)
-			}
+		if len(args) > 0 && args[0] == "download" {
+			return download(ctx, args[1:])
+		}
+		if len(args) == 1 && args[0] == "tidy" {
+			return 0, composer("update", nil)
 		}
 		return 2, fmt.Errorf("expected mod tidy or mod download")
 	case "image":

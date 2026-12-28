@@ -1,4 +1,4 @@
-package main
+package mod
 
 import (
 	"archive/zip"
@@ -165,7 +165,7 @@ func preparePackages(ctx context.Context, cache, dir string, packages []lockedPa
 	return ctx.Err()
 }
 
-func download(ctx context.Context, args []string) (int, error) {
+func download(ctx context.Context, root string, args []string) (int, error) {
 	flags := []string{"install", "--no-plugins", "--no-scripts", "--no-interaction", "--no-progress", "--prefer-dist"}
 	for _, arg := range args {
 		switch {
@@ -176,7 +176,7 @@ func download(ctx context.Context, args []string) (int, error) {
 			return 2, fmt.Errorf("unsupported locked install option %s", arg)
 		}
 	}
-	data, err := os.ReadFile("composer.lock")
+	data, err := os.ReadFile(filepath.Join(root, "composer.lock"))
 	if err != nil {
 		return 1, fmt.Errorf("run gphp mod tidy to generate a lockfile: %w", err)
 	}
@@ -198,7 +198,7 @@ func download(ctx context.Context, args []string) (int, error) {
 		return 1, err
 	}
 	if !slices.Contains(args, "--composer") {
-		return installLocked(ctx, cache, lock.Packages, args)
+		return installLocked(ctx, root, cache, lock.Packages, args)
 	}
 	phar, err := composerPHAR(ctx, cache)
 	if err != nil {

@@ -1,0 +1,32 @@
+// Package oci builds scratch images from a prepared application directory.
+package oci
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+)
+
+func Build(temp, arch, tag string, push bool) error {
+	const recipe = `FROM scratch
+COPY app /app
+COPY THIRD-PARTY-NOTICES.txt /THIRD-PARTY-NOTICES.txt
+USER 65532:65532
+ENTRYPOINT ["/app"]
+`
+	if err := os.WriteFile(filepath.Join(temp, "Dockerfile"), []byte(recipe), 0600); err != nil {
+		return err
+	}
+	docker := func(args ...string) error {
+		cmd := exec.Command("docker", args...)
+		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+		return cmd.Run()
+	}
+	if err := docker("build", "--platform", "linux/"+arch, "-t", tag, temp); err != nil {
+		return err
+	}
+	if push {
+		return docker("push", tag)
+	}
+	return nil
+}

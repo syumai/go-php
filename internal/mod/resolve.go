@@ -1,4 +1,4 @@
-package main
+package mod
 
 import (
 	"context"
@@ -61,7 +61,7 @@ func resolve(ctx context.Context, action string, args []string) (int, error) {
 			return 2, fmt.Errorf("expected package[:version], got %q", arg)
 		}
 	}
-	if _, err := checkVendor(); err != nil {
+	if _, err := checkVendor("vendor"); err != nil {
 		return 1, err
 	}
 	cache, err := composerCache()
@@ -101,7 +101,7 @@ func resolve(ctx context.Context, action string, args []string) (int, error) {
 	} else if !ok && err != nil {
 		return 1, err
 	}
-	return download(ctx, []string{"--locked"})
+	return download(ctx, ".", []string{"--locked"})
 }
 
 func composerPHAR(ctx context.Context, cache string) ([]byte, error) {

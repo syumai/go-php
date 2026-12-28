@@ -32,7 +32,7 @@ func As[T any](v Value) (T, error) {
 }
 
 // GoFunc implements a PHP function. Errors become catchable PHP exceptions.
-// Callbacks must not call Eval or Close on the same interpreter.
+// Callbacks must not call Call, Eval, RunFile or Close on the same interpreter.
 type GoFunc func(context.Context, []Value) (Value, error)
 
 // Bind exposes fn as a global PHP function in subsequent evaluations.

@@ -1,4 +1,4 @@
-package main
+package mod
 
 import (
 	"archive/zip"
@@ -135,8 +135,8 @@ func treeHash(root string) (string, error) {
 }
 
 // Never replace a vendor tree that was edited or created by another installer.
-func checkVendor() (bool, error) {
-	info, err := os.Lstat("vendor")
+func checkVendor(dest string) (bool, error) {
+	info, err := os.Lstat(dest)
 	if os.IsNotExist(err) {
 		return false, nil
 	}
@@ -146,15 +146,15 @@ func checkVendor() (bool, error) {
 	if !info.IsDir() {
 		return false, fmt.Errorf("vendor must be a directory, not a symlink or file")
 	}
-	entries, err := os.ReadDir("vendor")
+	entries, err := os.ReadDir(dest)
 	if err != nil || len(entries) == 0 {
 		return true, err
 	}
-	mark, err := os.ReadFile("vendor/composer/.gphp")
+	mark, err := os.ReadFile(filepath.Join(dest, "composer/.gphp"))
 	if err != nil {
 		return false, fmt.Errorf("existing vendor tree is unmanaged: move it aside or use gphp mod download --composer")
 	}
-	hash, err := treeHash("vendor")
+	hash, err := treeHash(dest)
 	if err != nil {
 		return false, err
 	}
@@ -164,8 +164,9 @@ func checkVendor() (bool, error) {
 	return true, nil
 }
 
-func installLocked(ctx context.Context, cache string, packages []lockedPackage, args []string) (int, error) {
-	manifest, err := os.ReadFile("composer.json")
+func installLocked(ctx context.Context, root, cache string, packages []lockedPackage, args []string) (int, error) {
+	dest := filepath.Join(root, "vendor")
+	manifest, err := os.ReadFile(filepath.Join(root, "composer.json"))
 	if err != nil {
 		return 1, err
 	}
@@ -181,10 +182,10 @@ func installLocked(ctx context.Context, cache string, packages []lockedPackage, 
 	if project.Config.Vendor != "" && project.Config.Vendor != "vendor" || project.Config.Bin != "" && project.Config.Bin != "vendor/bin" {
 		return 1, fmt.Errorf("custom vendor or bin directory requires --composer")
 	}
-	if _, err := checkVendor(); err != nil {
+	if _, err := checkVendor(dest); err != nil {
 		return 1, err
 	}
-	dir, err := os.MkdirTemp(".", ".gphp-install-")
+	dir, err := os.MkdirTemp(root, ".gphp-install-")
 	if err != nil {
 		return 1, err
 	}
@@ -193,7 +194,7 @@ func installLocked(ctx context.Context, cache string, packages []lockedPackage, 
 			os.RemoveAll(dir)
 		}
 	}()
-	dir = filepath.Base(dir)
+
 	vendor := filepath.Join(dir, "vendor")
 	if err = os.MkdirAll(filepath.Join(vendor, "composer"), 0755); err != nil {
 		return 1, err
@@ -207,12 +208,12 @@ func installLocked(ctx context.Context, cache string, packages []lockedPackage, 
 	if err = os.WriteFile(filepath.Join(dir, "install.php"), generateAutoload, 0600); err != nil {
 		return 1, err
 	}
-	p, err := php.New(php.Config{Root: ".", Stdout: os.Stdout, Stderr: os.Stderr, Env: []string{"GPHP_CLI=1"}})
+	p, err := php.New(php.Config{Root: root, Stdout: os.Stdout, Stderr: os.Stderr, Env: []string{"GPHP_CLI=1"}})
 	if err != nil {
 		return 1, err
 	}
 	defer p.Close()
-	err = p.RunFile(ctx, dir+"/install.php", args)
+	err = p.RunFile(ctx, filepath.Base(dir)+"/install.php", args)
 	if code, ok := php.ExitCode(err); ok {
 		if code != 0 {
 			return code, nil
@@ -239,19 +240,19 @@ func installLocked(ctx context.Context, cache string, packages []lockedPackage, 
 	if err = os.WriteFile(filepath.Join(vendor, "composer", ".gphp"), []byte(hash), 0644); err != nil {
 		return 1, err
 	}
-	exists, err := checkVendor()
+	exists, err := checkVendor(dest)
 	if err != nil {
 		return 1, err
 	}
 	backup := filepath.Join(dir, "old")
 	if exists {
-		if err = os.Rename("vendor", backup); err != nil {
+		if err = os.Rename(dest, backup); err != nil {
 			return 1, err
 		}
 	}
-	if err = os.Rename(vendor, "vendor"); err != nil {
+	if err = os.Rename(vendor, dest); err != nil {
 		if exists {
-			if restore := os.Rename(backup, "vendor"); restore != nil {
+			if restore := os.Rename(backup, dest); restore != nil {
 				dir = ""
 				return 1, fmt.Errorf("restore original vendor from %s: %w", backup, restore)
 			}

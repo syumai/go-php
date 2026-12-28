@@ -36,7 +36,7 @@ jobs:
           extensions: bcmath, dom, gd, gmp, intl, mbstring, pdo_sqlite, xml, xmlwriter, zip, :apcu
           coverage: none
       - name: Test locked installs, Packagist resolution and CLI
-        run: GPHP_TEST_COMPOSER=1 go test -count=1 ./cmd/gphp
+        run: GPHP_TEST_COMPOSER=1 go test -count=1 . ./cmd/gphp ./internal/gphp ./internal/mod ./phphttp ./phpintl
       - name: Test source, standalone executable and upstream suites
         run: make compatibility
       - name: Publish package results

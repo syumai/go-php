@@ -1,12 +1,13 @@
-package main
+package gphp
 
 import (
 	"archive/zip"
-	"github.com/syumai/go-php/internal/app"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/syumai/go-php/internal/app"
 )
 
 func TestPack(t *testing.T) {

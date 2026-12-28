@@ -30,6 +30,8 @@ type PHP struct {
 	bindingsChanged bool
 	bindings        map[string]GoFunc
 	active          map[string]GoFunc
+	callReply       []byte // only used while Call holds mu
+	calling         bool
 }
 
 // Result captures the output and PHP-level error of an Eval.
@@ -92,6 +94,12 @@ func New(cfg Config) (*PHP, error) {
 		bindings: make(map[string]GoFunc),
 	}
 	if err := p.reactor.Open(ctx, internal.RequestOptions(cfg), func(ctx context.Context, input []byte) []byte {
+		// Bind requests are JSON arrays. Call returns a separate, NUL-prefixed
+		// JSON message so PHP output never becomes part of a return value.
+		if p.calling && len(input) > 0 && input[0] == 0 {
+			p.callReply = input[1:]
+			return []byte("ok")
+		}
 		return dispatch(ctx, p.active, input)
 	}); err != nil {
 		cancel()

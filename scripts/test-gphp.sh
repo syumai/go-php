@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build a project, remove its source tree, then run the executables in isolation.
 set -eu
-gphp="$PWD/bin/gphp"
+gphp=${GPHP:-"$PWD/bin/gphp"}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cp -R examples/shop "$work/shop"

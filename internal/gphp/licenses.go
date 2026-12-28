@@ -1,4 +1,4 @@
-package main
+package gphp
 
 import (
 	"archive/zip"

@@ -315,6 +315,14 @@ config/local.php
 tests/*.json
 ```
 
+### Packagist compatibility
+
+[Package results](compatibility/RESULTS.md) cover 75 library operations
+in source form and in a standalone test binary. Run `make packagist` to
+check both with the current gphp source. `make compatibility` also compares
+selected upstream suites and CLI tools with native PHP.
+See [test scope and regression checks](compatibility/README.md).
+
 ### Composer and tests
 
 ```sh

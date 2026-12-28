@@ -1,0 +1,56 @@
+name: Packagist compatibility
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packagist-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GOMAXPROCS: '3'
+      CGO_ENABLED: '0'
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.6'
+          extensions: bcmath, dom, gd, gmp, intl, mbstring, pdo_sqlite, xml, xmlwriter, zip, :apcu
+          coverage: none
+      - name: Test Composer installation and CLI
+        run: GPHP_TEST_COMPOSER=1 go test -count=1 ./cmd/gphp
+      - name: Test source, standalone executable and upstream suites
+        run: make compatibility
+      - name: Publish package results
+        if: always()
+        run: |
+          for file in versions.txt packagist.md upstream.md; do
+            if test -f "bin/compatibility/$file"; then
+              cat "bin/compatibility/$file" >> "$GITHUB_STEP_SUMMARY"
+              echo >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: compatibility-${{ github.sha }}
+          path: bin/compatibility/
+          retention-days: 14

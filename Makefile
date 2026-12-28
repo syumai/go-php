@@ -64,3 +64,8 @@ test-argon2: gphp
 .PHONY: test-extensions
 test-extensions: gphp
 	python3 scripts/test-extensions.py "$(PHP_WASM)/.wasmify/source/php-src"
+
+.PHONY: packagist compatibility
+packagist compatibility:
+	python3 -m unittest discover -s compatibility
+	./compatibility/run.sh $(if $(filter compatibility,$@),full,packages)

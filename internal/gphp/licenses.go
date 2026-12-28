@@ -48,13 +48,20 @@ func licenses(args []string, w io.Writer) error {
 	var r noticeReport
 	fmt.Fprintln(&r, "Original php-wasm and go-php code is MIT licensed. See DISTRIBUTION.md for third-party terms.")
 	fmt.Fprintf(&r, "Go executable %s (%s)\n", info.Path, info.GoVersion)
-	var runtimeFound bool
+	var runtimeFound, translationFound bool
 	own, _ := debug.ReadBuildInfo()
 	for _, m := range append([]*debug.Module{&info.Main}, info.Deps...) {
 		if m.Path == module+"/gphpbuild" {
 			continue
 		}
 		fmt.Fprintf(&r, "Module %s %s\n", m.Path, m.Version)
+		if m.Path == runtimeModule {
+			translationFound = true
+			if !sameRuntime(own, m) {
+				r.review("confirm the phpwasm2go version and notices match this gphp build")
+			}
+			continue
+		}
 		if m.Path != module {
 			if m.Replace != nil {
 				m = m.Replace
@@ -76,6 +83,9 @@ func licenses(args []string, w io.Writer) error {
 	}
 	if !runtimeFound {
 		return fmt.Errorf("no go-php module found in build information")
+	}
+	if !translationFound {
+		r.review("no separate phpwasm2go module found, check notices with the original builder")
 	}
 	files := php.DistributionFiles()
 	entries, err := fs.ReadDir(files, ".")
@@ -323,4 +333,17 @@ func (r *noticeReport) goModule(cache string, m *debug.Module) error {
 		r.review(missing)
 	}
 	return nil
+}
+
+// Only reuse bundled notices for the exact same published runtime.
+func sameRuntime(own *debug.BuildInfo, target *debug.Module) bool {
+	if own == nil || target.Replace != nil || target.Version == "" || target.Version == "(devel)" {
+		return false
+	}
+	for _, m := range own.Deps {
+		if m.Path == runtimeModule {
+			return m.Replace == nil && target.Version == m.Version && target.Sum == m.Sum
+		}
+	}
+	return false
 }

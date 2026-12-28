@@ -216,7 +216,7 @@ the requested parallelism parameter in the encoded hash.
 ## SQLite and OpenSSL
 
 The interpreter embeds PDO SQLite (SQLite 3.55.0) and PHP's OpenSSL
-extension ([OpenSSL 3.5.10](../LICENSE.openssl)). Both run without cgo or
+extension ([OpenSSL 3.5.10](https://github.com/syumai/php-wasm/blob/main/distribution/licenses/LICENSE.openssl)). Both run without cgo or
 system libraries. SQL statements, transactions and OpenSSL operations
 work through the standard PHP APIs.
 

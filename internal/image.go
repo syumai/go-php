@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/syumai/go-php/internal/internal/wasm2go/base"
+	"github.com/syumai/phpwasm2go/base"
 )
 
 // Image keeps the copied tree private. Do not promote OpenRoot or return a

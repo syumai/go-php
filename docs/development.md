@@ -16,7 +16,7 @@ compile in six parallel chains. Use `go build -p 2 ./cmd/gphp` to limit memory u
 Following [go-python](https://github.com/goccy/go-python), internal/request.go
 creates one Wasmify module per PHP request. It calls php_new, php_eval and
 php_close and connects context cancellation to wasm2go.Interrupt. The generator owns
-internal/php.go and internal/internal/wasm2go/. The compressed initial memory
+the bridge in `internal/php.go` and the separate `github.com/syumai/phpwasm2go` module. The compressed initial memory
 image in data.bin.gz is decompressed once and copied for each request.
 
 ```sh
@@ -25,12 +25,32 @@ make test-gphp     # Run standalone binaries after removing the sample source co
 make vet           # Check handwritten and generated code separately
 go test -race .    # Check concurrency and cancellation
 make bench-build   # Three cold builds, requires Python 3
-make generate      # Regenerate from a sibling php-wasm checkout
+make generate      # Regenerate in php-wasm and sync the bridge
 make -C ../php-wasm go  # Rebuild from PHP sources
 make verify        # Compare generated files and check the reactor digest
-make sync          # Import generated code and record the reactor digest
+make sync          # Import the service bridge and record the reactor digest
 (cd ../php-wasm && shasum -a 256 -c ../go-php/php-wasi.sha256)
 ```
 
 Generated goto-based control flow triggers unreachable diagnostics in go vet.
 The vet target disables that check only for the generated wasm2go packages.
+
+## Updating the pinned interpreter
+
+End users need only Go. Maintainers can use sibling checkouts of php-wasm
+and phpwasm2go to test a new translation. Run from the go-php root.
+
+```sh
+make -C ../php-wasm generate sync-runtime verify-runtime
+make sync
+go mod edit -replace=github.com/syumai/phpwasm2go=../phpwasm2go
+GPHP_RUNTIME_DIR="$(cd ../phpwasm2go && pwd)" make test test-gphp verify
+go mod edit -dropreplace=github.com/syumai/phpwasm2go
+```
+
+Publish the runtime commit first. Pin it with
+`go get github.com/syumai/phpwasm2go@<revision>` and run `go mod tidy`,
+`make verify` and `make compatibility` before publishing go-php.
+Keep local replacements out of the published module. The Go command
+ignores replacements in dependencies. Set `GPHP_RUNTIME_DIR` for local
+`gphp build` and `gphp test -c` runs that need a modified runtime.

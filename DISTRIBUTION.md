@@ -9,8 +9,9 @@ terms. The MIT grant covers only the project's original contributions.
 
 ## Binary distributions
 
-1. Include NOTICE.runtime.txt, NOTICE.php.txt and the corresponding LICENSE.*
-   files. Preserve attribution, modification notices and disclaimers. The
+1. Include the go-php MIT license and the matching phpwasm2go LICENSE
+   and THIRD_PARTY_NOTICES. The latter contains the component texts and
+   notices under their original file names. Preserve attribution, modification notices and disclaimers. The
    interpreter embeds ICU data and library code, even when the application
    never calls those extensions. A translation to Go still includes them.
 2. GNU MP 6.3.0 uses the LGPL-3.0-or-later option here. Supply both the
@@ -48,10 +49,12 @@ intl-gmp.sh and point the gmp directory in source.sh to its headers and
 ext/mbstring/libmbfl or ext/bcmath/libbcmath in prepare.sh after entering
 php-src. The PHP tree is extracted afresh each time.
 
-Run `make go` in php-wasm, then `make sync gphp` in go-php.
+Run `make go sync-runtime` in php-wasm, then `make sync` in go-php.
+Follow the [local replacement instructions](docs/development.md#updating-the-pinned-interpreter)
+to build against the changed phpwasm2go module.
 Changes to the Wasm layout may require updating the function indices in
 pack.py. Rebuild the application with this module using a local Go replace
-directive or set GPHP_MODULE_DIR to the rebuilt go-php checkout when running
+directive or set GPHP_MODULE_DIR to the rebuilt go-php checkout and GPHP_RUNTIME_DIR to the modified phpwasm2go checkout when running
 `gphp build`. Test the replacement and supply the exact commands and inputs
 used for your application. Preserve these materials for each distributed
 version.

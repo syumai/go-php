@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/syumai/go-php/internal/internal/wasm2go/base"
+	"github.com/syumai/phpwasm2go/base"
 )
 
 // PHP's WASI libc has no default temporary directory. Keep scratch files

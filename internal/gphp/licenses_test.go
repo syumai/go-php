@@ -102,3 +102,21 @@ func TestInvalidComposerMetadata(t *testing.T) {
 		t.Fatal("ignored malformed package metadata")
 	}
 }
+
+func TestSameRuntime(t *testing.T) {
+	m := debug.Module{Path: runtimeModule, Version: "v0.1.0", Sum: "h1:example"}
+	info := &debug.BuildInfo{Deps: []*debug.Module{&m}}
+	target := m
+	if !sameRuntime(info, &target) {
+		t.Fatal("rejected matching translation")
+	}
+	target.Version = "v0.2.0"
+	if sameRuntime(info, &target) {
+		t.Fatal("accepted another translation")
+	}
+	target = m
+	target.Replace = &debug.Module{Path: "../phpwasm2go"}
+	if sameRuntime(info, &target) {
+		t.Fatal("accepted local replacement")
+	}
+}

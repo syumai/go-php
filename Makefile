@@ -4,7 +4,7 @@ export CGO_ENABLED := 0
 
 # Avoid slow optimization of two large generated packages in Go 1.25.
 ifneq ($(filter go1.25.%,$(shell go env GOVERSION)),)
-FLAGS := -gcflags='github.com/syumai/go-php/internal/internal/wasm2go/p5=-N -l' -gcflags='github.com/syumai/go-php/internal/internal/wasm2go/p10=-N -l'
+FLAGS := -gcflags='github.com/syumai/phpwasm2go/p5=-N -l' -gcflags='github.com/syumai/phpwasm2go/p10=-N -l'
 endif
 
 .PHONY: build gphp test vet generate sync verify packagist tool-tests compatibility
@@ -15,7 +15,7 @@ test:
 	go test $(FLAGS) ./...
 vet:
 	go vet . ./cmd/... ./internal ./internal/app ./internal/gphp ./internal/mod ./internal/oci ./phphttp ./phpintl
-	go vet -unreachable=false ./internal/internal/wasm2go/...
+	go vet -unreachable=false github.com/syumai/phpwasm2go/...
 generate:
 	$(MAKE) -C "$(PHP_WASM)" generate
 	$(MAKE) sync

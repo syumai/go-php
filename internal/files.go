@@ -6,7 +6,7 @@ import (
 	"io"
 	"io/fs"
 
-	"github.com/syumai/go-php/internal/internal/wasm2go/base"
+	"github.com/syumai/phpwasm2go/base"
 )
 
 type RequestOptions struct {

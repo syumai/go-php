@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/syumai/go-php/internal/internal/wasm2go"
-	"github.com/syumai/go-php/internal/internal/wasm2go/base"
+	"github.com/syumai/phpwasm2go"
+	"github.com/syumai/phpwasm2go/base"
 )
 
 // Reactor owns one PHP request. The caller serializes access and releases

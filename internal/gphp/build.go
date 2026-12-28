@@ -20,6 +20,7 @@ import (
 )
 
 const module = "github.com/syumai/go-php"
+const runtimeModule = "github.com/syumai/phpwasm2go"
 
 func moduleFile() ([]byte, error) {
 	prefix := "module " + module + "/gphpbuild\n\ngo 1.25.0\n\nrequire " + module + " "
@@ -46,6 +47,14 @@ func build(root, out string, spec app.Spec, env ...string) error {
 	mod, err := moduleFile()
 	if err != nil {
 		return err
+	}
+	// Dependency replace directives do not propagate into a generated main module.
+	if dir := os.Getenv("GPHP_RUNTIME_DIR"); dir != "" {
+		abs, err := filepath.Abs(dir)
+		if err != nil {
+			return err
+		}
+		mod = fmt.Appendf(mod, "\nreplace %s => %q\n", runtimeModule, filepath.ToSlash(abs))
 	}
 	dest, err := filepath.Abs(out)
 	if err != nil {

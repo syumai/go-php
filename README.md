@@ -5,10 +5,10 @@
 
 **Embed PHP 8.6 in Go or build a PHP application into a standalone executable.**
 
-[php-wasm](https://github.com/syumai/php-wasm/tree/91ccf13) compiles PHP 8.6.1
+[php-wasm](https://github.com/syumai/php-wasm) compiles PHP 8.6.1
 from C to WebAssembly with Wasmify. [wasm2go](https://github.com/goccy/wasm2go)
-translates it to Go. The interpreter and its initial memory image ship with
-the module. Running your program requires neither PHP nor a Wasm runtime.
+translates it to Go. Go Modules fetches the interpreter and its initial
+memory image from [phpwasm2go](https://github.com/syumai/phpwasm2go). Running your program requires neither PHP nor a Wasm runtime.
 
 [go-perl](https://github.com/goccy/go-perl) inspired the Go API and the
 design of `gphp`. Like [gperl](https://github.com/goccy/go-perl/tree/main/cmd/gperl),
@@ -175,17 +175,12 @@ See [development and regeneration](docs/development.md) for the commands.
 
 - **Original go-php code** is licensed under [MIT](LICENSE). This covers
   the Go API, `gphp`, tests and benchmarks written for this project.
-- **The PHP 8.6.1 interpreter** ships in this module as
-  [translated Go code](internal/internal/wasm2go) and an
-  [initial memory image](internal/internal/wasm2go/data.bin.gz).
-  PHP and Zend retain their [BSD 3-Clause terms](LICENSE.php).
-  See [PHP's third-party notices](NOTICE.php.txt) for bundled components.
-- **Linked libraries and data** retain their own licenses. The
-  [runtime inventory](NOTICE.runtime.txt) covers the extensions, data and
-  runtime support. This build uses [GNU MP](LICENSE.gmp) under LGPLv3 or
-  later and includes [libmbfl](LICENSE.libmbfl) and [libbcmath](LICENSE.libbcmath).
-  When distributing the runtime, account for these three libraries even
-  if your application never calls their PHP functions.
+- **The PHP 8.6.1 interpreter** and its initial memory image ship in the
+  [phpwasm2go module](https://github.com/syumai/phpwasm2go). PHP and Zend
+  retain their [BSD 3-Clause terms](https://github.com/syumai/phpwasm2go/blob/main/LICENSE).
+  Its [combined notices](https://github.com/syumai/phpwasm2go/blob/main/THIRD_PARTY_NOTICES)
+  cover the linked libraries, including GNU MP under LGPLv3 or later,
+  libmbfl and libbcmath.
 
 ### Using go-php in your own project
 
@@ -200,8 +195,8 @@ See [development and regeneration](docs/development.md) for the commands.
   libraries. Check the actual contents of your archive.
 - **Shipping a binary or container.** A Go host, `gphp` itself and
   executables built with `gphp build` embed the runtime. Include the
-  notices and license texts, including the [GPLv3](LICENSE.gpl3) and
-  [LGPLv3](LICENSE.gmp) texts for GNU MP. Provide the source and build
+  notices and license texts, including the GPLv3 and
+  LGPLv3 texts for GNU MP. Provide the source and build
   materials recipients need to relink with modified libraries. Review
   the [distribution checklist](DISTRIBUTION.md) before shipping.
 - **PHP applications and output.** Running a script leaves its license
@@ -218,5 +213,4 @@ This product includes PHP software, freely available from https://www.php.net/.
 
 Portions of this software are copyright © 2026 The FreeType Project
 (https://freetype.org). All rights reserved. This software is based in
-part on the work of the FreeType Team. See the [FreeType license](LICENSE.freetype)
-and the [Argon2 license](LICENSE.argon2).
+part on the work of the FreeType Team. See the [component texts](https://github.com/syumai/phpwasm2go/blob/main/THIRD_PARTY_NOTICES).

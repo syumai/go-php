@@ -5,7 +5,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/syumai/go-php/internal/internal/wasm2go/base"
+	"github.com/syumai/phpwasm2go/base"
 )
 
 // hostFS is private to one PHP request. Opening the response synchronously

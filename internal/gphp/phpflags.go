@@ -50,7 +50,7 @@ try {
     exit(1);
 }
 echo "No syntax errors detected in ", $name, PHP_EOL;`
-	return spec.Eval(ctx, root, lint, []string{file})
+	return evalPHP(ctx, spec, root, lint, []string{file})
 }
 
 func stdinPHP(ctx context.Context, spec app.Spec, root string, args []string) (int, error) {
@@ -61,5 +61,13 @@ func stdinPHP(ctx context.Context, spec app.Spec, root string, args []string) (i
 	if err != nil {
 		return 1, err
 	}
-	return spec.Eval(ctx, root, string(b), args)
+	return evalPHP(ctx, spec, root, string(b), args)
+}
+
+func evalPHP(ctx context.Context, spec app.Spec, root, source string, args []string) (int, error) {
+	if spec.PECL {
+		spec.EvalSource = &source
+		return runExtensions(ctx, root, spec, args)
+	}
+	return spec.Eval(ctx, root, source, args)
 }

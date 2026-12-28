@@ -189,6 +189,52 @@ Review the [distribution checklist](../DISTRIBUTION.md) for source delivery,
 relinking and license notices. A successful strict check only means the
 scanner reported no unresolved items.
 
+## PECL extensions
+
+The optional `-pecl` profile selects the full PHP runtime plus six
+statically registered Zend modules. The PHP sources and PECL release
+archives are compiled together for WASI before wasm2go translates the
+reactor. The build supplies compatibility headers for PHP 8.6 and
+verifies the extracted packages byte-for-byte against their archives.
+The profile uses no host-native extension loader.
+
+| Extension | Version | Checked behavior |
+| --- | --- | --- |
+| igbinary | 3.2.17RC1 | Binary serialization including embedded NULs |
+| msgpack | 3.0.1 | Packing and unpacking arrays |
+| ds | 2.0.0 | Map and Set operations |
+| redis | 6.4.0 | Offline client options, key prefixes and serialization |
+| brotli | 0.21.1 | Compression and decompression |
+| timezonedb | 2026.6 | Timezone database version and date conversion |
+
+```sh
+gphp run -pecl -m
+gphp run -pecl -r 'var_dump(extension_loaded("redis"));'
+gphp test -pecl
+gphp build -pecl -o app script.php
+gphp http build -pecl -o server public/index.php
+gphp licenses -binary ./app > THIRD-PARTY-NOTICES.txt
+```
+
+The entire set is selected together. The runtime includes the ordinary
+PHP extensions. The first invocation downloads and compiles a pinned
+[PECL translation](https://github.com/syumai/phpwasm2go/tree/v0.2.1-pecl.1)
+through Go. Run commands build a temporary launcher. The flag is
+incompatible with `-purego` and takes precedence over GPHP_RUNTIME_DIR.
+For local source builds use the [build and upstream test instructions](https://github.com/syumai/php-wasm/tree/main/pecl)
+and omit `-pecl`.
+
+This profile is experimental. The [upstream results](https://github.com/syumai/php-wasm/tree/main/pecl#upstream-results)
+include Wasm traps in three msgpack cases and incorrect results for
+some incremental decoding and large integer inputs.
+
+Redis server connections, network commands and Redis-backed session
+storage are unavailable. The profile uses an igbinary release candidate.
+PECL support is limited to the pinned packages. The lightweight
+`gphp ext build` SDK remains a separate path for custom C extensions.
+Use the build machine's Go module cache for notices. The default release
+attestation does not cover this prerelease.
+
 ## Building C extensions
 
 Use [gphp ext](../ext) to compile an SDK-compatible C file and optional

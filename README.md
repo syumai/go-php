@@ -165,6 +165,23 @@ roots, file exclusions and Docker builds. The Go toolchain builds binaries.
 No system PHP or Composer is required. The [sample project](examples/shop)
 runs with `gphp run examples/shop/public/index.php Ada` from this checkout.
 
+### PECL extensions
+
+Use `-pecl` to include igbinary, msgpack, ds, redis, brotli and
+timezonedb alongside the standard modules. These are the [upstream C
+extensions](https://github.com/syumai/php-wasm/tree/main/pecl)
+compiled into the PHP interpreter before translation to Go. The first
+build downloads a separate Go module version. No C toolchain is needed.
+
+```sh
+gphp run -pecl -m
+gphp run -pecl -r 'echo igbinary_unserialize(igbinary_serialize("hello"));'
+gphp build -pecl -o hello script.php
+```
+
+[See versions and limits](docs/gphp.md#pecl-extensions), including
+offline-only Redis support and known msgpack decoding failures.
+
 ### Add C extensions
 
 Build a [C extension](ext) once and reuse it with `-ext`. The SDK follows

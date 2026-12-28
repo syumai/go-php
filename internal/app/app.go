@@ -21,6 +21,8 @@ import (
 var Extensions []ext.Factory
 
 type Spec struct {
+	PECL                                     bool     `json:"-"`
+	EvalSource                               *string  `json:",omitempty"`
 	ExtensionPaths                           []string `json:"-"`
 	DiskRoot                                 string   `json:",omitempty"`
 	PureGo                                   bool     `json:",omitempty"`
@@ -46,6 +48,9 @@ func embedded(data, config string) (int, error) {
 		return 1, err
 	}
 	if s.DiskRoot != "" {
+		if s.EvalSource != nil {
+			return s.Eval(context.Background(), s.DiskRoot, *s.EvalSource, os.Args[1:])
+		}
 		return s.Execute(context.Background(), s.DiskRoot, nil, os.Args[1:])
 	}
 	files, err := zip.NewReader(strings.NewReader(data), int64(len(data)))

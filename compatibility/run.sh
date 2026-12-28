@@ -29,6 +29,7 @@ status=0
 if [ "$mode" = full ]; then
     go test ./internal/purego
     sh scripts/test-purego.sh
+    sh scripts/test-pecl.sh
 fi
 if [ "$mode" != packages ]; then
     python3 compatibility/tool_suites.py "$report" || status=$?

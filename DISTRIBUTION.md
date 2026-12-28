@@ -7,6 +7,16 @@ in LICENSE. Retain its copyright and permission notice. Third-party code,
 generated representations of that code, fonts and data retain their own
 terms. The MIT grant covers only the project's original contributions.
 
+## PECL builds
+
+The `-pecl` distribution includes the standard libraries listed below,
+the six registered PECL extensions and the bundled Brotli library.
+Use `gphp licenses -binary ./app` with the build machine's module cache.
+The [PECL runtime notices](https://github.com/syumai/phpwasm2go/blob/v0.2.1-pecl.1/THIRD_PARTY_NOTICES)
+include the archive checksums and package terms. Retain the matching
+[build recipes](https://github.com/syumai/php-wasm/tree/main/pecl)
+and source archives alongside the standard materials.
+
 ## Pure Go extension builds
 
 For `-purego`, use the [core runtime](https://github.com/syumai/phpwasm2go/tree/v0.2.1-core.1)

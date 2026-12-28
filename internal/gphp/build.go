@@ -26,6 +26,14 @@ const runtimeModule = "github.com/syumai/phpwasm2go"
 const coreVersion = "v0.2.1-core.1"
 const coreSum = "h1:drhjd2rr2U+qCdSIjcnB+itGCjxHTCsiXAFRtqm1Xv4="
 
+const peclVersion = "v0.2.1-pecl.1"
+const peclSum = "h1:/XyOW8FTZIB1Lcp3UuzK+XKxmPjQT2M5u2RtcVFehEg="
+
+type runtimeProfile struct{ version, sum, label string }
+
+var coreProfile = runtimeProfile{coreVersion, coreSum, "Pure Go extensions"}
+var peclProfile = runtimeProfile{peclVersion, peclSum, "PECL extensions"}
+
 func moduleFile() ([]byte, error) {
 	prefix := "module " + module + "/gphpbuild\n\ngo 1.25.0\n\nrequire " + module + " "
 	dir := os.Getenv("GPHP_MODULE_DIR")
@@ -53,8 +61,17 @@ func build(root, out string, spec app.Spec, env ...string) error {
 		return err
 	}
 	// Dependency replace directives do not propagate into a generated main module.
-	if spec.PureGo {
-		mod = fmt.Appendf(mod, "\nreplace %s => %s %s\n", runtimeModule, runtimeModule, coreVersion)
+	var profile runtimeProfile
+	switch {
+	case spec.PureGo && spec.PECL:
+		return fmt.Errorf("-pecl cannot be combined with -purego")
+	case spec.PureGo:
+		profile = coreProfile
+	case spec.PECL:
+		profile = peclProfile
+	}
+	if profile.version != "" {
+		mod = fmt.Appendf(mod, "\nreplace %s => %s %s\n", runtimeModule, runtimeModule, profile.version)
 	} else if dir := os.Getenv("GPHP_RUNTIME_DIR"); dir != "" {
 		abs, err := filepath.Abs(dir)
 		if err != nil {
@@ -80,7 +97,7 @@ func build(root, out string, spec app.Spec, env ...string) error {
 	}
 	defer os.RemoveAll(temp)
 	rel, _ := filepath.Rel(root, dest)
-	if filepath.ToSlash(rel) == spec.Entry {
+	if spec.Entry != "" && filepath.ToSlash(rel) == spec.Entry {
 		return fmt.Errorf("cannot replace the entry script")
 	}
 	mod, cgo, err := attachExtensions(temp, spec, mod, env)
@@ -117,11 +134,13 @@ func main(){ app.Main(data,%q) }
 	if len(spec.ExtensionPaths) > 0 {
 		args = append(args, "-tags=gphp_ext")
 	}
-	if spec.PureGo {
-		sum := runtimeModule + " " + coreVersion + " " + coreSum + "\n"
+	if profile.version != "" {
+		sum := runtimeModule + " " + profile.version + " " + profile.sum + "\n"
 		if err := os.WriteFile(filepath.Join(temp, "go.sum"), []byte(sum), 0600); err != nil {
 			return err
 		}
+	}
+	if spec.PureGo {
 		args = append(args, "-tags=gphp_purego,purego")
 	}
 	cmd := exec.Command("go", append(args, "-o", dest, ".")...)

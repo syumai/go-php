@@ -64,20 +64,24 @@ func licenses(args []string, w io.Writer) error {
 		fmt.Fprintf(&r, "Module %s %s\n", m.Path, m.Version)
 		if m.Path == runtimeModule {
 			translationFound = true
-			if m.Replace != nil && m.Replace.Path == runtimeModule && m.Replace.Version == coreVersion {
-				if m.Replace.Sum != coreSum {
-					return fmt.Errorf("unexpected core module checksum")
+			if m.Replace != nil && m.Replace.Path == runtimeModule && (m.Replace.Version == coreVersion || m.Replace.Version == peclVersion) {
+				profile := coreProfile
+				if m.Replace.Version == peclVersion {
+					profile = peclProfile
 				}
-				fmt.Fprintf(&r, "Replaced by %s %s (Pure Go extensions)\n", runtimeModule, coreVersion)
+				if m.Replace.Sum != profile.sum {
+					return fmt.Errorf("unexpected runtime module checksum")
+				}
+				fmt.Fprintf(&r, "Replaced by %s %s (%s)\n", runtimeModule, profile.version, profile.label)
 				if *cache == "" {
 					out, err := exec.Command("go", "env", "GOMODCACHE").Output()
 					if err != nil {
-						return fmt.Errorf("locate core notices with -modcache: %w", err)
+						return fmt.Errorf("locate runtime notices with -modcache: %w", err)
 					}
 					*cache = strings.TrimSpace(string(out))
 				}
-				// Never reuse the full interpreter's notices for a stripped build.
-				fsys := os.DirFS(filepath.Join(*cache, runtimeModule+"@"+coreVersion))
+				// Use the exact selected distribution's notices.
+				fsys := os.DirFS(filepath.Join(*cache, runtimeModule+"@"+profile.version))
 				files = fsys
 			} else if !sameRuntime(own, m) {
 				r.review("confirm the phpwasm2go version and notices match this gphp build")

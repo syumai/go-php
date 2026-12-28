@@ -70,3 +70,17 @@ func TestPureGoRequiresBuild(t *testing.T) {
 		}
 	}
 }
+
+func TestPECLConflictsWithPureGo(t *testing.T) {
+	for _, args := range [][]string{
+		{"build", "-pecl", "-purego"},
+		{"test", "-c", "-pecl", "-purego"},
+		{"http", "build", "-pecl", "-purego"},
+		{"image", "build", "-pecl", "-purego"},
+	} {
+		code, err := Run(t.Context(), args)
+		if code != 2 || err == nil || err.Error() != "-pecl cannot be combined with -purego" {
+			t.Fatalf("%v: %d %v", args, code, err)
+		}
+	}
+}

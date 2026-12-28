@@ -17,14 +17,14 @@ import (
 const usage = `gphp runs PHP applications on the embedded Go interpreter.
 
   gphp ext sdk DIR | ext build [-I include] [-o DIR] file.c [library.a ...]
-  gphp run [-ext DIR] [-timeout duration] [-root dir] script.php [args...]
-  gphp run [-f file | -r code | -] [args...]
-  gphp run -l file.php | -m | -v
-  gphp build [-ext DIR] [-purego] [-root dir] [-o output] script.php
-  gphp test [-ext DIR] [-root dir] [-v] [-j N] [-c [-purego] -o output] [paths...]
-  gphp http run [-ext DIR] [-readonly] [-root dir] [-addr localhost:8080] public/index.php
-  gphp http build [-ext DIR] [-purego] [-readonly] [-root dir] [-o output] public/index.php
-  gphp image build [-ext DIR] [-purego] [-http] [-push] -t tag script.php
+  gphp run [-pecl] [-ext DIR] [-timeout duration] [-root dir] script.php [args...]
+  gphp run [-pecl] [-f file | -r code | -] [args...]
+  gphp run [-pecl] -l file.php | -m | -v
+  gphp build [-pecl] [-ext DIR] [-purego] [-root dir] [-o output] script.php
+  gphp test [-pecl] [-ext DIR] [-root dir] [-v] [-j N] [-c [-purego] -o output] [paths...]
+  gphp http run [-pecl] [-ext DIR] [-readonly] [-root dir] [-addr localhost:8080] public/index.php
+  gphp http build [-pecl] [-ext DIR] [-purego] [-readonly] [-root dir] [-o output] public/index.php
+  gphp image build [-pecl] [-ext DIR] [-purego] [-http] [-push] -t tag script.php
   gphp get package[@version]...
   gphp mod tidy | download [--locked] [--no-dev] [--composer]
   gphp clean -modcache
@@ -72,6 +72,7 @@ func Run(ctx context.Context, args []string) (int, error) {
 	if command == "build" || command == "image" || command == "test" {
 		f.BoolVar(&spec.PureGo, "purego", false, "omit optional PHP extensions and use the Go compatibility subset")
 	}
+	f.BoolVar(&spec.PECL, "pecl", false, "use PHP with igbinary, msgpack, ds, redis, brotli and timezonedb")
 	f.Func("ext", "trusted extension package or C source (repeatable)", func(v string) error {
 		if v == "" {
 			return fmt.Errorf("missing extension path")
@@ -114,6 +115,9 @@ func Run(ctx context.Context, args []string) (int, error) {
 		return 2, err
 	}
 	args = f.Args()
+	if spec.PECL && spec.PureGo {
+		return 2, fmt.Errorf("-pecl cannot be combined with -purego")
+	}
 	if len(spec.ExtensionPaths) > 0 && spec.PureGo {
 		return 2, fmt.Errorf("-ext cannot be combined with -purego")
 	}
@@ -143,9 +147,9 @@ func Run(ctx context.Context, args []string) (int, error) {
 		}
 		switch {
 		case php.modules:
-			return spec.Eval(ctx, *root, `<?php $m=get_loaded_extensions(); sort($m,SORT_STRING|SORT_FLAG_CASE); echo implode(PHP_EOL,$m),PHP_EOL;`, nil)
+			return evalPHP(ctx, spec, *root, `<?php $m=get_loaded_extensions(); sort($m,SORT_STRING|SORT_FLAG_CASE); echo implode(PHP_EOL,$m),PHP_EOL;`, nil)
 		case php.version:
-			return spec.Eval(ctx, *root, "<?= 'PHP ', PHP_VERSION, PHP_EOL ?>", nil)
+			return evalPHP(ctx, spec, *root, "<?= 'PHP ', PHP_VERSION, PHP_EOL ?>", nil)
 		case php.lint:
 			if len(args) != 1 {
 				return 2, fmt.Errorf("expected -l file.php")
@@ -154,7 +158,7 @@ func Run(ctx context.Context, args []string) (int, error) {
 				return lintPHP(ctx, spec, *root, "php://stdin")
 			}
 		case php.inline:
-			return spec.Eval(ctx, *root, "<?php "+php.code, args)
+			return evalPHP(ctx, spec, *root, "<?php "+php.code, args)
 		case len(args) == 0 || args[0] == "-":
 			return stdinPHP(ctx, spec, *root, args)
 		}
@@ -237,7 +241,7 @@ func Run(ctx context.Context, args []string) (int, error) {
 		}
 		return 0, build(*root, out, spec)
 	}
-	if len(spec.ExtensionPaths) > 0 {
+	if spec.PECL || len(spec.ExtensionPaths) > 0 {
 		return runExtensions(ctx, *root, spec, args)
 	}
 	return spec.Execute(ctx, *root, nil, args)

@@ -1,5 +1,6 @@
 PHP_WASM ?= ../php-wasm
 export PHP_WASM
+PHP_WASM_VERSION ?= v0.1.1
 export CGO_ENABLED := 0
 
 # Avoid slow optimization of two large generated packages in Go 1.25.
@@ -7,7 +8,7 @@ ifneq ($(filter go1.25.%,$(shell go env GOVERSION)),)
 FLAGS := -gcflags='github.com/syumai/phpwasm2go/p5=-N -l' -gcflags='github.com/syumai/phpwasm2go/p10=-N -l'
 endif
 
-.PHONY: build gphp test vet generate sync verify packagist tool-tests compatibility
+.PHONY: build gphp test vet generate sync verify verify-release packagist tool-tests compatibility
 build: gphp
 gphp:
 	go build $(FLAGS) -buildvcs=false -ldflags="-s -w" -o bin/gphp ./cmd/gphp
@@ -21,6 +22,8 @@ generate:
 	$(MAKE) sync
 sync verify:
 	sh scripts/wasm.sh $@
+verify-release:
+	sh scripts/verify-release.sh "$(PHP_WASM_VERSION)"
 packagist tool-tests compatibility:
 	python3 -m unittest discover -s compatibility
 	./compatibility/run.sh $@

@@ -27,6 +27,7 @@ go test -race .    # Check concurrency and cancellation
 make bench-build   # Three cold builds, requires Python 3
 make generate      # Regenerate in php-wasm and sync the bridge
 make -C ../php-wasm go  # Rebuild from PHP sources
+make verify-release # Check the signed release and module without sibling checkouts
 make verify        # Compare generated files and check the reactor digest
 make sync          # Import the service bridge and record the reactor digest
 (cd ../php-wasm && shasum -a 256 -c ../go-php/php-wasi.sha256)
@@ -48,9 +49,13 @@ GPHP_RUNTIME_DIR="$(cd ../phpwasm2go && pwd)" make test test-gphp verify
 go mod edit -dropreplace=github.com/syumai/phpwasm2go
 ```
 
-Publish the runtime commit first. Pin it with
+For a release, publish a version tag in php-wasm first. Import the
+attested translation in phpwasm2go with `make bundle PHP_WASM_VERSION=<tag>`
+and publish that module. Use the matching `php_wasm2go.go` release asset
+as `internal/php.go` and update `PHP_WASM_VERSION` in the Makefile.
+Pin the runtime with
 `go get github.com/syumai/phpwasm2go@<revision>` and run `go mod tidy`,
-`make verify` and `make compatibility` before publishing go-php.
+`make verify-release`, `make verify` and `make compatibility` before publishing go-php.
 Keep local replacements out of the published module. The Go command
 ignores replacements in dependencies. Set `GPHP_RUNTIME_DIR` for local
 `gphp build` and `gphp test -c` runs that need a modified runtime.

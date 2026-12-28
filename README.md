@@ -7,8 +7,9 @@
 
 [php-wasm](https://github.com/syumai/php-wasm) compiles PHP 8.6.1
 from C to WebAssembly with Wasmify. [wasm2go](https://github.com/goccy/wasm2go)
-translates it to Go. Go Modules fetches the interpreter and its initial
-memory image from [phpwasm2go](https://github.com/syumai/phpwasm2go). Running your program requires neither PHP nor a Wasm runtime.
+translates it to Go. The Go toolchain fetches the interpreter and its initial
+memory image from [phpwasm2go](https://github.com/syumai/phpwasm2go).
+Running your program requires neither PHP nor a Wasm runtime.
 
 [go-perl](https://github.com/goccy/go-perl) inspired the Go API and the
 design of `gphp`. Like [gperl](https://github.com/goccy/go-perl/tree/main/cmd/gperl),
@@ -165,6 +166,11 @@ No system PHP or Composer is required. The [sample project](examples/shop)
 runs with `gphp run examples/shop/public/index.php Ada` from this checkout.
 
 ## Supply-chain verification
+
+Run `make verify-release` with the GitHub CLI to check the signed
+[php-wasm release](https://github.com/syumai/php-wasm/releases) provenance
+for the Go bridge and the phpwasm2go file manifest. The command also checks
+the file hashes in the downloaded module against that manifest.
 
 The [reactor checksum](php-wasi.sha256) identifies the Wasm input.
 `make verify` checks it and compares the generated Go files and memory image

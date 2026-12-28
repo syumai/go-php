@@ -107,4 +107,8 @@ func TestComposerInstall(t *testing.T) {
 	if code, err := run([]string{"run", "-r", `$loader = require 'vendor/autoload.php'; if (!isset($loader->getClassMap()[Demo\Probe::class])) exit(3); new Psr\Log\NullLogger();`}); code != 0 || err != nil {
 		t.Fatal(code, err)
 	}
+	source, err := os.ReadFile("vendor/composer/autoload_static.php")
+	if err != nil || !bytes.Contains(source, []byte("__DIR__ . '/../..' . '/app/Probe.php'")) {
+		t.Fatalf("application classmap is not relocatable: %v", err)
+	}
 }

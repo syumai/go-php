@@ -165,35 +165,26 @@ roots, file exclusions and Docker builds. The Go toolchain builds binaries.
 No system PHP or Composer is required. The [sample project](examples/shop)
 runs with `gphp run examples/shop/public/index.php Ada` from this checkout.
 
-### PECL extensions
+### PECL and PIE extensions
 
-Use `-pecl` to include igbinary, msgpack, ds, redis, brotli and
-timezonedb alongside the standard modules. These are the [upstream C
-extensions](https://github.com/syumai/php-wasm/tree/main/pecl)
-compiled into the PHP interpreter before translation to Go. The first
-build downloads a separate Go module version. No C toolchain is needed.
-
-```sh
-gphp run -pecl -m
-gphp run -pecl -r 'echo igbinary_unserialize(igbinary_serialize("hello"));'
-gphp build -pecl -o hello script.php
-```
-
-[See versions and limits](docs/gphp.md#pecl-extensions), including
-offline-only Redis support and known msgpack decoding failures.
-
-### Native PECL and PIE packages
-
-Use `gphp ext list` to see the pinned [native extension packages](ext#pecl-and-pie-packages).
-The SDK builds selected functions from LZF and UUID with either native
-backend. These functions run with host privileges. The separate `-pecl`
-profile above supplies six Zend modules inside the translated interpreter.
+Use `gphp ext list` to see available versions and where the code runs.
+Select individual extensions with `-ext` and repeat the flag to combine
+them. The [Zend modules](docs/gphp.md#pecl-extensions) run inside the
+WASI interpreter. The [native SDK](ext#pecl-and-pie-packages) builds
+UUID and LZF for the host with `link` or `load`. Both native modes run
+with host privileges.
 
 ```sh
-gphp run -ext pie:pecl/uuid -r 'echo uuid_create(), PHP_EOL;'
+gphp ext list
+gphp run -ext pecl:ds -r 'echo (new Ds\Set([1, 1, 2]))->count();'
+gphp run -ext pecl:igbinary,pecl:msgpack -m
+gphp run -ext pie:pecl/uuid -r 'echo uuid_create(UUID_TYPE_RANDOM), PHP_EOL;'
 GPHPNATIVE=load gphp build -ext pecl:lzf -ext pie:pecl/uuid -o check examples/ext/packages.php
 ./check
 ```
+
+See [versions and limitations](docs/gphp.md#pecl-extensions) for
+offline-only Redis support and known msgpack decoding failures.
 
 ### Add C extensions
 

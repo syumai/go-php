@@ -191,8 +191,8 @@ scanner reported no unresolved items.
 
 ## PECL extensions
 
-The optional `-pecl` profile selects the full PHP runtime plus six
-statically registered Zend modules. The PHP sources and PECL release
+The `-ext` flag selects individual modules. These six use the Zend
+implementation inside the guest. The PHP sources and PECL release
 archives are compiled together for WASI before wasm2go translates the
 reactor. The build supplies compatibility headers for PHP 8.6 and
 verifies the extracted packages byte-for-byte against their archives.
@@ -208,20 +208,28 @@ The profile uses no host-native extension loader.
 | timezonedb | 2026.6 | Timezone database version and date conversion |
 
 ```sh
-gphp run -pecl -m
-gphp run -pecl -r 'var_dump(extension_loaded("redis"));'
-gphp test -pecl
-gphp build -pecl -o app script.php
-gphp http build -pecl -o server public/index.php
+gphp ext list
+gphp run -ext pecl:ds@2.0.0 -m
+gphp run -ext pecl:redis -r 'var_dump(extension_loaded("redis"));'
+gphp test -ext pecl:igbinary,pecl:msgpack
+gphp build -ext pecl:ds -ext pecl:timezonedb -o app script.php
+gphp http build -ext pecl:brotli -o server public/index.php
 gphp licenses -binary ./app > THIRD-PARTY-NOTICES.txt
 ```
 
-The entire set is selected together. The runtime includes the ordinary
-PHP extensions. The first invocation downloads and compiles a pinned
-[PECL translation](https://github.com/syumai/phpwasm2go/tree/v0.2.1-pecl.1)
-through Go. Run commands build a temporary launcher. The flag takes precedence over GPHP_RUNTIME_DIR.
-For local source builds use the [build and upstream test instructions](https://github.com/syumai/php-wasm/tree/main/pecl)
-and omit `-pecl`.
+To migrate from the retired `-pecl` flag, select the extensions the
+application needs. The full previous set is available with
+`-ext pecl:igbinary,pecl:msgpack,pecl:ds,pecl:redis,pecl:brotli,pecl:timezonedb`.
+For these six packages `gphp ext build` creates a portable selection
+manifest. No native compiler is needed. The guest still contains all six
+implementations and registers only the selected modules at startup.
+`GPHPNATIVE` applies to native SDK packages only.
+
+With any extension selected, the first invocation downloads and compiles
+the [SDK runtime](https://github.com/syumai/phpwasm2go/tree/v0.2.1-sdk.1).
+Run commands build a temporary launcher. Without extensions the default
+runtime stays unchanged. A local SDK build can override the module
+through `GPHP_RUNTIME_DIR`. See the [build instructions](https://github.com/syumai/php-wasm/tree/main/pecl).
 
 This profile is experimental. The [upstream results](https://github.com/syumai/php-wasm/tree/main/pecl#upstream-results)
 include Wasm traps in three msgpack cases and incorrect results for
@@ -253,17 +261,16 @@ gphp build -ext lzf -o app app.php
 The default `GPHPNATIVE=link` links a trusted native extension with cgo.
 `GPHPNATIVE=load` embeds a shared library. Both run inside the host
 process and can access its resources.
-The scratch images produced by `gphp image build` cannot carry these
-native extensions.
+Scratch images support the six guest modules only.
 
 ### Migrating existing builds
 
 - The SDK no longer accepts `-wasm`, `GPHPNATIVE=wasm` or prebuilt Wasm
   extension packages. Only rebuild trusted extensions for the host.
   Native code shares the host process and its privileges. The PHP runtime
-  and the bundled `-pecl` modules continue to use the WASI translation.
+  and the selected Zend guest modules continue to use the WASI translation.
 - The former `-purego` option and its limited PHP function replacements
-  have been removed. Ordinary builds and `-pecl` already use a translated
+  have been removed. Ordinary builds and guest modules use a translated
   WASI interpreter with cgo disabled when no native extensions are linked.
   They expose more PHP modules than the old core. Review that change if
   your deployment relied on particular modules being absent.

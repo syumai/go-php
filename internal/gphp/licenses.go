@@ -29,7 +29,11 @@ const coreSum = "h1:drhjd2rr2U+qCdSIjcnB+itGCjxHTCsiXAFRtqm1Xv4="
 type runtimeProfile struct{ version, sum, label string }
 
 var coreProfile = runtimeProfile{coreVersion, coreSum, "Pure Go extensions"}
-var peclProfile = runtimeProfile{peclVersion, peclSum, "PECL extensions"}
+var profiles = map[string]runtimeProfile{
+	coreVersion:     coreProfile,
+	"v0.2.1-pecl.1": {"v0.2.1-pecl.1", "h1:/XyOW8FTZIB1Lcp3UuzK+XKxmPjQT2M5u2RtcVFehEg=", "PECL extensions"},
+	sdkVersion:      {sdkVersion, sdkSum, "Zend extension SDK"},
+}
 
 const archiveMarker = "gphp-app-v1"
 
@@ -73,11 +77,11 @@ func licenses(args []string, w io.Writer) error {
 		fmt.Fprintf(&r, "Module %s %s\n", m.Path, m.Version)
 		if m.Path == runtimeModule {
 			translationFound = true
-			if m.Replace != nil && m.Replace.Path == runtimeModule && (m.Replace.Version == coreVersion || m.Replace.Version == peclVersion) {
-				profile := coreProfile
-				if m.Replace.Version == peclVersion {
-					profile = peclProfile
-				}
+			var profile runtimeProfile
+			if m.Replace != nil && m.Replace.Path == runtimeModule {
+				profile = profiles[m.Replace.Version]
+			}
+			if profile.version != "" {
 				if m.Replace.Sum != profile.sum {
 					return fmt.Errorf("unexpected runtime module checksum")
 				}

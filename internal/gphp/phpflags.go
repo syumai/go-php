@@ -65,7 +65,7 @@ func stdinPHP(ctx context.Context, spec app.Spec, root string, args []string) (i
 }
 
 func evalPHP(ctx context.Context, spec app.Spec, root, source string, args []string) (int, error) {
-	if spec.PECL || len(spec.ExtensionPaths) > 0 {
+	if spec.HasExtensions() {
 		spec.EvalSource = &source
 		return runExtensions(ctx, root, spec, args)
 	}

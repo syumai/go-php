@@ -32,7 +32,10 @@ type extensionInfo struct {
 func extensionCmd(ctx context.Context, args []string) error {
 	if len(args) == 1 && args[0] == "list" {
 		for _, key := range slices.Sorted(maps.Keys(nativeReleases)) {
-			fmt.Printf("%s@%s\n", key, nativeReleases[key].version)
+			fmt.Printf("%s@%s\tnative (link/load)\n", key, nativeReleases[key].version)
+		}
+		for _, key := range slices.Sorted(maps.Keys(zendPackages)) {
+			fmt.Printf("pecl:%s@%s\tZend (guest)\n", key, zendPackages[key])
 		}
 		return nil
 	}
@@ -69,6 +72,13 @@ func extensionCmd(ctx context.Context, args []string) error {
 			sources[0] = path
 		}
 	}
+	guest, err := zendPackage(sources[0])
+	if err != nil {
+		return err
+	}
+	if guest != "" && *out == "" {
+		*out = guest + ".gphpext"
+	}
 	if packageSpec(sources[0]) && *out == "" {
 		r, err := lookupRelease(sources[0])
 		if err != nil {
@@ -87,7 +97,20 @@ func extensionCmd(ctx context.Context, args []string) error {
 		return err
 	}
 	defer os.RemoveAll(dir)
-	if err := compileExtension(ctx, sources, dir, include...); err != nil {
+	if guest != "" {
+		if len(sources) != 1 || len(include) != 0 {
+			return fmt.Errorf("Zend modules do not accept extra archives or headers")
+		}
+		info := extensionInfo{ABI: 2, Mode: "zend", Package: guest + "@" + zendPackages[guest]}
+		data, err := json.Marshal(info)
+		if err != nil {
+			return err
+		}
+		if err = os.WriteFile(filepath.Join(dir, "gphp-extension.json"), data, 0644); err != nil {
+			return err
+		}
+		fmt.Fprintf(os.Stderr, "gphp: selected %s (Zend guest module)\n", info.Package)
+	} else if err := compileExtension(ctx, sources, dir, include...); err != nil {
 		return err
 	}
 	return os.Rename(dir, *out)
@@ -182,7 +205,7 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 	if err != nil {
 		return err
 	}
-	info := extensionInfo{ABI: 1, Mode: mode}
+	info := extensionInfo{ABI: 2, Mode: mode}
 	if pkg.name != "" {
 		info.Package = pkg.name + "@" + pkg.version
 	}
@@ -289,7 +312,7 @@ func attachExtensions(temp string, spec app.Spec, mod []byte, env []string) ([]b
 			return nil, "", err
 		}
 		var info extensionInfo
-		if json.Unmarshal(data, &info) != nil || info.ABI != 1 {
+		if json.Unmarshal(data, &info) != nil || (info.ABI != 1 && info.ABI != 2) {
 			return nil, "", fmt.Errorf("invalid gphp extension %s", source)
 		}
 		if info.Package != "" {

@@ -46,6 +46,9 @@ for mode in link load; do
     GPHPNATIVE=$mode "$gphp" ext build -o "$mode" "$mode-src"
     "$gphp" build -ext "$mode" -o "cli-$mode" app/index.php
     test "$(./cli-"$mode")" = 'Hello, PHP!'
+    "$gphp" run -ext "$mode" -ext pecl:ds -r '
+        $values = new Ds\Set([Demo::scale(2.25, true), 4.5]);
+        if ($values->count() !== 1 || extension_loaded("redis")) exit(1);'
 done
 test "$("$gphp" run -ext link -r 'echo demo_answer();')" = 42
 test "$(echo '<?php echo demo_answer();' | "$gphp" run -ext load -)" = 42

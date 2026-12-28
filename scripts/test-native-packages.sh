@@ -11,10 +11,20 @@ cp examples/ext/packages.php "$work/app/"
 cd "$work"
 cat >app/check.php <<'PHP'
 <?php
+if (!extension_loaded('uuid') || !extension_loaded('lzf') ||
+    phpversion('uuid') !== '1.3.0' || phpversion('lzf') !== '1.7.1' ||
+    (new ReflectionFunction('uuid_create'))->getExtensionName() !== 'uuid' ||
+    !uuid_is_valid(uuid_create(UUID_TYPE_RANDOM))) throw new Exception('Native registration failed');
+try {
+    uuid_create(999);
+    throw new Exception('Expected ValueError');
+} catch (ValueError $e) {}
 $cases = glob(__DIR__.'/*.expect');
 if (count($cases) !== 8) throw new RuntimeException('Missing fixtures');
 foreach ($cases as $file) {
     ob_start();
+    require substr($file, 0, -7).'.skip.php';
+    if (trim(ob_get_contents()) !== '') throw new RuntimeException('Unexpected SKIPIF output');
     require substr($file, 0, -7).'.php';
     if (trim(ob_get_clean()) !== file_get_contents($file)) throw new RuntimeException($file);
 }

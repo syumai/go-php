@@ -68,7 +68,9 @@ func ExitCode(err error) (int, bool) {
 // Env contains KEY=value strings. Streams serve WASI descriptors, RunFile output and shutdown output.
 // Synchronize shared streams when running concurrent requests.
 type Config struct {
-	Extensions     []ext.Factory
+	Extensions []ext.Factory
+	// ZendModules selects built-in guest modules of the extension SDK runtime.
+	ZendModules    []string
 	Image          *Image
 	Root           string
 	FS             fs.FS
@@ -80,6 +82,14 @@ type Config struct {
 func (c Config) validate() error {
 	if (c.Root != "" && c.FS != nil) || (c.Image != nil && (c.Root != "" || c.FS != nil)) {
 		return errors.New("set only one of Root, FS or Image")
+	}
+	if len(c.ZendModules) > 0 && !internal.ZendSDK() {
+		return errors.New("Zend modules require the extension SDK runtime")
+	}
+	for _, name := range c.ZendModules {
+		if name == "" || strings.ContainsAny(name, ",\x00") {
+			return fmt.Errorf("invalid Zend module %q", name)
+		}
 	}
 	return nil
 }
@@ -97,7 +107,11 @@ func New(cfg Config) (*PHP, error) {
 		bindings: make(map[string]GoFunc),
 	}
 	if len(cfg.Extensions) > 0 {
-		set, err := ext.Open(cfg.Extensions)
+		open := ext.Open
+		if internal.ZendSDK() {
+			open = ext.OpenZend
+		}
+		set, err := open(cfg.Extensions)
 		if err != nil {
 			cancel()
 			return nil, err
@@ -119,6 +133,19 @@ func New(cfg Config) (*PHP, error) {
 			return ValueOf(v), err
 		}
 		p.bindingsChanged = true
+	}
+	if internal.ZendSDK() {
+		// Registration is controlled by the builder, never by inherited host variables.
+		env := make([]string, 0, len(cfg.Env)+2)
+		for _, v := range cfg.Env {
+			if !strings.HasPrefix(v, "GPHP_SDK_MODULES=") && !strings.HasPrefix(v, "GPHP_ZEND_MODULES=") {
+				env = append(env, v)
+			}
+		}
+		if p.extensions != nil {
+			env = append(env, "GPHP_SDK_MODULES="+p.extensions.Manifest())
+		}
+		cfg.Env = append(env, "GPHP_ZEND_MODULES="+strings.Join(cfg.ZendModules, ","))
 	}
 	opts := internal.RequestOptions{Image: cfg.Image, Root: cfg.Root, FS: cfg.FS, Env: cfg.Env, Stdin: cfg.Stdin, Stdout: cfg.Stdout, Stderr: cfg.Stderr}
 	if err := p.reactor.Open(ctx, opts, func(ctx context.Context, input []byte) []byte {

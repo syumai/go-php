@@ -21,7 +21,7 @@ import (
 var Extensions []ext.Factory
 
 type Spec struct {
-	PECL           bool     `json:"-"`
+	ZendModules    []string `json:",omitempty"`
 	EvalSource     *string  `json:",omitempty"`
 	ExtensionPaths []string `json:"-"`
 	DiskRoot       string   `json:",omitempty"`
@@ -32,6 +32,8 @@ type Spec struct {
 	Jobs                                     int
 	Tests                                    []string
 }
+
+func (s Spec) HasExtensions() bool { return len(s.ExtensionPaths)+len(s.ZendModules) > 0 }
 
 func Main(data, config string) {
 	code, err := embedded(data, config)
@@ -79,6 +81,7 @@ func (s Spec) Eval(ctx context.Context, root, code string, args []string) (int, 
 	c := cliConfig()
 	c.Root = root
 	c.Extensions = Extensions
+	c.ZendModules = s.ZendModules
 	var b strings.Builder
 	b.WriteString("$argv=['-',")
 	for _, v := range args {
@@ -127,6 +130,7 @@ func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []stri
 		c = php.Config{Env: os.Environ()}
 	}
 	c.Extensions = Extensions
+	c.ZendModules = s.ZendModules
 	if s.HTTP && s.ReadOnly {
 		if files == nil {
 			files = os.DirFS(root)

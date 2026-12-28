@@ -1,14 +1,11 @@
 package ext
 
 import (
-	"bytes"
 	"encoding/base64"
 	"encoding/binary"
 	"errors"
 	"fmt"
-	"maps"
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
 )
@@ -24,19 +21,30 @@ type Factory func() Module
 
 // Set is a request's extension table.
 type Set struct {
-	modules []Module
-	entries map[string]entry
+	modules                           []Module
+	manifest                          []string
+	modulesByName, constants, classes map[string]bool
+	entries                           map[string]entry
 }
 type entry struct {
-	module Module
-	index  int32
+	module   Module
+	index    int32
+	internal bool
 }
 
 var identifier = regexp.MustCompile("^[a-zA-Z_][a-zA-Z0-9_]*$")
 
 // Open validates all function tables before publishing any wrappers.
 func Open(factories []Factory) (s *Set, err error) {
-	set := &Set{entries: make(map[string]entry)}
+	return open(factories, false)
+}
+
+// OpenZend publishes SDK v2 modules through the Zend registration bridge.
+// Legacy modules retain their original PHP wrappers.
+func OpenZend(factories []Factory) (*Set, error) { return open(factories, true) }
+
+func open(factories []Factory, zend bool) (s *Set, err error) {
+	set := &Set{entries: make(map[string]entry), modulesByName: map[string]bool{}, constants: map[string]bool{}, classes: map[string]bool{}}
 	defer func() {
 		if x := recover(); x != nil {
 			err = fmt.Errorf("extension initialization: %v", x)
@@ -56,15 +64,23 @@ func Open(factories []Factory) (s *Set, err error) {
 		if n < 2 || int(n) > len(buf) || buf[n-1] != 0 {
 			return nil, errors.New("invalid extension table or unsupported lifecycle hooks")
 		}
-		for i, b := range bytes.Split(buf[:n-1], []byte{0}) {
-			name := strings.ToLower(string(b))
-			if !identifier.MatchString(name) || name == "go_call" || strings.HasPrefix(name, "__gphp") {
-				return nil, fmt.Errorf("invalid extension function %q", name)
+		table := strings.Split(string(buf[:n-1]), "\x00")
+		if header, ok := strings.CutPrefix(table[0], "@"); ok {
+			table = table[1:]
+			if zend {
+				if err := set.register(m, header, table); err != nil {
+					return nil, err
+				}
+				continue
 			}
-			if _, ok := set.entries[name]; ok {
-				return nil, fmt.Errorf("duplicate extension function %s", name)
+		}
+		for i, name := range table {
+			if !identifier.MatchString(name) {
+				return nil, fmt.Errorf("invalid legacy function %q (static methods require the Zend SDK runtime)", name)
 			}
-			set.entries[name] = entry{m, int32(i)}
+			if err := set.add(m, i, name, false); err != nil {
+				return nil, err
+			}
 		}
 	}
 	return set, nil
@@ -82,24 +98,27 @@ func (s *Set) Close() {
 // Prelude declares binary-safe wrappers for the request's functions.
 func (s *Set) Prelude() string {
 	var b strings.Builder
-	for _, name := range slices.Sorted(maps.Keys(s.entries)) {
-		fmt.Fprintf(&b, `function %s(...$args) {
+	b.WriteString(`function __gphp_native($name,...$args) {
     $input=[];
     foreach ($args as $arg) {
-        if (!is_string($arg) && !is_int($arg)) throw new TypeError("Expected string or integer");
+        if (!is_scalar($arg)) throw new TypeError("Expected a scalar argument");
         $input[]=base64_encode((string)$arg);
     }
-    $r=__gphp_extension('%s',$input);
+    $r=__gphp_extension($name,$input);
+    if (is_object($r) && isset($r->decimal)) return (float)$r->decimal;
+    if (is_object($r)) throw new ValueError($name."(): ".base64_decode($r->error,true));
     return is_string($r) ? base64_decode($r,true) : $r;
 }
-`, name, name)
+`)
+	for _, name := range s.wrappers() {
+		fmt.Fprintf(&b, "function %s(...$args) {return __gphp_native('%s', ...$args); }\n", name, name)
 	}
 	return b.String()
 }
 
 // Call checks data again because the guest can bypass the PHP wrappers.
 func (s *Set) Call(name string, args []string) (any, error) {
-	e, ok := s.entries[name]
+	e, ok := s.entries[strings.ToLower(name)]
 	if !ok || len(args) > 32 {
 		return nil, errors.New("invalid extension call")
 	}
@@ -124,6 +143,15 @@ func (s *Set) Call(name string, args []string) (any, error) {
 	switch out[0] {
 	case 's':
 		return base64.StdEncoding.EncodeToString(out[1:n]), nil
+	case 'V':
+		return map[string]string{"error": base64.StdEncoding.EncodeToString(out[1:n])}, nil
+	case 'd':
+		value := string(out[1:n])
+		if _, err := strconv.ParseFloat(value, 64); err != nil {
+			return nil, err
+		}
+		// A whole-valued float would become a PHP integer after JSON decoding.
+		return map[string]string{"decimal": value}, nil
 	case 'i':
 		return strconv.ParseInt(string(out[1:n]), 10, 64)
 	case 't', 'f':

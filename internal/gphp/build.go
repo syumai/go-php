@@ -22,8 +22,8 @@ import (
 const module = "github.com/syumai/go-php"
 const runtimeModule = "github.com/syumai/phpwasm2go"
 
-const peclVersion = "v0.2.1-pecl.1"
-const peclSum = "h1:/XyOW8FTZIB1Lcp3UuzK+XKxmPjQT2M5u2RtcVFehEg="
+const sdkVersion = "v0.2.1-sdk.1"
+const sdkSum = "h1:a8/gZRCk5HYq5iU4FhNXHBi4LAo/WXcjj+0h5Exi/B8="
 
 func moduleFile() ([]byte, error) {
 	prefix := "module " + module + "/gphpbuild\n\ngo 1.25.0\n\nrequire " + module + " "
@@ -51,9 +51,10 @@ func build(root, out string, spec app.Spec, env ...string) error {
 	if err != nil {
 		return err
 	}
+	useSDK := spec.HasExtensions() && os.Getenv("GPHP_RUNTIME_DIR") == ""
 	// Dependency replace directives do not propagate into a generated main module.
-	if spec.PECL {
-		mod = fmt.Appendf(mod, "\nreplace %s => %s %s\n", runtimeModule, runtimeModule, peclVersion)
+	if useSDK {
+		mod = fmt.Appendf(mod, "\nreplace %s => %s %s\n", runtimeModule, runtimeModule, sdkVersion)
 	} else if dir := os.Getenv("GPHP_RUNTIME_DIR"); dir != "" {
 		abs, err := filepath.Abs(dir)
 		if err != nil {
@@ -116,8 +117,8 @@ func main(){ app.Main(data,%q) }
 	if len(spec.ExtensionPaths) > 0 {
 		args = append(args, "-tags=gphp_ext")
 	}
-	if spec.PECL {
-		sum := runtimeModule + " " + peclVersion + " " + peclSum + "\n"
+	if useSDK {
+		sum := runtimeModule + " " + sdkVersion + " " + sdkSum + "\n"
 		if err := os.WriteFile(filepath.Join(temp, "go.sum"), []byte(sum), 0600); err != nil {
 			return err
 		}

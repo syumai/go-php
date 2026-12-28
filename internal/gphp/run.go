@@ -18,14 +18,14 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
 
   gphp ext list | ext sdk DIR | ext build [-I include] [-o DIR] file.c|DIR [library.a ...]
   gphp ext build [-o DIR] pecl:name[@version] | pie:vendor/name[@version]
-  gphp run [-pecl] [-ext SOURCE] [-timeout duration] [-root dir] script.php [args...]
-  gphp run [-pecl] [-ext SOURCE] [-f file | -r code | -] [args...]
-  gphp run [-pecl] -l file.php | -m | -v
-  gphp build [-pecl] [-ext SOURCE] [-root dir] [-o output] script.php
-  gphp test [-pecl] [-ext SOURCE] [-root dir] [-v] [-j N] [-c -o output] [paths...]
-  gphp http run [-pecl] [-ext SOURCE] [-readonly] [-root dir] [-addr localhost:8080] public/index.php
-  gphp http build [-pecl] [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
-  gphp image build [-pecl] [-http] [-push] -t tag script.php
+  gphp run [-ext SOURCE] [-timeout duration] [-root dir] script.php [args...]
+  gphp run [-ext SOURCE] [-f file | -r code | -] [args...]
+  gphp run [-ext SOURCE] -l file.php | -m | -v
+  gphp build [-ext SOURCE] [-root dir] [-o output] script.php
+  gphp test [-ext SOURCE] [-root dir] [-v] [-j N] [-c -o output] [paths...]
+  gphp http run [-ext SOURCE] [-readonly] [-root dir] [-addr localhost:8080] public/index.php
+  gphp http build [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
+  gphp image build [-ext pecl:name] [-http] [-push] -t tag script.php
   gphp get package[@version]...
   gphp mod tidy | download [--locked] [--no-dev] [--composer]
   gphp clean -modcache
@@ -73,16 +73,22 @@ func Run(ctx context.Context, args []string) (int, error) {
 		return 2, fmt.Errorf("unknown command %q\n%s", command, usage)
 	}
 	f := flag.NewFlagSet(command, flag.ContinueOnError)
-	f.BoolVar(&spec.PECL, "pecl", false, "use PHP with igbinary, msgpack, ds, redis, brotli and timezonedb")
-	if command != "image" {
-		f.Func("ext", "trusted extension directory, package or C source (repeatable)", func(v string) error {
-			if v == "" {
-				return fmt.Errorf("missing extension path")
+	f.Func("ext", "trusted extension directory, package or C source (repeatable)", func(v string) error {
+		if v == "" {
+			return fmt.Errorf("missing extension path")
+		}
+		if packageSpec(v) {
+			for _, item := range strings.Split(v, ",") {
+				if !packageSpec(item) {
+					return fmt.Errorf("expected pecl: or pie: package in %q", v)
+				}
+				spec.ExtensionPaths = append(spec.ExtensionPaths, item)
 			}
+		} else {
 			spec.ExtensionPaths = append(spec.ExtensionPaths, v)
-			return nil
-		})
-	}
+		}
+		return nil
+	})
 	root := f.String("root", "", "application root")
 	var out, tag string
 	var php phpFlags
@@ -118,8 +124,11 @@ func Run(ctx context.Context, args []string) (int, error) {
 		return 2, err
 	}
 	args = f.Args()
-	if len(spec.ExtensionPaths) > 0 && command == "run" && (php.modules || php.version || php.lint) {
-		return 2, fmt.Errorf("-ext requires a script, -r code or standard input")
+	if err := selectExtensions(&spec); err != nil {
+		return 2, err
+	}
+	if command == "image" && len(spec.ExtensionPaths) > 0 {
+		return 2, fmt.Errorf("scratch images do not support native extensions")
 	}
 	if timeout < 0 {
 		return 2, fmt.Errorf("-timeout cannot be negative")
@@ -235,7 +244,7 @@ func Run(ctx context.Context, args []string) (int, error) {
 		}
 		return 0, build(*root, out, spec)
 	}
-	if spec.PECL || len(spec.ExtensionPaths) > 0 {
+	if spec.HasExtensions() {
 		return runExtensions(ctx, *root, spec, args)
 	}
 	return spec.Execute(ctx, *root, nil, args)

@@ -21,8 +21,7 @@ You can pass a C file directly, for example `gphp run -ext demo.c index.php`.
 Use prebuilt packages to avoid repeating C compilation.
 Repeat `-ext` for additional packages. It works with script files,
 inline code (`-r`), standard input,
-`test`, `test -c`, `http run` and `http build`. The scratch images created by
-`gphp image build` do not support `-ext`.
+`test`, `test -c`, `http run` and `http build`. Scratch images support guest modules only.
 The run commands compile a temporary launcher and use the application on disk.
 Standalone builds embed the PHP application and omit directories containing
 `gphp-extension.json`. Keep build outputs outside the application root or
@@ -59,7 +58,7 @@ code that is compiled into your application.
 
 ## PECL and PIE packages
 
-Use `gphp ext list` to see the pinned releases. Both distribution
+Use `gphp ext list` to see native and guest releases. This section covers native modules. Both distribution
 channels use the same native build pipeline. The first column uses
 [PECL](https://pecl.php.net/) release archives. The second uses the
 Packagist distribution of a [PIE](https://github.com/php/pie) package.
@@ -96,12 +95,12 @@ Run the example above from the repository root. A direct selector in
 Each package directory includes `THIRD_PARTY_NOTICES`. Standalone
 applications carry those notices in the application archive.
 
-Only the scalar APIs in the table are available. Check functions with
-`function_exists`. The adapter omits module hooks, UUID constants, LZF
-stream filters and Zend error reporting. Invalid arguments can produce
-a RuntimeException. The [bundled PECL profile](../docs/gphp.md#pecl-extensions)
-runs a different set of extensions as Zend modules with their lifecycle
-and class registrations. `GPHPNATIVE` controls only native compilation.
+The native modules appear in `extension_loaded()`, `phpversion()` and
+Reflection. UUID registers integer constants through its original MINIT
+function. LZF stream filters and phpinfo table callbacks remain unavailable.
+See the [other six modules](../docs/gphp.md#pecl-extensions) for extensions
+that require guest-owned object state or session handlers. They can be
+combined with either native mode in the same process.
 
 For your own trusted SDK-compatible source directory, use
 `gphp ext build -o demo.gphpext ./src`. The builder looks for
@@ -112,11 +111,10 @@ the standard SDK and does not run install scripts or apply release
 recipes. Other Zend extensions require additional build and ABI support.
 
 Run `make gphp && sh scripts/test-native-packages.sh` with Python 3.9+
-and network access to test both channels and modes. It runs the FILE
-sections of eight upstream fixtures against their EXPECT output.
-The SDK exposes wrappers, so the full PHPT module checks do not apply.
+and network access to test both channels and modes. It checks SKIPIF, FILE
+and EXPECT for eight upstream fixtures.
 
-## SDK v1
+## SDK v2
 
 Run `gphp ext sdk DIR` to inspect the [header](sdk/include/php.h)
 and [entry adapter](sdk/entry.c) shipped with the CLI. Each translation
@@ -126,20 +124,34 @@ unit declares functions with `PHP_FUNCTION`, lists them in a
 supported source subset. Extra include paths use repeated `-I DIR`
 flags. Pass static archives for the selected target after the C file.
 
-The SDK copies strings and integers through a length-prefixed frame.
-It supports up to 32 positional arguments, 64 KiB per request and
-response including framing, and string, integer, boolean or null returns.
-Use unique global function names. Functions are PHP wrappers visible to
-`function_exists`. They are not registered as Zend modules with
-`extension_loaded`. This initial subset does not load existing PHP .so
-binaries or implement the complete Zend API. Classes, resources, zvals,
-by-reference arguments, module lifecycle hooks and phpize build scripts
-are unsupported. The default built-in extensions are unchanged.
+A native MINIT function may register integer constants and classes
+with public static methods using `REGISTER_LONG_CONSTANT`,
+`INIT_CLASS_ENTRY`, `PHP_ME` and `zend_register_internal_class`.
+The native adapter initializes once per process. Each PHP interpreter
+gets its own Zend registrations. Native calls use a common dispatch
+function in the guest. Zend pointers never cross the bridge.
 
-To use a generated package directly in a Go module, import it and
-pass its factory through `php.Config{Extensions: []ext.Factory{demo.Open}}`
-where `ext` is `github.com/syumai/go-php/ext`. Each PHP interpreter owns
-the resulting instances and releases them on close.
+The SDK copies scalar arguments as length-prefixed strings. It supports
+up to 32 positional arguments and 64 KiB per request and response,
+including framing. Return values can be strings, integers, doubles,
+booleans or null. The native bridge exposes variadic signatures. Native
+object instances, arbitrary zvals, by-reference parameters, request and
+shutdown hooks and arbitrary phpize-built shared libraries are unsupported.
+Use unique module, class, constant and function names. Rebuild old v1
+packages to use internal functions and module metadata. Existing v1
+entry tables still use wrappers.
+
+To embed the SDK from Go, select its runtime in the application's main
+module and import your generated native package.
+
+```sh
+go mod edit -replace=github.com/syumai/phpwasm2go=github.com/syumai/phpwasm2go@v0.2.1-sdk.1
+go mod tidy
+```
+
+Pass `php.Config{Extensions: []ext.Factory{demo.Open}, ZendModules: []string{"ds"}}`.
+Use the module name without a channel prefix. The default runtime has
+no registration bridge and supports legacy function wrappers only.
 
 Run `make gphp && sh scripts/test-ext.sh` from the repository root.
 Set `ZLIB_PREFIX` to a native zlib installation with a static archive

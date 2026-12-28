@@ -1,4 +1,4 @@
-"""Collect the FILE and EXPECT sections of scalar upstream PHPT cases."""
+"""Collect the SKIPIF, FILE and EXPECT sections of scalar upstream PHPT cases."""
 import hashlib
 import io
 from pathlib import Path
@@ -11,8 +11,7 @@ for name, cases in {
     "lzf": ["002", "003", "006"],
     "uuid": ["uuid_create", "uuid_is_valid", "uuid_parse", "uuid_unparse", "uuid_compare"],
 }.items():
-    # Use the exact PECL release just compiled by gphp. SKIPIF expects
-    # a Zend module, so these are function fixtures, not full PHPT runs.
+    # Use the exact PECL release just compiled by gphp.
     lines = (Path(name) / "THIRD_PARTY_NOTICES").read_bytes().splitlines()
     with urlopen(lines[1].decode(), timeout=60) as response:
         data = response.read()
@@ -23,5 +22,7 @@ for name, cases in {
             filename, = (p for p in archive.getnames() if p.endswith(f"/tests/{case}.phpt"))
             test = archive.extractfile(filename).read().replace(b"\r\n", b"\n")
             body, expected = test.split(b"--FILE--\n")[1].split(b"--EXPECT--\n")
+            skip = test.split(b"--SKIPIF--\n")[1].split(b"\n--")[0]
+            (out / f"{case}.skip.php").write_bytes(skip)
             (out / f"{case}.php").write_bytes(body)
             (out / f"{case}.expect").write_bytes(expected.strip())

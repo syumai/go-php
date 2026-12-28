@@ -15,12 +15,13 @@ builds carry these files and `gphp licenses -binary ./app` includes them
 in the report. Review linked system libraries, source and relinking
 requirements separately. Include your own notices for local SDK sources.
 
-## PECL builds
+## Extension SDK runtime
 
-The `-pecl` distribution includes the standard libraries listed below,
-the six registered PECL extensions and the bundled Brotli library.
+Any `-ext` build includes the standard libraries listed below, all six
+guest extension implementations and the bundled Brotli library.
+Only requested guest modules are registered.
 Use `gphp licenses -binary ./app` with the build machine's module cache.
-The [PECL runtime notices](https://github.com/syumai/phpwasm2go/blob/v0.2.1-pecl.1/THIRD_PARTY_NOTICES)
+The [PECL runtime notices](https://github.com/syumai/phpwasm2go/blob/v0.2.1-sdk.1/THIRD_PARTY_NOTICES)
 include the archive checksums and package terms. Retain the matching
 [build recipes](https://github.com/syumai/php-wasm/tree/main/pecl)
 and source archives alongside the standard materials.

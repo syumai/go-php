@@ -157,3 +157,9 @@ func frame(resp []byte, err error) (string, error) {
 	}
 	return readScalarAtField(resp, 1, (*pbReader).readString), nil
 }
+
+// ZendSDK reports whether the linked reactor can register native modules.
+func ZendSDK() bool {
+	sdk, ok := any((*base.Module)(nil)).(interface{ ZendSDKVersion() int })
+	return ok && sdk.ZendSDKVersion() == 2
+}

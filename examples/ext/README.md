@@ -13,7 +13,8 @@ gphp build -ext build/demo -o build/hello index.php
 ./build/hello
 ```
 
-The standalone program prints `Hello, PHP!`. It checks a binary string
+The sample checks module and class reflection, a MINIT constant and
+the native static method `Demo::scale`. The standalone program prints `Hello, PHP!`. It checks a binary string
 containing a NUL byte and a non-UTF-8 byte before printing the greeting.
 Only the executable is needed after packaging.
 

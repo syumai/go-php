@@ -1,15 +1,11 @@
 /* Only for the supported scalar API of the pinned LZF and UUID releases.
- * Their module hooks expose filters, constants and phpinfo in Zend. The
- * SDK exports functions only and does not run these hooks. */
+ * UUID registers integer constants through MINIT. Stream filters and
+ * phpinfo rows are outside the native SDK. */
 #include "php.h"
 #include <limits.h>
 #define PHP_VERSION_ID 80601
-#define SUCCESS 0
-#define FAILURE -1
-#define PHP_MINIT(name) NULL
 #define PHP_MSHUTDOWN(name) NULL
 #define PHP_MINFO(name) NULL
-#define PHP_MINIT_FUNCTION(name) int gphp_init_##name(int module_number)
 #define PHP_MSHUTDOWN_FUNCTION(name) int gphp_shutdown_##name(void)
 #define PHP_RINIT_FUNCTION(name) int gphp_request_##name(void)
 #define PHP_RSHUTDOWN_FUNCTION(name) int gphp_end_##name(void)
@@ -18,13 +14,6 @@
 #define php_info_print_table_header(...)
 #define php_info_print_table_row(...)
 #define php_info_print_table_end()
-#define REGISTER_LONG_CONSTANT(...)
-#define ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(...)
-#define ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(...)
-#define ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(...)
-#define ZEND_FUNCTION PHP_FUNCTION
-#define zend_argument_value_error(...)
-#define RETURN_THROWS() return
 #define ZEND_NUM_ARGS() call
 #define zend_parse_parameters_none() (call->argc == 0 ? SUCCESS : FAILURE)
 #define zend_parse_parameters(c,fmt,...) gphp_parse_impl(c,fmt,__VA_ARGS__)

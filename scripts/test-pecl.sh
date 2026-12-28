@@ -13,6 +13,7 @@ cleanup() {
     rm -r "$work"
 }
 trap cleanup EXIT
+modules=pecl:igbinary,pecl:msgpack,pecl:ds,pecl:redis,pecl:brotli,pecl:timezonedb
 mkdir "$work/app"
 cd "$work/app"
 cat > index.php <<'PHP'
@@ -28,21 +29,30 @@ $r = new Redis;
 if ($r->isConnected() || timezone_version_get() !== '2026.6') throw new Exception('metadata');
 echo 'ok';
 PHP
-"$gphp" run -pecl -m > ../modules
+if "$gphp" run -pecl -m 2>../removed; then exit 1; fi
+grep -q 'flag provided but not defined' ../removed
+"$gphp" ext build -o ../ds pecl:ds
+GPHP_ZEND_MODULES=redis "$gphp" run -ext ../ds -r 'if (!extension_loaded("ds") || extension_loaded("redis") || extension_loaded("igbinary")) exit(1);'
+"$gphp" run -ext pecl:igbinary -ext pecl:msgpack -r '
+foreach (["igbinary", "msgpack"] as $name) {
+    if (ini_set("session.serialize_handler", $name) === false) exit(1);
+}
+if (extension_loaded("ds")) exit(1);'
+"$gphp" run -ext "$modules" -m > ../modules
 grep -qx 'igbinary' ../modules
-test "$("$gphp" run -pecl -r 'echo phpversion("redis");')" = '6.4.0'
-"$gphp" run -pecl -l index.php | grep -q 'No syntax errors'
-test "$(printf '%s' '<?php echo phpversion("ds");' | "$gphp" run -pecl -)" = '2.0.0'
-test "$("$gphp" run -pecl index.php)" = 'ok'
-"$gphp" build -pecl -o ../cli index.php
-"$gphp" test -pecl -c -o ../suite index.php
-"$gphp" http build -pecl -readonly -o ../server index.php
+test "$("$gphp" run -ext "$modules" -r 'echo phpversion("redis");')" = '6.4.0'
+"$gphp" run -ext "$modules" -l index.php | grep -q 'No syntax errors'
+test "$(printf '%s' '<?php echo phpversion("ds");' | "$gphp" run -ext "$modules" -)" = '2.0.0'
+test "$("$gphp" run -ext "$modules" index.php)" = 'ok'
+"$gphp" build -ext "$modules" -o ../cli index.php
+"$gphp" test -ext "$modules" -c -o ../suite index.php
+"$gphp" http build -ext "$modules" -readonly -o ../server index.php
 cd ..
 rm -r app
 test "$(./cli)" = 'ok'
 ./suite
 "$gphp" licenses -binary ./cli > notices
-grep -Fq 'PECL extensions' notices
+grep -Fq 'Zend extension SDK' notices
 grep -Fq 'redis-6.4.0.tgz/LICENSE' notices
 grep -Fq 'brotli-0.21.1.tgz/brotli/LICENSE' notices
 addr=127.0.0.1:${PORT:-18417}

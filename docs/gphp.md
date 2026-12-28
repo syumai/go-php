@@ -189,6 +189,13 @@ Review the [distribution checklist](../DISTRIBUTION.md) for source delivery,
 relinking and license notices. A successful strict check only means the
 scanner reported no unresolved items.
 
+## Building C extensions
+
+Use [gphp ext](../ext) to compile an SDK-compatible C file and optional
+static libraries. Pass the resulting directory with `-ext` on run,
+test or build commands. See the [two-extension example](../examples/ext).
+Native linking and loading run trusted code with host privileges.
+
 ## Pure Go extensions
 
 Use one build flag to replace the entire optional extension set.

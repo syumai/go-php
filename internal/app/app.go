@@ -14,10 +14,16 @@ import (
 	"strings"
 
 	php "github.com/syumai/go-php"
+	"github.com/syumai/go-php/ext"
 )
 
+// Extensions is filled by the generated main package before execution.
+var Extensions []ext.Factory
+
 type Spec struct {
-	PureGo                                   bool `json:",omitempty"`
+	ExtensionPaths                           []string `json:"-"`
+	DiskRoot                                 string   `json:",omitempty"`
+	PureGo                                   bool     `json:",omitempty"`
 	Entry                                    string
 	HTTP, Test, Verbose, ReadOnly, Collation bool
 	Addr                                     string
@@ -38,6 +44,9 @@ func embedded(data, config string) (int, error) {
 	var s Spec
 	if err := json.Unmarshal([]byte(config), &s); err != nil {
 		return 1, err
+	}
+	if s.DiskRoot != "" {
+		return s.Execute(context.Background(), s.DiskRoot, nil, os.Args[1:])
 	}
 	files, err := zip.NewReader(strings.NewReader(data), int64(len(data)))
 	if err != nil {
@@ -121,6 +130,7 @@ func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []stri
 			c.Env = append(env, "TMPDIR=/tmp")
 		}
 	}
+	c.Extensions = Extensions
 	if s.HTTP && s.ReadOnly {
 		if files == nil {
 			files = os.DirFS(root)

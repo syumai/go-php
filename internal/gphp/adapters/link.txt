@@ -1,0 +1,21 @@
+package extension
+
+/*
+#cgo LDFLAGS: ${SRCDIR}/module.o
+int GPHP_ENTRY(int, unsigned char *, int, unsigned char *, int);
+*/
+import "C"
+import (
+    "unsafe"
+    "sync"
+    "github.com/syumai/go-php/ext"
+)
+type instance struct{}
+var mu sync.Mutex
+func Open() ext.Module{return instance{}}
+func(instance) Close(){}
+func(instance) Invoke(i int32,in,out []byte) int32{
+    mu.Lock()
+    defer mu.Unlock()
+    return int32(C.GPHP_ENTRY(C.int(i),(*C.uchar)(unsafe.Pointer(unsafe.SliceData(in))),C.int(len(in)),(*C.uchar)(unsafe.Pointer(unsafe.SliceData(out))),C.int(len(out))))
+}

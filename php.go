@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/syumai/go-php/ext"
 	"github.com/syumai/go-php/internal"
 )
 
@@ -21,6 +22,7 @@ import (
 type PHP struct {
 	mu              sync.Mutex
 	reactor         internal.Reactor
+	extensions      *ext.Set
 	lifetime        context.Context
 	cancel          context.CancelFunc
 	released        bool
@@ -66,6 +68,7 @@ func ExitCode(err error) (int, bool) {
 // Env contains KEY=value strings. Streams serve WASI descriptors, RunFile output and shutdown output.
 // Synchronize shared streams when running concurrent requests.
 type Config struct {
+	Extensions     []ext.Factory
 	Image          *Image
 	Root           string
 	FS             fs.FS
@@ -94,7 +97,32 @@ func New(cfg Config) (*PHP, error) {
 		bindings: make(map[string]GoFunc),
 	}
 	installExtensions(p)
-	if err := p.reactor.Open(ctx, internal.RequestOptions(cfg), func(ctx context.Context, input []byte) []byte {
+	if len(cfg.Extensions) > 0 {
+		set, err := ext.Open(cfg.Extensions)
+		if err != nil {
+			cancel()
+			return nil, err
+		}
+		p.extensions = set
+		p.bindings["__gphp_extension"] = func(ctx context.Context, a []Value) (Value, error) {
+			if len(a) != 2 {
+				return Value{}, errors.New("invalid extension request")
+			}
+			name, err := As[string](a[0])
+			if err != nil {
+				return Value{}, err
+			}
+			args, err := As[[]string](a[1])
+			if err != nil {
+				return Value{}, err
+			}
+			v, err := set.Call(name, args)
+			return ValueOf(v), err
+		}
+		p.bindingsChanged = true
+	}
+	opts := internal.RequestOptions{Image: cfg.Image, Root: cfg.Root, FS: cfg.FS, Env: cfg.Env, Stdin: cfg.Stdin, Stdout: cfg.Stdout, Stderr: cfg.Stderr}
+	if err := p.reactor.Open(ctx, opts, func(ctx context.Context, input []byte) []byte {
 		// Bind requests are JSON arrays. Call returns a separate, NUL-prefixed
 		// JSON message so PHP output never becomes part of a return value.
 		if p.calling && len(input) > 0 && input[0] == 0 {
@@ -103,6 +131,9 @@ func New(cfg Config) (*PHP, error) {
 		}
 		return dispatch(ctx, p.active, input)
 	}); err != nil {
+		if p.extensions != nil {
+			p.extensions.Close()
+		}
 		cancel()
 		return nil, err
 	}
@@ -169,6 +200,9 @@ func (p *PHP) release() {
 	p.active = nil
 	p.bindingsMu.Unlock()
 	p.reactor.Release()
+	if p.extensions != nil {
+		p.extensions.Close()
+	}
 	p.released = true
 }
 

@@ -49,6 +49,11 @@ func licenses(args []string, w io.Writer) error {
 	var r noticeReport
 	fmt.Fprintln(&r, "Original php-wasm and go-php code is MIT licensed. See DISTRIBUTION.md for third-party terms.")
 	fmt.Fprintf(&r, "Go executable %s (%s)\n", info.Path, info.GoVersion)
+	for _, setting := range info.Settings {
+		if setting.Key == "-tags" && setting.Value == "gphp_ext" {
+			r.review("include notices for the selected C extensions, their linked libraries and generated code")
+		}
+	}
 	var runtimeFound, translationFound bool
 	own, _ := debug.ReadBuildInfo()
 	files := php.DistributionFiles()

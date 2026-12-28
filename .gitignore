@@ -1,1 +1,3 @@
 /bin/
+*.gphpext/
+/examples/ext/build/

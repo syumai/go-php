@@ -83,7 +83,15 @@ func build(root, out string, spec app.Spec, env ...string) error {
 	if filepath.ToSlash(rel) == spec.Entry {
 		return fmt.Errorf("cannot replace the entry script")
 	}
-	if err := pack(root, filepath.ToSlash(rel), filepath.Join(temp, "app.zip"), spec); err != nil {
+	mod, cgo, err := attachExtensions(temp, spec, mod, env)
+	if err != nil {
+		return err
+	}
+	if spec.DiskRoot != "" {
+		if err := os.WriteFile(filepath.Join(temp, "app.zip"), nil, 0600); err != nil {
+			return err
+		}
+	} else if err := pack(root, filepath.ToSlash(rel), filepath.Join(temp, "app.zip"), spec); err != nil {
 		return err
 	}
 	config, err := json.Marshal(spec)
@@ -106,6 +114,9 @@ func main(){ app.Main(data,%q) }
 		return err
 	}
 	args := []string{"build", "-mod=mod", "-trimpath", "-ldflags=-s -w"}
+	if len(spec.ExtensionPaths) > 0 {
+		args = append(args, "-tags=gphp_ext")
+	}
 	if spec.PureGo {
 		sum := runtimeModule + " " + coreVersion + " " + coreSum + "\n"
 		if err := os.WriteFile(filepath.Join(temp, "go.sum"), []byte(sum), 0600); err != nil {
@@ -115,7 +126,7 @@ func main(){ app.Main(data,%q) }
 	}
 	cmd := exec.Command("go", append(args, "-o", dest, ".")...)
 	cmd.Dir = temp
-	cmd.Env = append(append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0"), env...)
+	cmd.Env = append(append(os.Environ(), "GOWORK=off", "CGO_ENABLED="+cgo), env...)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	return cmd.Run()
 }
@@ -167,6 +178,11 @@ func pack(dir, exclude, target string, spec app.Spec) error {
 		}
 		if name == "." {
 			return nil
+		}
+		if d.IsDir() {
+			if _, err := root.Stat(filepath.Join(name, "gphp-extension.json")); err == nil {
+				return fs.SkipDir
+			}
 		}
 		if name == exclude || ignored(name, patterns) {
 			if d.IsDir() {

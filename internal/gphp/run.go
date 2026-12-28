@@ -16,14 +16,15 @@ import (
 
 const usage = `gphp runs PHP applications on the embedded Go interpreter.
 
-  gphp run [-timeout duration] [-root dir] script.php [args...]
+  gphp ext sdk DIR | ext build [-I include] [-o DIR] file.c [library.a ...]
+  gphp run [-ext DIR] [-timeout duration] [-root dir] script.php [args...]
   gphp run [-f file | -r code | -] [args...]
   gphp run -l file.php | -m | -v
-  gphp build [-purego] [-root dir] [-o output] script.php
-  gphp test [-root dir] [-v] [-j N] [-c [-purego] -o output] [paths...]
-  gphp http run [-readonly] [-root dir] [-addr localhost:8080] public/index.php
-  gphp http build [-purego] [-readonly] [-root dir] [-o output] public/index.php
-  gphp image build [-purego] [-http] [-push] -t tag script.php
+  gphp build [-ext DIR] [-purego] [-root dir] [-o output] script.php
+  gphp test [-ext DIR] [-root dir] [-v] [-j N] [-c [-purego] -o output] [paths...]
+  gphp http run [-ext DIR] [-readonly] [-root dir] [-addr localhost:8080] public/index.php
+  gphp http build [-ext DIR] [-purego] [-readonly] [-root dir] [-o output] public/index.php
+  gphp image build [-ext DIR] [-purego] [-http] [-push] -t tag script.php
   gphp get package[@version]...
   gphp mod tidy | download [--locked] [--no-dev] [--composer]
   gphp clean -modcache
@@ -44,6 +45,8 @@ func Run(ctx context.Context, args []string) (int, error) {
 	case "help", "-h", "--help":
 		fmt.Println(usage)
 		return 0, nil
+	case "ext":
+		return 0, extensionCmd(ctx, args)
 	case "licenses":
 		return 0, licenses(args, os.Stdout)
 	case "version", "-v":
@@ -69,6 +72,13 @@ func Run(ctx context.Context, args []string) (int, error) {
 	if command == "build" || command == "image" || command == "test" {
 		f.BoolVar(&spec.PureGo, "purego", false, "omit optional PHP extensions and use the Go compatibility subset")
 	}
+	f.Func("ext", "trusted extension package or C source (repeatable)", func(v string) error {
+		if v == "" {
+			return fmt.Errorf("missing extension path")
+		}
+		spec.ExtensionPaths = append(spec.ExtensionPaths, v)
+		return nil
+	})
 	root := f.String("root", "", "application root")
 	var out, tag string
 	var php phpFlags
@@ -104,6 +114,12 @@ func Run(ctx context.Context, args []string) (int, error) {
 		return 2, err
 	}
 	args = f.Args()
+	if len(spec.ExtensionPaths) > 0 && spec.PureGo {
+		return 2, fmt.Errorf("-ext cannot be combined with -purego")
+	}
+	if len(spec.ExtensionPaths) > 0 && command == "run" && (php.inline || php.modules || php.version || php.lint || len(args) == 0 && php.file == "" || len(args) > 0 && args[0] == "-") {
+		return 2, fmt.Errorf("-ext requires a script file")
+	}
 	if spec.Test && spec.PureGo && !compile {
 		return 2, fmt.Errorf("-purego requires test -c")
 	}
@@ -220,6 +236,9 @@ func Run(ctx context.Context, args []string) (int, error) {
 			}
 		}
 		return 0, build(*root, out, spec)
+	}
+	if len(spec.ExtensionPaths) > 0 {
+		return runExtensions(ctx, *root, spec, args)
 	}
 	return spec.Execute(ctx, *root, nil, args)
 }

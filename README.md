@@ -165,6 +165,20 @@ roots, file exclusions and Docker builds. The Go toolchain builds binaries.
 No system PHP or Composer is required. The [sample project](examples/shop)
 runs with `gphp run examples/shop/public/index.php Ada` from this checkout.
 
+### Add C extensions
+
+Build a [C extension](ext) once and reuse it with `-ext`. The SDK follows
+[gperl's XS approach](https://github.com/goccy/go-perl/tree/main/xs).
+The default backend uses WASI and wasm2go. Trusted native modules can
+also be linked or embedded. Native code runs with host privileges.
+
+```sh
+# Set WASI_SDK_PATH before building the extension.
+gphp ext build -o demo.gphpext examples/ext/demo.c
+gphp build -ext demo.gphpext -o hello examples/ext/index.php
+./hello
+```
+
 ### Pure Go extensions
 
 `gphp build -purego -o hello script.php` selects a smaller PHP core

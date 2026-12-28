@@ -2,7 +2,7 @@
 
 Run from the go-php checkout. Use Go 1.25+, Python 3.10+, Make, a POSIX
 shell, Git and network access. Both targets build gphp from the working
-tree and install the pinned packages with its embedded Composer. They
+tree and install pinned packages with its locked installer. They
 do not use a global gphp, Composer or an adjacent examples checkout.
 
 ```sh
@@ -25,6 +25,9 @@ make compatibility
   vendor trees. The [reviewed baseline](https://github.com/syumai/go-php-examples/blob/1095a346d60f4317e87e497bfc52cf1be9b92c10/compatibility/baseline.json)
   sets per-suite floors on tests and assertions and limits skips, risky
   tests and differences from native PHP. Failures on either runtime fail CI.
+
+The full suite includes Composer itself as a CLI test subject. It does not
+use the Composer CLI to install the dependencies.
 
 A passing row covers the named operation at the recorded version. The
 standalone report measures one shared test executable, not independent

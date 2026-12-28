@@ -53,7 +53,7 @@ func TestComposerArchive(t *testing.T) {
 	if err := os.WriteFile(file, data, 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err := preparePackages(context.Background(), cache, dir, []lockedPackage{p, {Type: "metapackage"}}); err != nil {
+	if err := preparePackages(context.Background(), cache, dir, []lockedPackage{p, {Type: "metapackage"}}, false); err != nil {
 		t.Fatal(err)
 	}
 	got, err := os.ReadFile(filepath.Join(dir, "files", key))
@@ -83,10 +83,14 @@ func TestDownloadWithoutComposer(t *testing.T) {
 
 func TestComposerInstall(t *testing.T) {
 	if os.Getenv("GPHP_TEST_COMPOSER") == "" {
-		t.Skip("set GPHP_TEST_COMPOSER=1 to download Composer and psr/log")
+		t.Skip("set GPHP_TEST_COMPOSER=1 to download autoload files and psr/log")
 	}
 	t.Chdir(t.TempDir())
 	t.Setenv("PATH", "")
+	home := t.TempDir()
+	for _, key := range []string{"HOME", "XDG_CACHE_HOME", "LocalAppData"} {
+		t.Setenv(key, home)
+	}
 	const ref = "f16e1d5863e37f8d8c2a01719f5b34baa2b714d3"
 	files := map[string]string{
 		"composer.json": `{"name":"app/test","require":{"psr/log":"3.0.2"},"autoload":{"psr-4":{"Demo\\":"app/"}},"config":{"optimize-autoloader":true},"scripts":{"post-install-cmd":"exit 42"}}`,
@@ -107,8 +111,80 @@ func TestComposerInstall(t *testing.T) {
 	if code, err := run([]string{"run", "-r", `$loader = require 'vendor/autoload.php'; if (!isset($loader->getClassMap()[Demo\Probe::class])) exit(3); new Psr\Log\NullLogger();`}); code != 0 || err != nil {
 		t.Fatal(code, err)
 	}
-	source, err := os.ReadFile("vendor/composer/autoload_static.php")
+	cache, err := composerCache()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if files, err := filepath.Glob(filepath.Join(cache, "*.phar")); err != nil || len(files) > 0 {
+		t.Fatal("locked install fetched a PHAR", files, err)
+	}
+	source, err := os.ReadFile("vendor/composer/autoload_classmap.php")
 	if err != nil || !bytes.Contains(source, []byte("__DIR__ . '/../..' . '/app/Probe.php'")) {
 		t.Fatalf("application classmap is not relocatable: %v", err)
+	}
+}
+
+func TestUnpackDistribution(t *testing.T) {
+	for _, name := range []string{"../file", "pkg/../../file", "no-root"} {
+		data := distFixture(t, name)
+		if err := unpack(data, t.TempDir()); err == nil {
+			t.Errorf("accepted %q", name)
+		}
+	}
+	root := t.TempDir()
+	if err := unpack(distFixture(t, "pkg/src/demo.php"), root); err != nil {
+		t.Fatal(err)
+	}
+	if data, err := os.ReadFile(filepath.Join(root, "src", "demo.php")); err != nil || string(data) != "<?php" {
+		t.Fatal(err, string(data))
+	}
+}
+
+func TestPrivateModuleCache(t *testing.T) {
+	t.Chdir(t.TempDir())
+	home := t.TempDir()
+	for _, key := range []string{"HOME", "XDG_CACHE_HOME", "LocalAppData"} {
+		t.Setenv(key, home)
+	}
+	t.Setenv("PATH", "")
+	cache, err := composerCache()
+	if err != nil || !strings.HasPrefix(cache, home+string(os.PathSeparator)) {
+		t.Fatal(cache, err)
+	}
+	for _, dir := range []string{cache, filepath.Join(home, "composer")} {
+		if err := os.MkdirAll(dir, 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if code, err := run([]string{"clean", "-modcache"}); code != 0 || err != nil {
+		t.Fatal(code, err)
+	}
+	if _, err := os.Stat(cache); !os.IsNotExist(err) {
+		t.Fatal("gphp cache still exists")
+	}
+	if _, err := os.Stat(filepath.Join(home, "composer")); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestResolvePackagist(t *testing.T) {
+	if os.Getenv("GPHP_TEST_COMPOSER") == "" {
+		t.Skip("requires Packagist metadata")
+	}
+	t.Chdir(t.TempDir())
+	t.Setenv("PATH", "")
+	for _, args := range [][]string{{"get", "psr/log:3.0.2"}, {"mod", "tidy"}, {"run", "-r", `require 'vendor/autoload.php'; new Psr\Log\NullLogger();`}} {
+		if code, err := run(args); err != nil || code != 0 {
+			t.Fatal(args, code, err)
+		}
+	}
+	if err := os.WriteFile("vendor/custom.php", []byte("local"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := run([]string{"mod", "download"}); err == nil {
+		t.Fatal("ignored local changes")
+	}
+	if b, err := os.ReadFile("vendor/custom.php"); err != nil || string(b) != "local" {
+		t.Fatal("lost local changes")
 	}
 }

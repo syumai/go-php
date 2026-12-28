@@ -325,33 +325,42 @@ See [test scope and regression checks](compatibility/README.md).
 
 ### Composer and tests
 
+Run these commands in the project directory. No global Composer or system
+PHP installation is required.
+
 ```sh
-gphp get psr/log       # composer require psr/log
-gphp mod tidy          # composer update
-gphp mod download      # composer install
-gphp mod download --locked --no-dev  # use the embedded PHP runtime
-gphp clean -modcache   # composer clear-cache
+gphp mod download --locked --no-dev
+gphp get psr/log
+gphp mod tidy
+gphp clean -modcache
 ```
 
-Run `gphp mod download --locked` in a project with composer.json and
-composer.lock. Go fetches a SHA-256-pinned Composer 2.11.4 PHAR and public
-GitHub ZIP distributions pinned to commits. gphp runs Composer on its own
-PHP interpreter to check the lock, install packages and generate autoloaders.
-No system PHP or Composer is needed. Use `--no-dev` for production packages.
-The first run requires Internet access. `gphp clean -modcache` clears this
-cache and the system Composer cache if Composer is installed.
+**Locked installs.** With composer.json and composer.lock, `gphp mod download`
+and `gphp mod download --locked` use the same installer. Go fetches public
+GitHub ZIPs pinned to commits and extracts them in a staging directory.
+The embedded interpreter generates PSR-4, PSR-0, classmap and file autoload
+maps, installed-package metadata and PHP bin launchers. The first install
+fetches SHA-256-pinned ClassLoader.php, InstalledVersions.php and their MIT
+license from Composer 2.11.4 for runtime compatibility. It never fetches or
+runs the Composer PHAR. Subsequent installs can use the local cache.
+`--no-dev` omits development packages and root development autoload rules.
 
-The embedded installer disables plugins and scripts, does not query Packagist
-for advisories and does not preserve executable permissions from archives.
-Only use trusted projects and reviewed lockfiles. Composer may warn about
-unavailable unzip tools. gphp extracts ZIPs with PharData. To skip a specific
-platform check use `--ignore-platform-req=ext-name` only after checking the
-application can run without that extension.
+The installer checks the manifest hash, required packages, PHP version and
+extension presence. It assumes a trusted, already resolved lockfile. It
+does not solve package constraints, check extension versions, run plugins
+or scripts, or perform a security audit. Only skip a platform check with
+`--ignore-platform-req=ext-name` if the application can run without it.
+Move an existing unmanaged or locally edited vendor/ aside before installing.
+For custom vendor paths, more complex platform constraints or an existing
+Composer installation tree, use `gphp mod download --composer` to run the
+pinned PHAR with scripts and plugins disabled. The same ZIP restrictions apply.
 
-Without `--locked`, download uses system Composer when available and falls
-back to the embedded installer otherwise. Changing constraints with `get`
-or `mod tidy`, creating a lockfile and installing other distribution formats
-still require system Composer. Application builds use the existing vendor/ tree.
+**Resolution.** `gphp get package[:version]` and `gphp mod tidy` use a
+SHA-256-pinned Composer 2.11.4 PHAR under gphp to update the manifest and
+lockfile, then use the locked installer. Only the resolver has a Go binding
+for public Packagist metadata. Private repositories and VCS checkouts
+require a separate package manager. `gphp clean -modcache` removes only
+gphp's package cache. Builds use the application's existing vendor/ tree.
 
 ```sh
 gphp test -root examples/shop -v -j 2

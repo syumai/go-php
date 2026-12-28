@@ -5,7 +5,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha1"
-	"crypto/sha256"
+
 	_ "embed"
 	"encoding/json"
 	"fmt"
@@ -13,7 +13,6 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -124,7 +123,7 @@ func fetchComposerFile(ctx context.Context, cache, key, url string, check func([
 	return data, os.Rename(tmp.Name(), file)
 }
 
-func preparePackages(ctx context.Context, cache, dir string, packages []lockedPackage) error {
+func preparePackages(ctx context.Context, cache, dir string, packages []lockedPackage, extract bool) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	var wg sync.WaitGroup
@@ -146,7 +145,9 @@ func preparePackages(ctx context.Context, cache, dir string, packages []lockedPa
 			if err == nil {
 				data, err = fetchComposerFile(ctx, cache, key, url, func(b []byte) error { return checkArchive(b, pkg.Dist.Shasum) })
 			}
-			if err == nil {
+			if err == nil && extract {
+				err = unpack(data, filepath.Join(dir, pkg.Name))
+			} else if err == nil {
 				file := filepath.Join(dir, "files", key)
 				if err = os.MkdirAll(filepath.Dir(file), 0700); err == nil {
 					err = os.WriteFile(file, data, 0600)
@@ -165,15 +166,10 @@ func preparePackages(ctx context.Context, cache, dir string, packages []lockedPa
 }
 
 func download(ctx context.Context, args []string) (int, error) {
-	if !slices.Contains(args, "--locked") {
-		if _, err := exec.LookPath("composer"); err == nil {
-			return 0, composer("install", args)
-		}
-	}
 	flags := []string{"install", "--no-plugins", "--no-scripts", "--no-interaction", "--no-progress", "--prefer-dist"}
 	for _, arg := range args {
 		switch {
-		case arg == "--locked":
+		case arg == "--locked", arg == "--composer":
 		case arg == "--no-dev", strings.HasPrefix(arg, "--ignore-platform-req="):
 			flags = append(flags, arg)
 		default:
@@ -182,7 +178,7 @@ func download(ctx context.Context, args []string) (int, error) {
 	}
 	data, err := os.ReadFile("composer.lock")
 	if err != nil {
-		return 1, fmt.Errorf("embedded Composer needs a lockfile: %w", err)
+		return 1, fmt.Errorf("run gphp mod tidy to generate a lockfile: %w", err)
 	}
 	var lock struct {
 		Packages []lockedPackage
@@ -201,12 +197,10 @@ func download(ctx context.Context, args []string) (int, error) {
 	if err != nil {
 		return 1, err
 	}
-	phar, err := fetchComposerFile(ctx, cache, "composer-"+composerDigest+".phar", composerURL, func(b []byte) error {
-		if fmt.Sprintf("%x", sha256.Sum256(b)) != composerDigest {
-			return fmt.Errorf("Composer PHAR checksum mismatch")
-		}
-		return nil
-	})
+	if !slices.Contains(args, "--composer") {
+		return installLocked(ctx, cache, lock.Packages, args)
+	}
+	phar, err := composerPHAR(ctx, cache)
 	if err != nil {
 		return 1, err
 	}
@@ -222,7 +216,7 @@ func download(ctx context.Context, args []string) (int, error) {
 		}
 	}
 	fmt.Fprintf(os.Stderr, "gphp: preparing %d locked packages\n", len(lock.Packages))
-	if err := preparePackages(ctx, cache, dir, lock.Packages); err != nil {
+	if err := preparePackages(ctx, cache, dir, lock.Packages, false); err != nil {
 		return 1, err
 	}
 	p, err := php.New(php.Config{

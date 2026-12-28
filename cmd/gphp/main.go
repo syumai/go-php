@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
@@ -24,7 +23,7 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
   gphp http build [-readonly] [-root dir] [-o output] public/index.php
   gphp image build [-http] [-push] -t tag script.php
   gphp get package[:version]...
-  gphp mod tidy | download [--locked] [--no-dev]
+  gphp mod tidy | download [--locked] [--no-dev] [--composer]
   gphp clean -modcache
   gphp licenses [-strict] [-binary executable]
   gphp version`
@@ -67,18 +66,15 @@ func run(args []string) (int, error) {
 		if err := os.RemoveAll(dir); err != nil {
 			return 1, err
 		}
-		if _, err := exec.LookPath("composer"); err == nil {
-			return 0, composer("clear-cache", nil)
-		}
 		return 0, nil
 	case "get":
-		return 0, composer("require", args)
+		return resolve(ctx, "require", args)
 	case "mod":
 		if len(args) > 0 && args[0] == "download" {
 			return download(ctx, args[1:])
 		}
 		if len(args) == 1 && args[0] == "tidy" {
-			return 0, composer("update", nil)
+			return resolve(ctx, "update", nil)
 		}
 		return 2, fmt.Errorf("expected mod tidy or mod download")
 	case "image":
@@ -243,10 +239,4 @@ func projectDir(entry string) string {
 		return filepath.Dir(start)
 	}
 	return start
-}
-
-func composer(action string, args []string) error {
-	cmd := exec.Command("composer", append([]string{action}, args...)...)
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
-	return cmd.Run()
 }

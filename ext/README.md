@@ -6,9 +6,10 @@ applications. A PHP installation and phpize are unnecessary.
 
 ## Build and run
 
-From the [example directory](../examples/ext), set `WASI_SDK_PATH` to
-the root of your WASI SDK installation. Build into a new directory.
-The first build fetches wasm2go v0.9.1 with the Go toolchain.
+From the [example directory](../examples/ext), use a host C compiler
+and build into a new directory. The default links native code into the
+application. Only use trusted sources. For separate linear memory, see
+[WASI extensions](#wasi-extensions) below.
 
 ```sh
 gphp ext build -o demo.gphpext demo.c
@@ -26,15 +27,14 @@ Standalone builds embed the PHP application and omit directories containing
 `gphp-extension.json`. Keep build outputs outside the application root or
 exclude them in .gphpignore.
 
-## Backends
+## Native extensions
 
 Set `GPHPNATIVE` when compiling the extension. A prebuilt directory
 already records its backend. The application builder preserves that choice.
 
 | GPHPNATIVE | Build output | Execution |
 | --- | --- | --- |
-| `wasm` (default) | WASI reactor translated to Go with wasm2go | Separate linear memory per interpreter, no native extension loader |
-| `link` | Relocatable object exporting one entry point | Linked with cgo into the executable |
+| `link` (default) | Relocatable object exporting one entry point | Linked with cgo into the executable |
 | `load` | Shared library embedded in the executable | Extracted to a private temporary directory, loaded once with purego and unlinked |
 
 ```sh
@@ -54,10 +54,27 @@ dynamic loader and an executable temporary filesystem.
 globals persist across requests. Calls through each native adapter are
 serialized. Never retain argument pointers. Treat sources, libraries and
 prebuilt packages as trusted build inputs. Prebuilt packages contain Go
-code that is compiled into your application. The Wasm backend limits
+code that is compiled into your application.
+
+## WASI extensions
+
+Set `WASI_SDK_PATH` to the WASI SDK root. The first build fetches
+wasm2go v0.9.1 using the Go toolchain.
+
+```sh
+gphp ext build -wasm -o isolated demo.c
+gphp build -ext isolated -o hello-wasi index.php
+```
+
+This produces a reusable Go package with separate memory per interpreter.
+It also supports cross-compilation and scratch images. Unset the retired
+`GPHPNATIVE=wasm` environment variable and pass `-wasm` at extension
+build time. Existing Wasm packages continue to work. Passing a C file
+directly to `-ext` now builds native code.
+
+The Wasm backend limits
 linear memory to 16 MiB and supplies a step budget for each invocation.
-It does not make an arbitrary build input safe. The `-purego` profile
-rejects all add-on extensions, including Wasm ones.
+Only compile trusted build inputs.
 
 ## SDK v1
 
@@ -84,7 +101,7 @@ pass its factory through `php.Config{Extensions: []ext.Factory{demo.Open}}`
 where `ext` is `github.com/syumai/go-php/ext`. Each PHP interpreter owns
 the resulting instances and releases them on close.
 
-Run `make gphp && sh scripts/test-ext.sh` from the repository root with
-the SDK available. Set `ZLIB_WASI` to a WASI zlib installation to include
+Run `make gphp && sh scripts/test-ext.sh` from the repository root.
+Set `WASI_SDK_PATH` to include WASI tests and `ZLIB_WASI` to a WASI zlib installation to include
 the compression example. Review the extension and archive licenses
 separately. The binary notice report flags this review.

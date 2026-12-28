@@ -16,21 +16,23 @@ import (
 
 const usage = `gphp runs PHP applications on the embedded Go interpreter.
 
-  gphp ext sdk DIR | ext build [-I include] [-o DIR] file.c [library.a ...]
+  gphp ext sdk DIR | ext build [-wasm] [-I include] [-o DIR] file.c [library.a ...]
   gphp run [-pecl] [-ext DIR] [-timeout duration] [-root dir] script.php [args...]
   gphp run [-pecl] [-f file | -r code | -] [args...]
   gphp run [-pecl] -l file.php | -m | -v
-  gphp build [-pecl] [-ext DIR] [-purego] [-root dir] [-o output] script.php
-  gphp test [-pecl] [-ext DIR] [-root dir] [-v] [-j N] [-c [-purego] -o output] [paths...]
+  gphp build [-pecl] [-ext DIR] [-root dir] [-o output] script.php
+  gphp test [-pecl] [-ext DIR] [-root dir] [-v] [-j N] [-c -o output] [paths...]
   gphp http run [-pecl] [-ext DIR] [-readonly] [-root dir] [-addr localhost:8080] public/index.php
-  gphp http build [-pecl] [-ext DIR] [-purego] [-readonly] [-root dir] [-o output] public/index.php
-  gphp image build [-pecl] [-ext DIR] [-purego] [-http] [-push] -t tag script.php
+  gphp http build [-pecl] [-ext DIR] [-readonly] [-root dir] [-o output] public/index.php
+  gphp image build [-pecl] [-ext DIR] [-http] [-push] -t tag script.php
   gphp get package[@version]...
   gphp mod tidy | download [--locked] [--no-dev] [--composer]
   gphp clean -modcache
   gphp licenses [-strict] [-binary executable]
   gphp version
 
+GPHPNATIVE selects link (default) or load for trusted native C extensions.
+Both execute with host privileges. Use ext build -wasm for a WASI extension.
 Use -no-sync to skip first-run installation of locked dependencies.`
 
 func Run(ctx context.Context, args []string) (int, error) {
@@ -69,9 +71,6 @@ func Run(ctx context.Context, args []string) (int, error) {
 		return 2, fmt.Errorf("unknown command %q\n%s", command, usage)
 	}
 	f := flag.NewFlagSet(command, flag.ContinueOnError)
-	if command == "build" || command == "image" || command == "test" {
-		f.BoolVar(&spec.PureGo, "purego", false, "omit optional PHP extensions and use the Go compatibility subset")
-	}
 	f.BoolVar(&spec.PECL, "pecl", false, "use PHP with igbinary, msgpack, ds, redis, brotli and timezonedb")
 	f.Func("ext", "trusted extension package or C source (repeatable)", func(v string) error {
 		if v == "" {
@@ -115,17 +114,8 @@ func Run(ctx context.Context, args []string) (int, error) {
 		return 2, err
 	}
 	args = f.Args()
-	if spec.PECL && spec.PureGo {
-		return 2, fmt.Errorf("-pecl cannot be combined with -purego")
-	}
-	if len(spec.ExtensionPaths) > 0 && spec.PureGo {
-		return 2, fmt.Errorf("-ext cannot be combined with -purego")
-	}
 	if len(spec.ExtensionPaths) > 0 && command == "run" && (php.inline || php.modules || php.version || php.lint || len(args) == 0 && php.file == "" || len(args) > 0 && args[0] == "-") {
 		return 2, fmt.Errorf("-ext requires a script file")
-	}
-	if spec.Test && spec.PureGo && !compile {
-		return 2, fmt.Errorf("-purego requires test -c")
 	}
 	if timeout < 0 {
 		return 2, fmt.Errorf("-timeout cannot be negative")

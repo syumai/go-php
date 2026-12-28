@@ -22,6 +22,15 @@ import (
 	php "github.com/syumai/go-php"
 )
 
+// Retain notice verification for previously distributed core binaries.
+const coreVersion = "v0.2.1-core.1"
+const coreSum = "h1:drhjd2rr2U+qCdSIjcnB+itGCjxHTCsiXAFRtqm1Xv4="
+
+type runtimeProfile struct{ version, sum, label string }
+
+var coreProfile = runtimeProfile{coreVersion, coreSum, "Pure Go extensions"}
+var peclProfile = runtimeProfile{peclVersion, peclSum, "PECL extensions"}
+
 const archiveMarker = "gphp-app-v1"
 
 func licenses(args []string, w io.Writer) error {

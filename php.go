@@ -96,7 +96,6 @@ func New(cfg Config) (*PHP, error) {
 		mounted:  cfg.FS != nil || cfg.Root != "" || cfg.Image != nil,
 		bindings: make(map[string]GoFunc),
 	}
-	installExtensions(p)
 	if len(cfg.Extensions) > 0 {
 		set, err := ext.Open(cfg.Extensions)
 		if err != nil {

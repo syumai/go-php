@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -63,24 +64,28 @@ func TestProjectSync(t *testing.T) {
 	}
 }
 
-func TestPureGoRequiresBuild(t *testing.T) {
-	for _, args := range [][]string{{"test", "-purego"}, {"run", "-purego", "-r", "echo 1;"}, {"http", "run", "-purego", "index.php"}} {
-		if code, err := Run(t.Context(), args); code != 2 || err == nil {
-			t.Errorf("%v: exit %d, err %v", args, code, err)
+func TestExtensionMode(t *testing.T) {
+	for _, tc := range []struct {
+		native string
+		wasm   bool
+		want   string
+	}{
+		{"", false, "link"}, {"link", false, "link"}, {"load", false, "load"},
+		{"", true, "wasm"}, {"load", true, "wasm"},
+		{"wasm", false, ""}, {"invalid", false, ""},
+	} {
+		t.Setenv("GPHPNATIVE", tc.native)
+		got, err := extensionMode(tc.wasm)
+		if got != tc.want || (err != nil) != (tc.want == "") {
+			t.Errorf("native=%q wasm=%v: got %q, %v", tc.native, tc.wasm, got, err)
 		}
 	}
 }
 
-func TestPECLConflictsWithPureGo(t *testing.T) {
-	for _, args := range [][]string{
-		{"build", "-pecl", "-purego"},
-		{"test", "-c", "-pecl", "-purego"},
-		{"http", "build", "-pecl", "-purego"},
-		{"image", "build", "-pecl", "-purego"},
-	} {
-		code, err := Run(t.Context(), args)
-		if code != 2 || err == nil || err.Error() != "-pecl cannot be combined with -purego" {
-			t.Fatalf("%v: %d %v", args, code, err)
+func TestRemovedPureGoFlag(t *testing.T) {
+	for _, command := range [][]string{{"build"}, {"http", "build"}, {"test", "-c"}, {"image", "build"}} {
+		if code, err := Run(t.Context(), append(command, "-purego")); code != 2 || err == nil || !strings.Contains(err.Error(), "flag provided but not defined") {
+			t.Fatalf("%v: %d %v", command, code, err)
 		}
 	}
 }

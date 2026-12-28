@@ -17,9 +17,9 @@ include the archive checksums and package terms. Retain the matching
 [build recipes](https://github.com/syumai/php-wasm/tree/main/pecl)
 and source archives alongside the standard materials.
 
-## Pure Go extension builds
+## Legacy core builds
 
-For `-purego`, use the [core runtime](https://github.com/syumai/phpwasm2go/tree/v0.2.1-core.1)
+For existing binaries built with the retired `-purego` flag, use the [core runtime](https://github.com/syumai/phpwasm2go/tree/v0.2.1-core.1)
 and its own notices. Run `gphp licenses -binary ./app` on the build
 machine with the matching Go module cache. The optional extension
 libraries described below are absent from the core reactor. Check

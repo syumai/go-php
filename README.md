@@ -186,24 +186,15 @@ offline-only Redis support and known msgpack decoding failures.
 
 Build a [C extension](ext) once and reuse it with `-ext`. The SDK follows
 [gperl's XS approach](https://github.com/goccy/go-perl/tree/main/xs).
-The default backend uses WASI and wasm2go. Trusted native modules can
-also be linked or embedded. Native code runs with host privileges.
+The default links trusted native code with cgo. Set `GPHPNATIVE=load`
+to embed a shared library and load it at runtime. Both modes run with
+host privileges. Use `gphp ext build -wasm` for a WASI extension.
 
 ```sh
-# Set WASI_SDK_PATH before building the extension.
 gphp ext build -o demo.gphpext examples/ext/demo.c
 gphp build -ext demo.gphpext -o hello examples/ext/index.php
 ./hello
 ```
-
-### Pure Go extensions
-
-`gphp build -purego -o hello script.php` selects a smaller PHP core
-with all optional PHP extensions removed at compile time. It supplies
-[Go implementations of selected APIs](docs/gphp.md#pure-go-extensions)
-for strings, numbers, compression, images, MIME detection and encryption.
-Unsupported extensions stay unavailable. PHP itself and mandatory modules
-still use the translated WASI runtime. Both profiles build with cgo disabled.
 
 ## Supply-chain verification
 

@@ -38,23 +38,35 @@ require __DIR__.'/index.php';
 try { demo_join('one'); throw new Exception('arity not checked'); } catch (RuntimeException $e) {}
 try { demo_join(str_repeat('a',65536),''); throw new Exception('size not checked'); } catch (RuntimeException $e) {}
 PHP
-for mode in wasm link load; do
+unset GPHPNATIVE
+if GPHPNATIVE=wasm "$gphp" ext build -o invalid app/demo.c 2>error; then exit 1; fi
+grep -q 'ext build -wasm' error
+"$gphp" ext build -o default app/demo.c
+test -s default/module.o
+test "$("$gphp" run -ext app/demo.c app/index.php)" = 'Hello, PHP!'
+for mode in link load; do
     echo "Checking $mode"
     GPHPNATIVE=$mode "$gphp" ext build -o "$mode" app/demo.c
     "$gphp" build -ext "$mode" -o "cli-$mode" app/index.php
     test "$(./cli-"$mode")" = 'Hello, PHP!'
 done
-if "$gphp" build -ext wasm -purego -o invalid app/index.php; then exit 1; fi
-GPHPNATIVE=wasm "$gphp" ext build -o counter counter.c
-test "$("$gphp" run -ext wasm app/index.php)" = 'Hello, PHP!'
-"$gphp" test -c -ext wasm -o tests -root app demo.test.php
-"$gphp" http build -readonly -ext wasm -ext counter -o server app/server.php
-if [ -n "${ZLIB_WASI:-}" ]; then
-    GPHPNATIVE=wasm "$gphp" ext build -I "$ZLIB_WASI/include" -o compress app/compress.c "$ZLIB_WASI/lib/libz.a"
-    "$gphp" build -ext wasm -ext compress -o compression app/compression.php
-    ./compression
+test "$("$gphp" run -ext load app/index.php)" = 'Hello, PHP!'
+"$gphp" test -c -ext default -o tests -root app demo.test.php
+"$gphp" http build -readonly -ext load -o server app/index.php
+if [ -n "${WASI_SDK_PATH:-}" ]; then
+    "$gphp" ext build -wasm -o wasm app/demo.c
+    "$gphp" ext build -wasm -o counter counter.c
+    "$gphp" http build -readonly -ext wasm -ext counter -o server app/server.php
+    if [ -n "${ZLIB_WASI:-}" ]; then
+        "$gphp" ext build -wasm -I "$ZLIB_WASI/include" -o compress app/compress.c "$ZLIB_WASI/lib/libz.a"
+        "$gphp" build -ext wasm -ext compress -o compression app/compression.php
+        ./compression
+    fi
+    rm -r wasm counter
 fi
-rm -r app wasm counter link load
+rm -r app default link load
+./cli-link
+./cli-load
 ./tests
 addr=127.0.0.1:${PORT:-18412}
 ./server -addr "$addr" >server.log 2>&1 &

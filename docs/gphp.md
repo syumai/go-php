@@ -219,8 +219,7 @@ gphp licenses -binary ./app > THIRD-PARTY-NOTICES.txt
 The entire set is selected together. The runtime includes the ordinary
 PHP extensions. The first invocation downloads and compiles a pinned
 [PECL translation](https://github.com/syumai/phpwasm2go/tree/v0.2.1-pecl.1)
-through Go. Run commands build a temporary launcher. The flag is
-incompatible with `-purego` and takes precedence over GPHP_RUNTIME_DIR.
+through Go. Run commands build a temporary launcher. The flag takes precedence over GPHP_RUNTIME_DIR.
 For local source builds use the [build and upstream test instructions](https://github.com/syumai/php-wasm/tree/main/pecl)
 and omit `-pecl`.
 
@@ -242,64 +241,19 @@ static libraries. Pass the resulting directory with `-ext` on run,
 test or build commands. See the [two-extension example](../examples/ext).
 Native linking and loading run trusted code with host privileges.
 
-## Pure Go extensions
+The default `GPHPNATIVE=link` links a trusted native extension with cgo.
+`GPHPNATIVE=load` embeds a shared library. Both run inside the host
+process and can access its resources. For separate Wasm memory, set
+`WASI_SDK_PATH` and run `gphp ext build -wasm -o demo.gphpext demo.c`.
+Use the resulting directory with `-ext`. Passing a C file directly to
+`-ext` now selects native compilation.
 
-Use one build flag to replace the entire optional extension set.
+### Migrating existing builds
 
-```sh
-gphp build -purego -o hello script.php
-gphp http build -purego -readonly -o server public/index.php
-gphp test -c -purego -o suite
-gphp image build -purego -http -t demo:local public/index.php
-```
-
-The flag applies to the packaged program. The builder and `gphp run`
-continue to use the full interpreter. The builder pins the version and
-checksum of [phpwasm2go core](https://github.com/syumai/phpwasm2go/tree/v0.2.1-core.1).
-It ignores `GPHP_RUNTIME_DIR` for this profile. A missing core module
-fails the build. The core prerelease has a checksum manifest and is
-separate from the signed full release.
-
-PHP and mandatory modules (date, hash, JSON, Lexbor, PCRE, random,
-Reflection, SPL, standard and URI) are still translated from C.
-The [core build](https://github.com/syumai/php-wasm/blob/main/core.sh)
-checks that list. The optional native implementations are absent. The
-[compatibility functions](../internal/purego/functions.php) call Go
-through a per-interpreter binding. Test `defined('GPHP_PUREGO')` for
-the profile and `function_exists()` for individual functions.
-`extension_loaded()` and Composer platform checks still see missing
-extensions. Test the actual executable with your dependencies.
-
-| API family | Supported subset |
-| --- | --- |
-| ctype | ASCII character classification on strings |
-| mbstring | UTF-8 validation, length, substring, search, count and simple case mapping |
-| iconv | UTF-8, UTF-16LE/BE, ASCII and Latin-1 conversion, UTF-8 string operations |
-| BCMath | Add, subtract, multiply, divide, remainder and compare with explicit scale |
-| GMP | Decimal arithmetic functions, conversion, comparison, powers, factorial and unsigned big-endian import/export. PHP operator overloading is unavailable |
-| zlib | One-shot gzip, zlib and raw DEFLATE compression and decompression |
-| ZipArchive | Create, update and read small archives with regular files. No extraction, encryption or streams |
-| fileinfo | MIME type detection using Go's HTTP content sniffing. Results can differ from libmagic |
-| GD | Truecolor RGB pixel access, PNG/JPEG output and decoding from strings |
-| OpenSSL | Random bytes, SHA-256/384/512 digest, AES-128/192/256-GCM with exact key size, 12-byte IV and 16-byte tag |
-
-Unsupported features include PDO, SQLite, XML/DOM, intl, FreeType,
-Argon2, sessions, PHAR and OpenSSL certificates. There is no fallback
-to an optional C extension. Compatibility functions have narrower
-signatures and error behavior than their PHP counterparts. Unsupported
-operations can fail, return false or throw an exception.
-
-The Go handlers accept bytes and scalars. File I/O stays in the PHP
-guest. The HTTP program uses the guest temporary directory. Input
-payloads and decompressed data are capped at 4 MiB per call. Encoding
-overhead reduces usable ZIP capacity. ZIP archives allow up to 256
-entries. Raster operations allow 524,288 pixels and 8,192 per side.
-These limits do not cap aggregate CPU, memory or output across calls.
-The flag does not guarantee isolation. The program still inherits
-environment variables. Restrict secrets, filesystem access and process
-resources independently before running untrusted code.
-
-From a checkout, run `make gphp && sh scripts/test-purego.sh` to verify
-the extension allowlist, sample operations, CLI, standalone tests, HTTP
-requests and distribution notices. Use the same Go module cache for
-`gphp licenses -binary ./hello` or pass `-modcache` with the cache path.
+- Replace `GPHPNATIVE=wasm` with the explicit `ext build -wasm` step.
+  Existing Wasm packages keep their recorded execution mode.
+- The former `-purego` option and its limited PHP function replacements
+  have been removed. Ordinary builds and `-pecl` already use a translated
+  WASI interpreter with cgo disabled when no native extensions are linked.
+  They expose more PHP modules than the old core. Review that change if
+  your deployment relied on particular modules being absent.

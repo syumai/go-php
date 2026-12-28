@@ -31,9 +31,10 @@ func extensionCmd(ctx context.Context, args []string) error {
 		return ext.WriteSDK(args[1])
 	}
 	if len(args) < 1 || args[0] != "build" {
-		return fmt.Errorf("expected ext sdk DIR or ext build [-o DIR] file.c [library.a ...]")
+		return fmt.Errorf("expected ext sdk DIR or ext build [-wasm] [-I include] [-o DIR] file.c [library.a ...]")
 	}
 	f := flag.NewFlagSet("ext build", flag.ContinueOnError)
+	wasm := f.Bool("wasm", false, "compile a standalone WASI extension with wasm2go")
 	var include []string
 	f.Func("I", "additional header directory (repeatable)", func(s string) error {
 		dir, err := filepath.Abs(s)
@@ -61,7 +62,7 @@ func extensionCmd(ctx context.Context, args []string) error {
 		return err
 	}
 	defer os.RemoveAll(dir)
-	if err := compileExtension(ctx, f.Args(), dir, include...); err != nil {
+	if err := compileExtension(ctx, f.Args(), dir, *wasm, include...); err != nil {
 		return err
 	}
 	return os.Rename(dir, *out)
@@ -85,13 +86,24 @@ func runTool(ctx context.Context, dir, tool string, args ...string) error {
 	return nil
 }
 
-func compileExtension(ctx context.Context, sources []string, dst string, include ...string) error {
+func extensionMode(wasm bool) (string, error) {
 	mode := os.Getenv("GPHPNATIVE")
-	if mode == "" {
-		mode = "wasm"
+	if mode != "" && mode != "link" && mode != "load" {
+		return "", fmt.Errorf("GPHPNATIVE=%s: want link or load. Use gphp ext build -wasm for WASI", mode)
 	}
-	if mode != "wasm" && mode != "link" && mode != "load" {
-		return fmt.Errorf("GPHPNATIVE must be wasm, link or load")
+	if wasm {
+		return "wasm", nil
+	}
+	if mode == "" {
+		return "link", nil
+	}
+	return mode, nil
+}
+
+func compileExtension(ctx context.Context, sources []string, dst string, wasm bool, include ...string) error {
+	mode, err := extensionMode(wasm)
+	if err != nil {
+		return err
 	}
 	src, err := filepath.Abs(sources[0])
 	if err != nil {
@@ -214,9 +226,6 @@ func attachExtensions(temp string, spec app.Spec, mod []byte, env []string) ([]b
 	if len(spec.ExtensionPaths) == 0 {
 		return mod, cgo, nil
 	}
-	if spec.PureGo {
-		return nil, "", fmt.Errorf("-ext cannot be combined with -purego")
-	}
 	var imports, init strings.Builder
 	imports.WriteString("package main\nimport (\n\"github.com/syumai/go-php/internal/app\"\n")
 	init.WriteString("func init(){\n")
@@ -228,7 +237,7 @@ func attachExtensions(temp string, spec app.Spec, mod []byte, env []string) ([]b
 			if err := os.Mkdir(dst, 0700); err != nil {
 				return nil, "", err
 			}
-			if err := compileExtension(context.Background(), []string{source}, dst); err != nil {
+			if err := compileExtension(context.Background(), []string{source}, dst, false); err != nil {
 				return nil, "", err
 			}
 		} else {
@@ -258,7 +267,7 @@ func attachExtensions(temp string, spec app.Spec, mod []byte, env []string) ([]b
 		}
 		if info.Mode != "wasm" {
 			if len(env) > 0 {
-				return nil, "", fmt.Errorf("scratch images require wasm extensions")
+				return nil, "", fmt.Errorf("scratch images require extensions built with gphp ext build -wasm")
 			}
 			osname, arch := os.Getenv("GOOS"), os.Getenv("GOARCH")
 			if osname == "" {

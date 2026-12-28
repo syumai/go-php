@@ -165,6 +165,15 @@ roots, file exclusions and Docker builds. The Go toolchain builds binaries.
 No system PHP or Composer is required. The [sample project](examples/shop)
 runs with `gphp run examples/shop/public/index.php Ada` from this checkout.
 
+### Pure Go extensions
+
+`gphp build -purego -o hello script.php` selects a smaller PHP core
+with all optional PHP extensions removed at compile time. It supplies
+[Go implementations of selected APIs](docs/gphp.md#pure-go-extensions)
+for strings, numbers, compression, images, MIME detection and encryption.
+Unsupported extensions stay unavailable. PHP itself and mandatory modules
+still use the translated WASI runtime. Both profiles build with cgo disabled.
+
 ## Supply-chain verification
 
 Run `make verify-release` with the GitHub CLI to check the signed

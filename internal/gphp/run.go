@@ -19,11 +19,11 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
   gphp run [-timeout duration] [-root dir] script.php [args...]
   gphp run [-f file | -r code | -] [args...]
   gphp run -l file.php | -m | -v
-  gphp build [-root dir] [-o output] script.php
-  gphp test [-root dir] [-v] [-j N] [-c -o output] [paths...]
+  gphp build [-purego] [-root dir] [-o output] script.php
+  gphp test [-root dir] [-v] [-j N] [-c [-purego] -o output] [paths...]
   gphp http run [-readonly] [-root dir] [-addr localhost:8080] public/index.php
-  gphp http build [-readonly] [-root dir] [-o output] public/index.php
-  gphp image build [-http] [-push] -t tag script.php
+  gphp http build [-purego] [-readonly] [-root dir] [-o output] public/index.php
+  gphp image build [-purego] [-http] [-push] -t tag script.php
   gphp get package[@version]...
   gphp mod tidy | download [--locked] [--no-dev] [--composer]
   gphp clean -modcache
@@ -66,6 +66,9 @@ func Run(ctx context.Context, args []string) (int, error) {
 		return 2, fmt.Errorf("unknown command %q\n%s", command, usage)
 	}
 	f := flag.NewFlagSet(command, flag.ContinueOnError)
+	if command == "build" || command == "image" || command == "test" {
+		f.BoolVar(&spec.PureGo, "purego", false, "omit optional PHP extensions and use the Go compatibility subset")
+	}
 	root := f.String("root", "", "application root")
 	var out, tag string
 	var php phpFlags
@@ -101,6 +104,9 @@ func Run(ctx context.Context, args []string) (int, error) {
 		return 2, err
 	}
 	args = f.Args()
+	if spec.Test && spec.PureGo && !compile {
+		return 2, fmt.Errorf("-purego requires test -c")
+	}
 	if timeout < 0 {
 		return 2, fmt.Errorf("-timeout cannot be negative")
 	}

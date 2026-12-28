@@ -22,6 +22,10 @@ import (
 const module = "github.com/syumai/go-php"
 const runtimeModule = "github.com/syumai/phpwasm2go"
 
+// This prerelease is a distinct translation of PHP configured with --disable-all.
+const coreVersion = "v0.2.1-core.1"
+const coreSum = "h1:drhjd2rr2U+qCdSIjcnB+itGCjxHTCsiXAFRtqm1Xv4="
+
 func moduleFile() ([]byte, error) {
 	prefix := "module " + module + "/gphpbuild\n\ngo 1.25.0\n\nrequire " + module + " "
 	dir := os.Getenv("GPHP_MODULE_DIR")
@@ -49,7 +53,9 @@ func build(root, out string, spec app.Spec, env ...string) error {
 		return err
 	}
 	// Dependency replace directives do not propagate into a generated main module.
-	if dir := os.Getenv("GPHP_RUNTIME_DIR"); dir != "" {
+	if spec.PureGo {
+		mod = fmt.Appendf(mod, "\nreplace %s => %s %s\n", runtimeModule, runtimeModule, coreVersion)
+	} else if dir := os.Getenv("GPHP_RUNTIME_DIR"); dir != "" {
 		abs, err := filepath.Abs(dir)
 		if err != nil {
 			return err
@@ -99,7 +105,15 @@ func main(){ app.Main(data,%q) }
 	if err := os.WriteFile(filepath.Join(temp, "go.mod"), mod, 0600); err != nil {
 		return err
 	}
-	cmd := exec.Command("go", "build", "-mod=mod", "-trimpath", "-ldflags=-s -w", "-o", dest, ".")
+	args := []string{"build", "-mod=mod", "-trimpath", "-ldflags=-s -w"}
+	if spec.PureGo {
+		sum := runtimeModule + " " + coreVersion + " " + coreSum + "\n"
+		if err := os.WriteFile(filepath.Join(temp, "go.sum"), []byte(sum), 0600); err != nil {
+			return err
+		}
+		args = append(args, "-tags=gphp_purego,purego")
+	}
+	cmd := exec.Command("go", append(args, "-o", dest, ".")...)
 	cmd.Dir = temp
 	cmd.Env = append(append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0"), env...)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr

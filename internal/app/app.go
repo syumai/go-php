@@ -17,6 +17,7 @@ import (
 )
 
 type Spec struct {
+	PureGo                                   bool `json:",omitempty"`
 	Entry                                    string
 	HTTP, Test, Verbose, ReadOnly, Collation bool
 	Addr                                     string
@@ -109,6 +110,16 @@ func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []stri
 	c := cliConfig()
 	if s.HTTP {
 		c = php.Config{Env: os.Environ()}
+		if s.PureGo {
+			// A host temporary path may not exist in the embedded guest.
+			env := c.Env[:0]
+			for _, v := range c.Env {
+				if !strings.HasPrefix(v, "TMPDIR=") {
+					env = append(env, v)
+				}
+			}
+			c.Env = append(env, "TMPDIR=/tmp")
+		}
 	}
 	if s.HTTP && s.ReadOnly {
 		if files == nil {

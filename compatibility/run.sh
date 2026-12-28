@@ -26,6 +26,10 @@ go build -o "$GPHP" ./cmd/gphp
 } > "$report/versions.txt"
 cat "$report/versions.txt"
 status=0
+if [ "$mode" = full ]; then
+    go test ./internal/purego
+    sh scripts/test-purego.sh
+fi
 if [ "$mode" != packages ]; then
     python3 compatibility/tool_suites.py "$report" || status=$?
     if [ "$mode" = tools ]; then exit "$status"; fi

@@ -62,3 +62,11 @@ func TestProjectSync(t *testing.T) {
 		t.Fatal(code, err)
 	}
 }
+
+func TestPureGoRequiresBuild(t *testing.T) {
+	for _, args := range [][]string{{"test", "-purego"}, {"run", "-purego", "-r", "echo 1;"}, {"http", "run", "-purego", "index.php"}} {
+		if code, err := Run(t.Context(), args); code != 2 || err == nil {
+			t.Errorf("%v: exit %d, err %v", args, code, err)
+		}
+	}
+}

@@ -93,6 +93,7 @@ func New(cfg Config) (*PHP, error) {
 		mounted:  cfg.FS != nil || cfg.Root != "" || cfg.Image != nil,
 		bindings: make(map[string]GoFunc),
 	}
+	installExtensions(p)
 	if err := p.reactor.Open(ctx, internal.RequestOptions(cfg), func(ctx context.Context, input []byte) []byte {
 		// Bind requests are JSON arrays. Call returns a separate, NUL-prefixed
 		// JSON message so PHP output never becomes part of a return value.

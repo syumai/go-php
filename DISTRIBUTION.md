@@ -7,7 +7,16 @@ in LICENSE. Retain its copyright and permission notice. Third-party code,
 generated representations of that code, fonts and data retain their own
 terms. The MIT grant covers only the project's original contributions.
 
-## Binary distributions
+## Pure Go extension builds
+
+For `-purego`, use the [core runtime](https://github.com/syumai/phpwasm2go/tree/v0.2.1-core.1)
+and its own notices. Run `gphp licenses -binary ./app` on the build
+machine with the matching Go module cache. The optional extension
+libraries described below are absent from the core reactor. Check
+application dependencies and assets separately. The default runtime
+attestation does not cover this core prerelease.
+
+## Default binary distributions
 
 1. Include the go-php MIT license and the matching phpwasm2go LICENSE
    and THIRD_PARTY_NOTICES. The latter contains the component texts and

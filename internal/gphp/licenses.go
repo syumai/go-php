@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path"
+	"path/filepath"
 	"regexp"
 	"runtime/debug"
 	"sort"
@@ -50,6 +51,7 @@ func licenses(args []string, w io.Writer) error {
 	fmt.Fprintf(&r, "Go executable %s (%s)\n", info.Path, info.GoVersion)
 	var runtimeFound, translationFound bool
 	own, _ := debug.ReadBuildInfo()
+	files := php.DistributionFiles()
 	for _, m := range append([]*debug.Module{&info.Main}, info.Deps...) {
 		if m.Path == module+"/gphpbuild" {
 			continue
@@ -57,7 +59,22 @@ func licenses(args []string, w io.Writer) error {
 		fmt.Fprintf(&r, "Module %s %s\n", m.Path, m.Version)
 		if m.Path == runtimeModule {
 			translationFound = true
-			if !sameRuntime(own, m) {
+			if m.Replace != nil && m.Replace.Path == runtimeModule && m.Replace.Version == coreVersion {
+				if m.Replace.Sum != coreSum {
+					return fmt.Errorf("unexpected core module checksum")
+				}
+				fmt.Fprintf(&r, "Replaced by %s %s (Pure Go extensions)\n", runtimeModule, coreVersion)
+				if *cache == "" {
+					out, err := exec.Command("go", "env", "GOMODCACHE").Output()
+					if err != nil {
+						return fmt.Errorf("locate core notices with -modcache: %w", err)
+					}
+					*cache = strings.TrimSpace(string(out))
+				}
+				// Never reuse the full interpreter's notices for a stripped build.
+				fsys := os.DirFS(filepath.Join(*cache, runtimeModule+"@"+coreVersion))
+				files = fsys
+			} else if !sameRuntime(own, m) {
 				r.review("confirm the phpwasm2go version and notices match this gphp build")
 			}
 			continue
@@ -87,17 +104,12 @@ func licenses(args []string, w io.Writer) error {
 	if !translationFound {
 		r.review("no separate phpwasm2go module found, check notices with the original builder")
 	}
-	files := php.DistributionFiles()
-	entries, err := fs.ReadDir(files, ".")
-	if err != nil {
-		return err
-	}
-	for _, entry := range entries {
-		data, err := fs.ReadFile(files, entry.Name())
+	for _, name := range []string{"LICENSE", "THIRD_PARTY_NOTICES", "php-wasi.sha256"} {
+		data, err := fs.ReadFile(files, name)
 		if err != nil {
 			return err
 		}
-		fmt.Fprintf(&r, "\n===== %s =====\n%s\n", entry.Name(), data)
+		fmt.Fprintf(&r, "\n===== %s =====\n%s\n", name, data)
 	}
 	if info.Path == module+"/gphpbuild" {
 		data, err := os.ReadFile(*target)

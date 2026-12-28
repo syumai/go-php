@@ -10,6 +10,11 @@ from C to WebAssembly with Wasmify. [wasm2go](https://github.com/goccy/wasm2go)
 translates it to Go. The interpreter and its initial memory image ship with
 the module. Running your program requires neither PHP nor a Wasm runtime.
 
+[go-perl](https://github.com/goccy/go-perl) inspired the Go API and the
+design of `gphp`. Like [gperl](https://github.com/goccy/go-perl/tree/main/cmd/gperl),
+`gphp` can run scripts, manage dependencies, run tests and build standalone
+executables.
+
 Add the library with `go get github.com/syumai/go-php` (Go 1.25+).
 
 ```go
@@ -168,40 +173,48 @@ See [development and regeneration](docs/development.md) for the commands.
 
 ## License
 
-Original project code is licensed under [MIT](LICENSE). Third-party
-components retain their own terms, including in generated code.
+- **Original go-php code** is licensed under [MIT](LICENSE). This covers
+  the Go API, `gphp`, tests and benchmarks written for this project.
+- **The PHP 8.6.1 interpreter** ships in this module as
+  [translated Go code](internal/internal/wasm2go) and an
+  [initial memory image](internal/internal/wasm2go/data.bin.gz).
+  PHP and Zend retain their [BSD 3-Clause terms](LICENSE.php).
+  See [PHP's third-party notices](NOTICE.php.txt) for bundled components.
+- **Linked libraries and data** retain their own licenses. The
+  [runtime inventory](NOTICE.runtime.txt) covers the extensions, data and
+  runtime support. This build uses [GNU MP](LICENSE.gmp) under LGPLv3 or
+  later and includes [libmbfl](LICENSE.libmbfl) and [libbcmath](LICENSE.libbcmath).
+  When distributing the runtime, account for these three libraries even
+  if your application never calls their PHP functions.
 
 ### Using go-php in your own project
 
-Read [DISTRIBUTION.md](DISTRIBUTION.md) before shipping. The runtime
-includes GNU MP (LGPLv3 or later), libmbfl and libbcmath. Supply the
-required sources, rebuild material and permissions alongside the notices.
+- **Depending on go-php in source form.** If you share your own source
+  with only an import and Go module references, recipients fetch go-php
+  separately. You can choose the license for your own code.
+- **Vendoring or copying go-php.** When you run `go mod vendor` for a
+  program that imports go-php, the vendor tree includes the translated
+  interpreter and its memory image. Preserve the MIT notice, upstream
+  license texts, copyright notices and disclaimers.
+  Include the corresponding sources and changes required by the bundled
+  libraries. Check the actual contents of your archive.
+- **Shipping a binary or container.** A Go host, `gphp` itself and
+  executables built with `gphp build` embed the runtime. Include the
+  notices and license texts, including the [GPLv3](LICENSE.gpl3) and
+  [LGPLv3](LICENSE.gmp) texts for GNU MP. Provide the source and build
+  materials recipients need to relink with modified libraries. Review
+  the [distribution checklist](DISTRIBUTION.md) before shipping.
+- **PHP applications and output.** Running a script leaves its license
+  unchanged. Review any code, templates, assets or data you distribute
+  with the application or reproduce in its output.
 
-```sh
-gphp licenses > runtime-notices.txt
-gphp build -root ./shop -o shop-server ./shop/public/index.php
-gphp licenses -binary ./shop-server > THIRD-PARTY-NOTICES.txt
-gphp licenses -strict -binary ./shop-server > checked-notices.txt
-```
-
-Use the same gphp version as the builder. The command reads Go build
-information and the marked application ZIP without executing the target.
-It includes interpreter notices, license and notice files in the packaged
-tree, and Composer packages located via installed.json. Excluded files
-and dependencies present only in composer.lock are omitted. Other versioned
-Go modules use top-level notices from the local module cache. Set
-`-modcache` to override its location. Missing texts and local replacements
-require review. Use `-strict` to fail after printing unresolved items.
-
-The scratch image built by `gphp image build` includes the report at
-`/THIRD-PARTY-NOTICES.txt`. Older gphp archives without the marker require rebuilding. For custom
-Go hosts, inspect embedded assets separately. Fonts, data, nested library
-terms, container layers and custom licenses need manual review. The
-report cannot decide license compatibility or satisfy relinking duties.
-Library callers can read `php.DistributionFiles()` for runtime notices.
+Generate a starting set of notices with
+`gphp licenses -binary ./hello > THIRD-PARTY-NOTICES.txt`.
+The [CLI guide](docs/gphp.md#generating-distribution-notices) explains
+what the report covers. Source delivery and relinking require separate
+steps. The license texts govern. This summary is not legal advice.
 
 This product includes PHP software, freely available from https://www.php.net/.
-See NOTICE.php.txt and the LICENSE.* files for third-party notices.
 
 Portions of this software are copyright © 2026 The FreeType Project
 (https://freetype.org). All rights reserved. This software is based in

@@ -149,3 +149,42 @@ headers to PHP and returns status, headers and output. Serve static files
 separately. Multipart file parsing and response streaming are unsupported.
 Image builds use Docker and a non-root scratch image for Linux amd64 or arm64.
 Use -push to publish to a registry.
+
+## Generating distribution notices
+
+Run these commands from the go-php checkout with `gphp` on your PATH.
+The first command reports on `gphp` itself. The remaining commands build
+the sample application and inspect its executable.
+
+```sh
+gphp licenses > runtime-notices.txt
+gphp build -root examples/shop -o hello examples/shop/public/index.php
+gphp licenses -binary ./hello > THIRD-PARTY-NOTICES.txt
+gphp licenses -strict -binary ./hello > checked-notices.txt
+```
+
+The final command exits with status 1 for this example. The sample relies
+on the repository's [MIT license](../LICENSE), which sits outside the
+packaged `examples/shop` tree. The report flags the missing application
+license at the archive root. For your own application, include the
+applicable license at its root and review each `REVIEW` entry.
+
+Use the same gphp version as the builder. The command reads Go build
+information and the marked application ZIP without executing the target.
+It includes interpreter notices, license and notice files in the packaged
+tree, and Composer packages located via `installed.json`. Excluded files
+and dependencies present only in `composer.lock` are omitted. Other versioned
+Go modules use top-level notices from the local module cache. Set
+`-modcache` to override its location. Missing texts and local replacements
+require review. Use `-strict` to fail after printing unresolved items.
+
+The scratch image built by `gphp image build` includes the report at
+`/THIRD-PARTY-NOTICES.txt`. Older gphp archives without the marker
+require rebuilding. For custom Go hosts, inspect embedded assets separately. Fonts, data, nested library
+terms, container layers and custom licenses need manual review. The
+report cannot decide license compatibility or satisfy relinking duties.
+Library callers can read `php.DistributionFiles()` for runtime notices.
+
+Review the [distribution checklist](../DISTRIBUTION.md) for source delivery,
+relinking and license notices. A successful strict check only means the
+scanner reported no unresolved items.

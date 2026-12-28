@@ -164,3 +164,57 @@ echo "ok";`)
 		t.Fatal(r, err)
 	}
 }
+
+func TestArchiveAndTextExtensions(t *testing.T) {
+	root := t.TempDir()
+	p, err := php.New(php.Config{Root: root})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close()
+	result, err := p.Eval(t.Context(), `
+foreach (['zip', 'fileinfo', 'iconv'] as $ext) {
+    if (!(new ReflectionExtension($ext))->isPersistent()) throw new Exception($ext);
+}
+$zip = new ZipArchive();
+if ($zip->open('/test.zip', ZipArchive::CREATE) !== true) throw new Exception('create');
+$zip->addFromString('files/title.txt', iconv('UTF-8', 'UTF-16LE', '東京'));
+if (!$zip->close()) throw new Exception('commit');
+if ($zip->open('/test.zip') !== true) throw new Exception('reopen');
+$zip->addFromString('files/data', '%PDF-1.7');
+if (!$zip->close()) throw new Exception('update');
+if ($zip->open('/test.zip') !== true || !$zip->extractTo('/result')) throw new Exception('extract');
+$zip->close();
+$title = iconv('UTF-16LE', 'UTF-8', file_get_contents('/result/files/title.txt'));
+echo $title, ':', iconv_strlen($title, 'UTF-8'), ':',
+     (new finfo(FILEINFO_MIME_TYPE))->file('/result/files/data');
+`)
+	if err != nil || result.Error != nil || result.Stderr != "" || result.Stdout != "東京:2:application/pdf" {
+		t.Fatal(result, err)
+	}
+}
+
+func TestSQLite3Extension(t *testing.T) {
+	p, err := php.New(php.Config{Root: t.TempDir()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close()
+	result, err := p.Eval(t.Context(), `
+$db = new SQLite3('/db.sqlite');
+$db->exec('CREATE TABLE posts (title TEXT)');
+$insert = $db->prepare('INSERT INTO posts VALUES (:title)');
+$insert->bindValue(':title', '東京', SQLITE3_TEXT);
+$insert->execute()->finalize();
+$insert->close();
+$db->close();
+$pdo = new PDO('sqlite:/db.sqlite');
+if (SQLite3::version()['versionString'] !== $pdo->getAttribute(PDO::ATTR_SERVER_VERSION)) {
+    throw new Exception('SQLite versions differ');
+}
+echo $pdo->query('SELECT title FROM posts')->fetchColumn();
+`)
+	if err != nil || result.Error != nil || result.Stderr != "" || result.Stdout != "東京" {
+		t.Fatal(result, err)
+	}
+}

@@ -9,7 +9,7 @@ case "$mode" in
     tool-tests) mode=tools ;;
     *) echo "usage: $0 [packagist|tool-tests|compatibility]" >&2; exit 2 ;;
 esac
-rev=1095a346d60f4317e87e497bfc52cf1be9b92c10
+rev=000abceb44a2928a69cf6c4a57d880a6c9754936
 work=$(mktemp -d)
 work=$(cd "$work" && pwd -P)
 trap 'rm -rf "$work"' EXIT
@@ -32,16 +32,16 @@ if [ "$mode" != packages ]; then
 fi
 git init -q "$work/src"
 git -C "$work/src" fetch -q --depth=1 --no-tags https://github.com/syumai/go-php-examples.git "$rev"
-git -C "$work/src" checkout -q "$rev" -- compatibility laravel
+git -C "$work/src" checkout -q "$rev" -- compatibility laravel/basic
 cd "$work/src/compatibility"
-"$GPHP" mod download --locked --ignore-platform-req=ext-iconv --ignore-platform-req=ext-fileinfo --ignore-platform-req=ext-zip
+"$GPHP" mod download --locked
 python3 "$GPHP_MODULE_DIR/compatibility/packagist.py" "$PWD" "$report"
 if [ "$mode" = packages ]; then exit 0; fi
 
-(cd tools && "$GPHP" mod download --locked --ignore-platform-req=ext-iconv)
+(cd tools && "$GPHP" mod download --locked)
 (cd phpunit9 && "$GPHP" mod download --locked)
 (cd phpunit11 && "$GPHP" mod download --locked)
-(cd ../laravel && "$GPHP" mod download --locked --ignore-platform-req=ext-iconv --ignore-platform-req=ext-fileinfo)
+(cd ../laravel/basic && "$GPHP" mod download --locked)
 python3 -m unittest test_metrics
 python3 fetch.py
 rm RESULTS.md

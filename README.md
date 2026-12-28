@@ -63,8 +63,8 @@ tests and 2,309 composer/semver tests on PHP CLI and gphp. Run
 ## Highlights
 
 - **Pure Go.** Build with `CGO_ENABLED=0`. Use `GOOS` and `GOARCH` to cross-compile.
-- **Built-in extensions.** PDO SQLite, OpenSSL, intl, GMP, GD with FreeType,
-  Argon2, DOM, XML, mbstring and BCMath are included. The interpreter cannot
+- **Built-in extensions.** SQLite3, PDO SQLite, OpenSSL, intl, GMP, GD with FreeType,
+  Argon2, DOM, XML, mbstring, iconv, fileinfo, ZIP and BCMath are included. The interpreter cannot
   load native PHP extensions at runtime.
 - **Go and PHP calls.** Invoke named functions and static methods with
   `Call` and expose Go callbacks to PHP with `Bind`.

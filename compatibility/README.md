@@ -23,10 +23,10 @@ make compatibility
   and gphp. It uses the local [tool lockfile](tools/composer.lock) and
   fetches upstream sources directly. No examples checkout is involved.
 - `make compatibility` includes the above and requires PHP CLI 8.6 with
-  [these extensions](https://github.com/syumai/go-php-examples/tree/1095a346d60f4317e87e497bfc52cf1be9b92c10/compatibility).
+  [these extensions](https://github.com/syumai/go-php-examples/tree/000abceb44a2928a69cf6c4a57d880a6c9754936/compatibility).
   It compares 160 selected upstream files across 13 packages, the 75
   operations and 11 CLI checks under PHP CLI and gphp using the same
-  vendor trees. The [reviewed baseline](https://github.com/syumai/go-php-examples/blob/1095a346d60f4317e87e497bfc52cf1be9b92c10/compatibility/baseline.json)
+  vendor trees. The [reviewed baseline](https://github.com/syumai/go-php-examples/blob/000abceb44a2928a69cf6c4a57d880a6c9754936/compatibility/baseline.json)
   sets per-suite floors on tests and assertions and limits skips, risky
   tests and differences from native PHP. Failures on either runtime fail CI.
 
@@ -72,9 +72,9 @@ to [TOOLS.md](TOOLS.md).
 A passing row covers the named operation at the recorded version. The
 standalone report measures one shared test executable, not independent
 application builds. The upstream selection excludes some tests that need
-network services, subprocesses or unsupported extensions. Install checks
-for iconv, fileinfo and zip are skipped where indicated in run.sh.
-Flysystem uses the extension-based MIME detector because finfo is unavailable.
+network services, subprocesses or unsupported extensions. All five locked
+installs check platform requirements. Flysystem uses its default fileinfo
+detector to identify a PDF stored with a .bin suffix.
 
 ## Reports and maintenance
 
@@ -86,7 +86,7 @@ are under `bin/compatibility/`. Treat the PHP CLI comparison as execution of
 third-party code and run it on an isolated machine without secrets.
 
 To extend coverage, add a named check returning a strict boolean to
-[cases.php](https://github.com/syumai/go-php-examples/blob/1095a346d60f4317e87e497bfc52cf1be9b92c10/compatibility/cases.php).
+[cases.php](https://github.com/syumai/go-php-examples/blob/000abceb44a2928a69cf6c4a57d880a6c9754936/compatibility/cases.php).
 Review updated lockfiles, suite selections and coverage floors in
 go-php-examples. Update the pinned revision in run.sh, the links here
 and [packages.txt](packages.txt) together. Run all targets and review

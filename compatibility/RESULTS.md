@@ -28,9 +28,9 @@
 | league/config | v1.2.0 | Validate typed configuration | Pass | Pass |
 | league/container | 5.2.0 | Resolve a shared factory once | Pass | Pass |
 | league/csv | 9.31.1 | Read a quoted CSV field | Pass | Pass |
-| league/flysystem | 3.36.0 | In-memory read/write with extension-based MIME detection | Pass | Pass |
+| league/flysystem | 3.36.0 | Read, write and detect PDF content with fileinfo | Pass | Pass |
 | league/flysystem-memory | 3.31.0 | Move a binary file and check its size | Pass | Pass |
-| league/mime-type-detection | 1.17.0 | Detect a MIME type from an extension | Pass | Pass |
+| league/mime-type-detection | 1.17.0 | Detect a MIME type from a buffer | Pass | Pass |
 | league/uri | 7.10.1 | Read the host of a URI | Pass | Pass |
 | masterminds/html5 | 2.13.0 | Parse malformed HTML into a DOM tree | Pass | Pass |
 | monolog/monolog | 3.14.0 | Write a structured log record | Pass | Pass |

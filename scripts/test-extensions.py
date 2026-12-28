@@ -6,6 +6,13 @@ import sys
 import tempfile
 
 tests = {
+    "iconv": "iconv_basic iconv_strlen iconv_strlen_basic",
+    "fileinfo": "gh13344 gh24289",
+    "sqlite3": "sqlite3_fetch_all gh11451 bug76665",
+    "zip": """
+        ZipArchive_closeString_basic gh21682 gh21682_subclass
+        gh21682_subclass_no_overrides oo_ext_zip oo_readonly_properties
+    """,
     "gmp": """
         gmp_abs gmp_and gmp_cmp gmp_com gmp_export gmp_import gmp_init
         gmp_init_integer_notations gmp_init_leading_spaces gmp_neg gmp_or

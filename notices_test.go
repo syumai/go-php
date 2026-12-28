@@ -21,7 +21,7 @@ func TestRuntimeDistribution(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"LICENSE", "LICENSE.php", "LICENSE.golang", "LICENSE.gmp", "LICENSE.gpl3", "LICENSE.libmbfl", "LICENSE.libbcmath", "NOTICE.runtime.txt", "NOTICE.php.txt"} {
+	for _, name := range []string{"LICENSE", "LICENSE.php", "LICENSE.golang", "LICENSE.gmp", "LICENSE.libiconv", "LICENSE.libmagic", "LICENSE.libzip", "LICENSE.gpl3", "LICENSE.libmbfl", "LICENSE.libbcmath", "NOTICE.runtime.txt", "NOTICE.php.txt"} {
 		if bytes.Count(data, []byte("===== "+name+" =====\n")) != 1 {
 			t.Errorf("missing or repeated %s", name)
 		}

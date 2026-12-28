@@ -188,7 +188,7 @@ Build a [C extension](ext) once and reuse it with `-ext`. The SDK follows
 [gperl's XS approach](https://github.com/goccy/go-perl/tree/main/xs).
 The default links trusted native code with cgo. Set `GPHPNATIVE=load`
 to embed a shared library and load it at runtime. Both modes run with
-host privileges. Use `gphp ext build -wasm` for a WASI extension.
+host privileges.
 
 ```sh
 gphp ext build -o demo.gphpext examples/ext/demo.c

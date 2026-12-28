@@ -16,22 +16,6 @@ cp -R examples/ext "$work/app"
 cd "$work"
 "$gphp" ext sdk sdk
 test -s sdk/include/php.h
-cat > counter.c <<'C'
-#include <php.h>
-PHP_FUNCTION(demo_count) {
-    static int count;
-    ZEND_PARSE_PARAMETERS_NONE();
-    RETURN_LONG(++count);
-}
-static const zend_function_entry fns[]={ PHP_FE(demo_count,NULL) PHP_FE_END };
-zend_module_entry count_module_entry={STANDARD_MODULE_HEADER,"count",fns,NULL,NULL,NULL,NULL,NULL,"1",STANDARD_MODULE_PROPERTIES};
-ZEND_GET_MODULE(count)
-C
-cat > app/server.php <<'PHP'
-<?php
-if (demo_count() !== 1 || demo_count() !== 2) throw new Exception('state leaked');
-require __DIR__.'/index.php';
-PHP
 cat > app/demo.test.php <<'PHP'
 <?php
 require __DIR__.'/index.php';
@@ -40,7 +24,14 @@ try { demo_join(str_repeat('a',65536),''); throw new Exception('size not checked
 PHP
 unset GPHPNATIVE
 if GPHPNATIVE=wasm "$gphp" ext build -o invalid app/demo.c 2>error; then exit 1; fi
-grep -q 'ext build -wasm' error
+grep -q 'want link or load' error
+if "$gphp" ext build -wasm -o invalid app/demo.c 2>error; then exit 1; fi
+grep -q 'flag provided but not defined' error
+mkdir legacy
+echo '{"ABI":1,"Mode":"wasm"}' >legacy/gphp-extension.json
+if "$gphp" build -ext legacy -o invalid app/index.php 2>error; then exit 1; fi
+grep -q 'unsupported extension backend' error
+test ! -e invalid
 "$gphp" ext build -o default app/demo.c
 test -s default/module.o
 test "$("$gphp" run -ext app/demo.c app/index.php)" = 'Hello, PHP!'
@@ -53,16 +44,10 @@ done
 test "$("$gphp" run -ext load app/index.php)" = 'Hello, PHP!'
 "$gphp" test -c -ext default -o tests -root app demo.test.php
 "$gphp" http build -readonly -ext load -o server app/index.php
-if [ -n "${WASI_SDK_PATH:-}" ]; then
-    "$gphp" ext build -wasm -o wasm app/demo.c
-    "$gphp" ext build -wasm -o counter counter.c
-    "$gphp" http build -readonly -ext wasm -ext counter -o server app/server.php
-    if [ -n "${ZLIB_WASI:-}" ]; then
-        "$gphp" ext build -wasm -I "$ZLIB_WASI/include" -o compress app/compress.c "$ZLIB_WASI/lib/libz.a"
-        "$gphp" build -ext wasm -ext compress -o compression app/compression.php
-        ./compression
-    fi
-    rm -r wasm counter
+if [ -n "${ZLIB_PREFIX:-}" ]; then
+    "$gphp" ext build -I "$ZLIB_PREFIX/include" -o compress app/compress.c "$ZLIB_PREFIX/lib/libz.a"
+    "$gphp" build -ext default -ext compress -o compression app/compression.php
+    ./compression
 fi
 rm -r app default link load
 ./cli-link

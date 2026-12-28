@@ -19,12 +19,13 @@ Only the executable is needed after packaging.
 
 ## Add zlib
 
-For the optional WASI extension, set `WASI_SDK_PATH` to your WASI SDK
-directory and `ZLIB_WASI` to a zlib installation
-containing include/zlib.h and lib/libz.a compiled for wasm32-wasi.
+For the optional second extension, set `ZLIB_PREFIX` to a native zlib
+installation containing `include/zlib.h` and `lib/libz.a` for the build
+host. On macOS with Homebrew, for example, use
+`export ZLIB_PREFIX="$(brew --prefix zlib)"` after installing zlib.
 
 ```sh
-gphp ext build -wasm -I "$ZLIB_WASI/include" -o build/compress compress.c "$ZLIB_WASI/lib/libz.a"
+gphp ext build -I "$ZLIB_PREFIX/include" -o build/compress compress.c "$ZLIB_PREFIX/lib/libz.a"
 gphp build -ext build/demo -ext build/compress -o build/combined compression.php
 ./build/combined
 ```

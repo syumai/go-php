@@ -8,8 +8,7 @@ applications. A PHP installation and phpize are unnecessary.
 
 From the [example directory](../examples/ext), use a host C compiler
 and build into a new directory. The default links native code into the
-application. Only use trusted sources. For separate linear memory, see
-[WASI extensions](#wasi-extensions) below.
+application. Only use trusted sources.
 
 ```sh
 gphp ext build -o demo.gphpext demo.c
@@ -19,9 +18,10 @@ gphp build -ext demo.gphpext -o hello index.php
 ```
 
 You can pass a C file directly, for example `gphp run -ext demo.c index.php`.
-Use prebuilt packages to avoid repeating the C compilation and translation.
+Use prebuilt packages to avoid repeating C compilation.
 Repeat `-ext` for additional packages. It works with script files,
-`test`, `test -c`, `http run`, `http build` and Wasm-based `image build`.
+`test`, `test -c`, `http run` and `http build`. The scratch images created by
+`gphp image build` do not support `-ext`.
 The run commands compile a temporary launcher and use the application on disk.
 Standalone builds embed the PHP application and omit directories containing
 `gphp-extension.json`. Keep build outputs outside the application root or
@@ -56,26 +56,6 @@ serialized. Never retain argument pointers. Treat sources, libraries and
 prebuilt packages as trusted build inputs. Prebuilt packages contain Go
 code that is compiled into your application.
 
-## WASI extensions
-
-Set `WASI_SDK_PATH` to the WASI SDK root. The first build fetches
-wasm2go v0.9.1 using the Go toolchain.
-
-```sh
-gphp ext build -wasm -o isolated demo.c
-gphp build -ext isolated -o hello-wasi index.php
-```
-
-This produces a reusable Go package with separate memory per interpreter.
-It also supports cross-compilation and scratch images. Unset the retired
-`GPHPNATIVE=wasm` environment variable and pass `-wasm` at extension
-build time. Existing Wasm packages continue to work. Passing a C file
-directly to `-ext` now builds native code.
-
-The Wasm backend limits
-linear memory to 16 MiB and supplies a step budget for each invocation.
-Only compile trusted build inputs.
-
 ## SDK v1
 
 Run `gphp ext sdk DIR` to inspect the [header](sdk/include/php.h)
@@ -102,6 +82,6 @@ where `ext` is `github.com/syumai/go-php/ext`. Each PHP interpreter owns
 the resulting instances and releases them on close.
 
 Run `make gphp && sh scripts/test-ext.sh` from the repository root.
-Set `WASI_SDK_PATH` to include WASI tests and `ZLIB_WASI` to a WASI zlib installation to include
-the compression example. Review the extension and archive licenses
-separately. The binary notice report flags this review.
+Set `ZLIB_PREFIX` to a native zlib installation with a static archive
+to include the compression example. Review the extension and archive
+licenses separately. The binary notice report flags this review.

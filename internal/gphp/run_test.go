@@ -67,17 +67,15 @@ func TestProjectSync(t *testing.T) {
 func TestExtensionMode(t *testing.T) {
 	for _, tc := range []struct {
 		native string
-		wasm   bool
 		want   string
 	}{
-		{"", false, "link"}, {"link", false, "link"}, {"load", false, "load"},
-		{"", true, "wasm"}, {"load", true, "wasm"},
-		{"wasm", false, ""}, {"invalid", false, ""},
+		{"", "link"}, {"link", "link"}, {"load", "load"},
+		{"wasm", ""}, {"invalid", ""},
 	} {
 		t.Setenv("GPHPNATIVE", tc.native)
-		got, err := extensionMode(tc.wasm)
+		got, err := extensionMode()
 		if got != tc.want || (err != nil) != (tc.want == "") {
-			t.Errorf("native=%q wasm=%v: got %q, %v", tc.native, tc.wasm, got, err)
+			t.Errorf("native=%q: got %q, %v", tc.native, got, err)
 		}
 	}
 }

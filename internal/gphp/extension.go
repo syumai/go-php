@@ -31,10 +31,9 @@ func extensionCmd(ctx context.Context, args []string) error {
 		return ext.WriteSDK(args[1])
 	}
 	if len(args) < 1 || args[0] != "build" {
-		return fmt.Errorf("expected ext sdk DIR or ext build [-wasm] [-I include] [-o DIR] file.c [library.a ...]")
+		return fmt.Errorf("expected ext sdk DIR or ext build [-I include] [-o DIR] file.c [library.a ...]")
 	}
 	f := flag.NewFlagSet("ext build", flag.ContinueOnError)
-	wasm := f.Bool("wasm", false, "compile a standalone WASI extension with wasm2go")
 	var include []string
 	f.Func("I", "additional header directory (repeatable)", func(s string) error {
 		dir, err := filepath.Abs(s)
@@ -62,7 +61,7 @@ func extensionCmd(ctx context.Context, args []string) error {
 		return err
 	}
 	defer os.RemoveAll(dir)
-	if err := compileExtension(ctx, f.Args(), dir, *wasm, include...); err != nil {
+	if err := compileExtension(ctx, f.Args(), dir, include...); err != nil {
 		return err
 	}
 	return os.Rename(dir, *out)
@@ -72,27 +71,16 @@ func runTool(ctx context.Context, dir, tool string, args ...string) error {
 	cmd := exec.CommandContext(ctx, tool, args...)
 	cmd.Dir = dir
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
-	var report strings.Builder
-	if tool == "go" {
-		// wasm2go emits a full optimization report for every successful build.
-		cmd.Stdout, cmd.Stderr = &report, &report
-		// The generator runs on the host even during a cross-build.
-		cmd.Env = append(os.Environ(), "GOWORK=off", "GOOS="+runtime.GOOS, "GOARCH="+runtime.GOARCH)
-	}
 	if err := cmd.Run(); err != nil {
-		fmt.Fprint(os.Stderr, report.String())
 		return fmt.Errorf("%s: %w", tool, err)
 	}
 	return nil
 }
 
-func extensionMode(wasm bool) (string, error) {
+func extensionMode() (string, error) {
 	mode := os.Getenv("GPHPNATIVE")
 	if mode != "" && mode != "link" && mode != "load" {
-		return "", fmt.Errorf("GPHPNATIVE=%s: want link or load. Use gphp ext build -wasm for WASI", mode)
-	}
-	if wasm {
-		return "wasm", nil
+		return "", fmt.Errorf("GPHPNATIVE=%s: want link or load", mode)
 	}
 	if mode == "" {
 		return "link", nil
@@ -100,8 +88,8 @@ func extensionMode(wasm bool) (string, error) {
 	return mode, nil
 }
 
-func compileExtension(ctx context.Context, sources []string, dst string, wasm bool, include ...string) error {
-	mode, err := extensionMode(wasm)
+func compileExtension(ctx context.Context, sources []string, dst string, include ...string) error {
+	mode, err := extensionMode()
 	if err != nil {
 		return err
 	}
@@ -149,57 +137,36 @@ func compileExtension(ctx context.Context, sources []string, dst string, wasm bo
 		return err
 	}
 	info := extensionInfo{ABI: 1, Mode: mode}
-	if mode != "link" {
-		args = append(args, archives...)
+	info.Target = runtime.GOOS + "/" + runtime.GOARCH
+	if runtime.GOOS != "darwin" && runtime.GOOS != "linux" {
+		return fmt.Errorf("unsupported native extension target %s", info.Target)
 	}
-	if mode == "wasm" {
-		sdk := os.Getenv("WASI_SDK_PATH")
-		if sdk == "" {
-			return fmt.Errorf("set WASI_SDK_PATH to a WASI SDK installation")
-		}
-		clang, err := filepath.Abs(filepath.Join(sdk, "bin", "clang"))
-		if err != nil {
-			return err
-		}
-		args = append(args, "-mexec-model=reactor", "-Wl,--export=ginput,--export=goutput,--export=ginvoke,--max-memory=16777216,-z,stack-size=1048576", "-o", "module.wasm")
-		if err := runTool(ctx, work, clang, args...); err != nil {
-			return err
-		}
-		if err := runTool(ctx, work, "go", "run", "github.com/goccy/wasm2go/cmd/wasm2go@v0.9.1", "-pure", "-step-budget", "-i", "module.wasm", "-o", filepath.Join(dst, "module.go"), "-pkg", "extension", "-import", module+"/gphpbuild/extension"); err != nil {
-			return err
-		}
+	cc := os.Getenv("CC")
+	if cc == "" {
+		cc = "cc"
+	}
+	args = append(args, "-fPIC", "-fvisibility=hidden")
+	if mode == "load" {
+		args = append(args, archives...)
+		args = append(args, "-shared", "-o", filepath.Join(dst, "module.so"))
 	} else {
-		info.Target = runtime.GOOS + "/" + runtime.GOARCH
-		if runtime.GOOS != "darwin" && runtime.GOOS != "linux" {
-			return fmt.Errorf("unsupported native extension target %s", info.Target)
-		}
-		cc := os.Getenv("CC")
-		if cc == "" {
-			cc = "cc"
-		}
-		args = append(args, "-fPIC", "-fvisibility=hidden")
-		if mode == "load" {
-			args = append(args, "-shared", "-o", filepath.Join(dst, "module.so"))
+		args = append(args, "-c", "-o", "raw.o")
+	}
+	if err := runTool(ctx, work, cc, args...); err != nil {
+		return err
+	}
+	if mode == "link" {
+		obj := filepath.Join(dst, "module.o")
+		if runtime.GOOS == "darwin" {
+			err = runTool(ctx, work, "ld", append([]string{"-r", "-exported_symbol", "_" + symbol, "-o", obj, "raw.o"}, archives...)...)
 		} else {
-
-			args = append(args, "-c", "-o", "raw.o")
-		}
-		if err := runTool(ctx, work, cc, args...); err != nil {
-			return err
-		}
-		if mode == "link" {
-			obj := filepath.Join(dst, "module.o")
-			if runtime.GOOS == "darwin" {
-				err = runTool(ctx, work, "ld", append([]string{"-r", "-exported_symbol", "_" + symbol, "-o", obj, "raw.o"}, archives...)...)
-			} else {
-				if err := runTool(ctx, work, "ld", append([]string{"-r", "-o", "merged.o", "raw.o"}, archives...)...); err != nil {
-					return err
-				}
-				err = runTool(ctx, work, "objcopy", "--keep-global-symbol="+symbol, "merged.o", obj)
-			}
-			if err != nil {
+			if err := runTool(ctx, work, "ld", append([]string{"-r", "-o", "merged.o", "raw.o"}, archives...)...); err != nil {
 				return err
 			}
+			err = runTool(ctx, work, "objcopy", "--keep-global-symbol="+symbol, "merged.o", obj)
+		}
+		if err != nil {
+			return err
 		}
 	}
 	adapter, err := adapters.ReadFile("adapters/" + mode + ".txt")
@@ -226,6 +193,9 @@ func attachExtensions(temp string, spec app.Spec, mod []byte, env []string) ([]b
 	if len(spec.ExtensionPaths) == 0 {
 		return mod, cgo, nil
 	}
+	if len(env) > 0 {
+		return nil, "", fmt.Errorf("scratch images do not support native extensions")
+	}
 	var imports, init strings.Builder
 	imports.WriteString("package main\nimport (\n\"github.com/syumai/go-php/internal/app\"\n")
 	init.WriteString("func init(){\n")
@@ -237,7 +207,7 @@ func attachExtensions(temp string, spec app.Spec, mod []byte, env []string) ([]b
 			if err := os.Mkdir(dst, 0700); err != nil {
 				return nil, "", err
 			}
-			if err := compileExtension(context.Background(), []string{source}, dst, false); err != nil {
+			if err := compileExtension(context.Background(), []string{source}, dst); err != nil {
 				return nil, "", err
 			}
 		} else {
@@ -261,24 +231,18 @@ func attachExtensions(temp string, spec app.Spec, mod []byte, env []string) ([]b
 			cgo = "1"
 		case "load":
 			load = true
-		case "wasm":
 		default:
-			return nil, "", fmt.Errorf("invalid extension backend %s", info.Mode)
+			return nil, "", fmt.Errorf("unsupported extension backend %q, expected link or load", info.Mode)
 		}
-		if info.Mode != "wasm" {
-			if len(env) > 0 {
-				return nil, "", fmt.Errorf("scratch images require extensions built with gphp ext build -wasm")
-			}
-			osname, arch := os.Getenv("GOOS"), os.Getenv("GOARCH")
-			if osname == "" {
-				osname = runtime.GOOS
-			}
-			if arch == "" {
-				arch = runtime.GOARCH
-			}
-			if info.Target != osname+"/"+arch {
-				return nil, "", fmt.Errorf("%s requires %s", source, info.Target)
-			}
+		osname, arch := os.Getenv("GOOS"), os.Getenv("GOARCH")
+		if osname == "" {
+			osname = runtime.GOOS
+		}
+		if arch == "" {
+			arch = runtime.GOARCH
+		}
+		if info.Target != osname+"/"+arch {
+			return nil, "", fmt.Errorf("%s requires %s", source, info.Target)
 		}
 		fmt.Fprintf(&imports, "%s %q\n", name, module+"/gphpbuild/"+name)
 		fmt.Fprintf(&init, "app.Extensions=append(app.Extensions,%s.Open)\n", name)

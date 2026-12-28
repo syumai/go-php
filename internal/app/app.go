@@ -14,7 +14,6 @@ import (
 	"strings"
 
 	php "github.com/syumai/go-php"
-	"github.com/syumai/go-php/phpintl"
 )
 
 type Spec struct {
@@ -89,12 +88,7 @@ func (s Spec) executePHP(ctx context.Context, c php.Config, run func(*php.PHP) e
 	if err != nil {
 		return 1, err
 	}
-	if s.Collation {
-		err = phpintl.EnableCollation(p)
-	}
-	if err == nil {
-		err = run(p)
-	}
+	err = run(p)
 	if closeErr := p.Close(); err == nil {
 		err = closeErr
 	}

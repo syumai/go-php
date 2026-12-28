@@ -1,9 +1,9 @@
 PHP_WASM ?= ../php-wasm
 
-# Go 1.25 spends minutes optimizing the large functions in chunks p3 and p7.
+# Go 1.25 spends minutes optimizing the large functions in chunks p5 and p10.
 # Limit the workaround to these chunks and compiler series.
 ifneq ($(filter go1.25.%,$(shell go env GOVERSION)),)
-GO_BUILD_FLAGS := -gcflags='github.com/syumai/go-php/internal/internal/wasm2go/p3=-N -l' -gcflags='github.com/syumai/go-php/internal/internal/wasm2go/p7=-N -l'
+GO_BUILD_FLAGS := -gcflags='github.com/syumai/go-php/internal/internal/wasm2go/p5=-N -l' -gcflags='github.com/syumai/go-php/internal/internal/wasm2go/p10=-N -l'
 endif
 
 .PHONY: generate sync test vet
@@ -60,3 +60,7 @@ bench-wordpress: gphp
 .PHONY: test-argon2
 test-argon2: gphp
 	sh scripts/test-argon2.sh
+
+.PHONY: test-extensions
+test-extensions: gphp
+	python3 scripts/test-extensions.py "$(PHP_WASM)/.wasmify/source/php-src"

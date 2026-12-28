@@ -22,7 +22,7 @@ echo json_encode([
  Collator::create('')->compare('same', 'same'),
  extension_loaded('intl')
 ]);`)
-	if err != nil || result.Stdout != "[true,true,0,false]" || result.Error != nil {
+	if err != nil || result.Stdout != "[true,true,0,true]" || result.Error != nil {
 		t.Fatalf("%+v %v", result, err)
 	}
 }

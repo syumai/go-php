@@ -253,6 +253,10 @@ func F64_neg(x float64) float64 {
 	return math.Float64frombits(math.Float64bits(x) ^ (1 << 63))
 }
 
+func F32_copysign(x, y float32) float32 {
+	return float32(math.Copysign(float64(x), float64(y)))
+}
+
 func F64_copysign(x, y float64) float64 { return math.Copysign(x, y) }
 
 func I32_trunc_sat_f32_s(x float32) int32 {
@@ -711,7 +715,7 @@ func F64_reinterpret_i64(x int64) float64 { return math.Float64frombits(uint64(x
 
 func I32_extend8_s(x int32) int32  { return int32(int8(x)) }
 func I32_extend16_s(x int32) int32 { return int32(int16(x)) }
-
+func I64_extend8_s(x int64) int64  { return int64(int8(x)) }
 func I64_extend16_s(x int64) int64 { return int64(int16(x)) }
 func I64_extend32_s(x int64) int64 { return int64(int32(x)) }
 

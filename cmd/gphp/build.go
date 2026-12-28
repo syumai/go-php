@@ -128,6 +128,9 @@ func pack(dir, exclude, target string, spec app.Spec) error {
 		return err
 	}
 	z := zip.NewWriter(f)
+	if err := z.SetComment(archiveMarker); err != nil {
+		return err
+	}
 	missing := map[string]bool{}
 	if spec.Entry != "" {
 		missing[spec.Entry] = true

@@ -13,3 +13,12 @@ cd ..
 rm -rf shop
 test "$(./hello Grace)" = "Hello, Grace!"
 ./suite -j 2
+"$gphp" licenses -binary ./hello > notices.txt
+grep -q '===== LICENSE.icu =====' notices.txt
+grep -q '===== LICENSE.gmp =====' notices.txt
+grep -q 'REVIEW no application license file' notices.txt
+if "$gphp" licenses -strict -binary ./hello > strict.txt 2> strict.err; then
+    echo 'Missing application license was not reported' >&2
+    exit 1
+fi
+cmp notices.txt strict.txt

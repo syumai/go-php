@@ -1,3 +1,5 @@
+//go:build !arm64 && !amd64
+
 package p71
 
 import (
@@ -5,1289 +7,941 @@ import (
 	_ "unsafe"
 )
 
-//go:linkname Fn85 github.com/syumai/go-php/internal/internal/wasm2go/p95.Fn85
-func Fn85(*base.Module, int32, int32, int32) int32
+//go:linkname Fn171 github.com/syumai/go-php/internal/internal/wasm2go/p74.Fn171
+func Fn171(*base.Module, int32)
 
-//go:linkname Fn147 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn147
-func Fn147(*base.Module, int32, int32)
+//go:linkname Fn176 github.com/syumai/go-php/internal/internal/wasm2go/p133.Fn176
+func Fn176(*base.Module, int32)
 
-//go:linkname Fn201 github.com/syumai/go-php/internal/internal/wasm2go/p81.Fn201
-func Fn201(*base.Module, int32, int32) int32
+//go:linkname Fn524 github.com/syumai/go-php/internal/internal/wasm2go/p63.Fn524
+func Fn524(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn358 github.com/syumai/go-php/internal/internal/wasm2go/p39.Fn358
-func Fn358(*base.Module, int32, int32, int32)
+//go:linkname Fn545 github.com/syumai/go-php/internal/internal/wasm2go/p132.Fn545
+func Fn545(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn359 github.com/syumai/go-php/internal/internal/wasm2go/p72.Fn359
-func Fn359(*base.Module, int32, int32, int32) int32
+//go:linkname Fn686 github.com/syumai/go-php/internal/internal/wasm2go/p28.Fn686
+func Fn686(*base.Module, int32) int32
 
-//go:linkname Fn360 github.com/syumai/go-php/internal/internal/wasm2go/p81.Fn360
-func Fn360(*base.Module, int32, int32, int32, int32, int32)
+//go:linkname Fn689 github.com/syumai/go-php/internal/internal/wasm2go/p131.Fn689
+func Fn689(*base.Module)
 
-//go:linkname Fn361 github.com/syumai/go-php/internal/internal/wasm2go/p91.Fn361
-func Fn361(*base.Module, int32, int32)
+//go:linkname Fn690 github.com/syumai/go-php/internal/internal/wasm2go/p124.Fn690
+func Fn690(*base.Module, int32, int32)
 
-//go:linkname Fn368 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn368
-func Fn368(*base.Module, int32, int32)
+//go:linkname Fn691 github.com/syumai/go-php/internal/internal/wasm2go/p112.Fn691
+func Fn691(*base.Module, int32, int32, int32, int32, int32)
 
-//go:linkname Fn410 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn410
-func Fn410(*base.Module, int32, int32) int32
+//go:linkname Fn697 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn697
+func Fn697(*base.Module, int32, int32, int32)
 
-//go:linkname Fn412 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn412
-func Fn412(*base.Module, int32) int32
+//go:linkname Fn698 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn698
+func Fn698(*base.Module, int32, int32, int32)
 
-//go:linkname Fn413 github.com/syumai/go-php/internal/internal/wasm2go/p62.Fn413
-func Fn413(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn708 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn708
+func Fn708(*base.Module, int32, int32) int32
 
-//go:linkname Fn498 github.com/syumai/go-php/internal/internal/wasm2go/p74.Fn498
-func Fn498(*base.Module, int32, int32)
+//go:linkname Fn712 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn712
+func Fn712(*base.Module, int32, int32) int32
 
-//go:linkname Fn507 github.com/syumai/go-php/internal/internal/wasm2go/p68.Fn507
-func Fn507(*base.Module, int32, int32, int32) int32
+//go:linkname Fn715 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn715
+func Fn715(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn528 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn528
-func Fn528(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn722 github.com/syumai/go-php/internal/internal/wasm2go/p132.Fn722
+func Fn722(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn560 github.com/syumai/go-php/internal/internal/wasm2go/p24.Fn560
-func Fn560(*base.Module, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32)
+//go:linkname Fn728 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn728
+func Fn728(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn668 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn668
-func Fn668(*base.Module, int32) int32
+//go:linkname Fn740 github.com/syumai/go-php/internal/internal/wasm2go/p129.Fn740
+func Fn740(*base.Module, int32, int32, int32, int32)
 
-//go:linkname Fn672 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn672
-func Fn672(*base.Module, int32, int32)
+//go:linkname Fn744 github.com/syumai/go-php/internal/internal/wasm2go/p128.Fn744
+func Fn744(*base.Module, int32, int32, int32, int32)
 
-//go:linkname Fn673 github.com/syumai/go-php/internal/internal/wasm2go/p86.Fn673
-func Fn673(*base.Module, int32, int32, int32, int32, int32)
+//go:linkname Fn745 github.com/syumai/go-php/internal/internal/wasm2go/p122.Fn745
+func Fn745(*base.Module, int32, int32, int32, int32)
 
-//go:linkname Fn680 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn680
-func Fn680(*base.Module, int32, int32, int32)
+//go:linkname Fn756 github.com/syumai/go-php/internal/internal/wasm2go/p131.Fn756
+func Fn756(*base.Module, int32, int32)
 
-//go:linkname Fn690 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn690
-func Fn690(*base.Module, int32, int32) int32
+//go:linkname Fn840 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn840
+func Fn840(*base.Module, int32)
 
-//go:linkname Fn694 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn694
-func Fn694(*base.Module, int32, int32) int32
+//go:linkname Fn841 github.com/syumai/go-php/internal/internal/wasm2go/p108.Fn841
+func Fn841(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn697 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn697
-func Fn697(*base.Module, int32, int32, int32) int32
+//go:linkname Fn954 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn954
+func Fn954(*base.Module, int32, int32) int32
 
-//go:linkname Fn701 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn701
-func Fn701(*base.Module, int32, int32, int32) int32
+//go:linkname Fn1446 github.com/syumai/go-php/internal/internal/wasm2go/p65.Fn1446
+func Fn1446(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn708 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn708
-func Fn708(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn1534 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn1534
+func Fn1534(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn709 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn709
-func Fn709(*base.Module, int32)
+//go:linkname Fn2102 github.com/syumai/go-php/internal/internal/wasm2go/p51.Fn2102
+func Fn2102(*base.Module, int32, int32) int32
 
-//go:linkname Fn710 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn710
-func Fn710(*base.Module, int32, int32, int32) int32
+//go:linkname Fn2139 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn2139
+func Fn2139(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn719 github.com/syumai/go-php/internal/internal/wasm2go/p77.Fn719
-func Fn719(*base.Module, int32, int32) int32
+//go:linkname Fn2389 github.com/syumai/go-php/internal/internal/wasm2go/p134.Fn2389
+func Fn2389(*base.Module, int32, int32) int32
 
-//go:linkname Fn722 github.com/syumai/go-php/internal/internal/wasm2go/p100.Fn722
-func Fn722(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn2390 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn2390
+func Fn2390(*base.Module, int32) int32
 
-//go:linkname Fn726 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn726
-func Fn726(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn3073 github.com/syumai/go-php/internal/internal/wasm2go/p127.Fn3073
+func Fn3073(*base.Module, int32) int32
 
-//go:linkname Fn727 github.com/syumai/go-php/internal/internal/wasm2go/p94.Fn727
-func Fn727(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn3101 github.com/syumai/go-php/internal/internal/wasm2go/p121.Fn3101
+func Fn3101(*base.Module)
 
-//go:linkname Fn729 github.com/syumai/go-php/internal/internal/wasm2go/p101.Fn729
-func Fn729(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn3104 github.com/syumai/go-php/internal/internal/wasm2go/p131.Fn3104
+func Fn3104(*base.Module, int32)
 
-//go:linkname Fn738 github.com/syumai/go-php/internal/internal/wasm2go/p101.Fn738
-func Fn738(*base.Module, int32, int32)
+//go:linkname Fn3105 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn3105
+func Fn3105(*base.Module, int32, int32, int32, int32, int32, int32)
 
-//go:linkname Fn749 github.com/syumai/go-php/internal/internal/wasm2go/p39.Fn749
-func Fn749(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn3108 github.com/syumai/go-php/internal/internal/wasm2go/p134.Fn3108
+func Fn3108(*base.Module, int32, int32, int32, int32, int32, int32, int32, int32)
 
-//go:linkname Fn772 github.com/syumai/go-php/internal/internal/wasm2go/p25.Fn772
-func Fn772(*base.Module, int32, int32, int32, int32, int32, int32) int32
+//go:linkname Fn3109 github.com/syumai/go-php/internal/internal/wasm2go/p133.Fn3109
+func Fn3109(*base.Module, int32, int32, int32, int32, int32, int32, int32)
 
-//go:linkname Fn1311 github.com/syumai/go-php/internal/internal/wasm2go/p82.Fn1311
-func Fn1311(*base.Module, int32, int32) int32
+//go:linkname Fn3113 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn3113
+func Fn3113(*base.Module, int32, int32, int32)
 
-//go:linkname Fn1380 github.com/syumai/go-php/internal/internal/wasm2go/p100.Fn1380
-func Fn1380(*base.Module, int32, int32, int32, int32, int32) int32
+//go:linkname Fn3114 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn3114
+func Fn3114(*base.Module, int32)
 
-//go:linkname Fn1383 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn1383
-func Fn1383(*base.Module, int32)
+//go:linkname Fn3171 github.com/syumai/go-php/internal/internal/wasm2go/p78.Fn3171
+func Fn3171(*base.Module, int32, int32) int32
 
-//go:linkname Fn1467 github.com/syumai/go-php/internal/internal/wasm2go/p58.Fn1467
-func Fn1467(*base.Module, float64, int32, int32) float64
+//go:linkname Fn3180 github.com/syumai/go-php/internal/internal/wasm2go/p129.Fn3180
+func Fn3180(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn1533 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn1533
-func Fn1533(*base.Module, int32, int32, int32)
-
-//go:linkname Fn1536 github.com/syumai/go-php/internal/internal/wasm2go/p28.Fn1536
-func Fn1536(*base.Module, int32, int32)
-
-//go:linkname Fn1602 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn1602
-func Fn1602(*base.Module, int32, int32, int32, int32, int32) int32
-
-//go:linkname Fn1912 github.com/syumai/go-php/internal/internal/wasm2go/p22.Fn1912
-func Fn1912(*base.Module, int32, int32, int32) int32
-
-//go:linkname Fn2238 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn2238
-func Fn2238(*base.Module, int32, int32) int32
-
-//go:linkname Fn2312 github.com/syumai/go-php/internal/internal/wasm2go/p100.Fn2312
-func Fn2312(*base.Module, int32, int32)
-
-//go:linkname Fn2393 github.com/syumai/go-php/internal/internal/wasm2go/p80.Fn2393
-func Fn2393(*base.Module, int32, int32) int32
-
-//go:linkname Fn2396 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn2396
-func Fn2396(*base.Module, int32, int32) int32
-
-//go:linkname Fn2584 github.com/syumai/go-php/internal/internal/wasm2go/p87.Fn2584
-func Fn2584(*base.Module, int32) int32
-
-//go:linkname Fn2586 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn2586
-func Fn2586(*base.Module, int32, int32, int32, int32)
-
-//go:linkname Fn2618 github.com/syumai/go-php/internal/internal/wasm2go/p100.Fn2618
-func Fn2618(*base.Module, int32, int32, int32) int32
-
-//go:linkname Fn2834 github.com/syumai/go-php/internal/internal/wasm2go/p45.Fn2834
-func Fn2834(*base.Module, int32, int32, int32, int32, int32) int32
-
-//go:linkname Fn3085 github.com/syumai/go-php/internal/internal/wasm2go/p93.Fn3085
-func Fn3085(*base.Module)
-
-//go:linkname Fn3086 github.com/syumai/go-php/internal/internal/wasm2go/p58.Fn3086
-func Fn3086(*base.Module, int32)
-
-//go:linkname Fn3093 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn3093
-func Fn3093(*base.Module, int32, int32, int32, int32, int32, int32, int32)
-
-//go:linkname Fn3155 github.com/syumai/go-php/internal/internal/wasm2go/p59.Fn3155
-func Fn3155(*base.Module, int32, int32) int32
-
-//go:linkname Fn3161 github.com/syumai/go-php/internal/internal/wasm2go/p82.Fn3161
-func Fn3161(*base.Module, int32, int32, int32) int32
-
-//go:linkname Fn3163 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn3163
-func Fn3163(*base.Module, int32) int32
-
-//go:linkname Fn3165 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn3165
-func Fn3165(*base.Module, int32, int32, int32) int32
-
-//go:linkname Fn3167 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn3167
-func Fn3167(*base.Module, int32) int32
-
-//go:linkname Fn3174 github.com/syumai/go-php/internal/internal/wasm2go/p70.Fn3174
-func Fn3174(*base.Module, int32, int32, int32) int32
-
-//go:linkname Fn3190 github.com/syumai/go-php/internal/internal/wasm2go/p62.Fn3190
+//go:linkname Fn3190 github.com/syumai/go-php/internal/internal/wasm2go/p92.Fn3190
 func Fn3190(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn3195 github.com/syumai/go-php/internal/internal/wasm2go/p53.Fn3195
-func Fn3195(*base.Module, int32, int32, int32, int32, int32) int32
+//go:linkname Fn3197 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn3197
+func Fn3197(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn3198 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn3198
-func Fn3198(*base.Module) int32
+//go:linkname Fn3206 github.com/syumai/go-php/internal/internal/wasm2go/p83.Fn3206
+func Fn3206(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn3238 github.com/syumai/go-php/internal/internal/wasm2go/p28.Fn3238
-func Fn3238(*base.Module, int32, int32) int32
+//go:linkname Fn3207 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn3207
+func Fn3207(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn3240 github.com/syumai/go-php/internal/internal/wasm2go/p92.Fn3240
-func Fn3240(*base.Module, int32, int32, int32, int32, int32, int32, int32, int32)
+//go:linkname Fn3208 github.com/syumai/go-php/internal/internal/wasm2go/p133.Fn3208
+func Fn3208(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn3244 github.com/syumai/go-php/internal/internal/wasm2go/p57.Fn3244
-func Fn3244(*base.Module, int32, int32, int32) int32
+//go:linkname Fn3212 github.com/syumai/go-php/internal/internal/wasm2go/p134.Fn3212
+func Fn3212(*base.Module, int32, int32)
 
-//go:linkname Fn3251 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn3251
-func Fn3251(*base.Module, int32, int32) int32
+//go:linkname Fn3256 github.com/syumai/go-php/internal/internal/wasm2go/p120.Fn3256
+func Fn3256(*base.Module, int32, int32, int32, int32, int32, int32, int32, int32)
 
-//go:linkname Fn3256 github.com/syumai/go-php/internal/internal/wasm2go/p78.Fn3256
-func Fn3256(*base.Module) int32
+//go:linkname Fn3261 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn3261
+func Fn3261(*base.Module, int32) int32
 
-//go:linkname Fn3260 github.com/syumai/go-php/internal/internal/wasm2go/p91.Fn3260
-func Fn3260(*base.Module, int32) int32
+//go:linkname Fn3297 github.com/syumai/go-php/internal/internal/wasm2go/p129.Fn3297
+func Fn3297(*base.Module)
 
-//go:linkname Fn3264 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn3264
-func Fn3264(*base.Module, int32, int32, int32, int32) int32
-
-//go:linkname Fn3276 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn3276
-func Fn3276(*base.Module, int32, int32) int32
-
-//go:linkname Fn3277 github.com/syumai/go-php/internal/internal/wasm2go/p95.Fn3277
-func Fn3277(*base.Module, int32, int32)
-
-//go:linkname Fn3286 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn3286
-func Fn3286(*base.Module, int32, int32)
-
-//go:linkname Fn3289 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn3289
-func Fn3289(*base.Module, int32)
-
-//go:linkname Fn3291 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn3291
-func Fn3291(*base.Module, int32)
-
-//go:linkname Fn3292 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn3292
-func Fn3292(*base.Module, int32, int32)
-
-//go:linkname Fn3293 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn3293
-func Fn3293(*base.Module, int32)
-
-//go:linkname Fn3296 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn3296
-func Fn3296(*base.Module, int32)
-
-//go:linkname Fn3298 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn3298
+//go:linkname Fn3298 github.com/syumai/go-php/internal/internal/wasm2go/p122.Fn3298
 func Fn3298(*base.Module, int32)
 
-//go:linkname Fn3299 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn3299
-func Fn3299(*base.Module, int32)
+//go:linkname Fn3300 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn3300
+func Fn3300(*base.Module, int32)
 
-//go:linkname Fn3300 github.com/syumai/go-php/internal/internal/wasm2go/p72.Fn3300
-func Fn3300(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn3303 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn3303
+func Fn3303(*base.Module)
 
-//go:linkname Fn3303 github.com/syumai/go-php/internal/internal/wasm2go/p67.Fn3303
-func Fn3303(*base.Module, int32, int32, int32, int32, int32) int32
+//go:linkname Fn3304 github.com/syumai/go-php/internal/internal/wasm2go/p131.Fn3304
+func Fn3304(*base.Module, int32, int32) int32
 
-//go:linkname Fn3305 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn3305
-func Fn3305(*base.Module, int32, int32)
+//go:linkname Fn3306 github.com/syumai/go-php/internal/internal/wasm2go/p124.Fn3306
+func Fn3306(*base.Module, int32, int32) int32
 
-//go:linkname Fn3308 github.com/syumai/go-php/internal/internal/wasm2go/p86.Fn3308
-func Fn3308(*base.Module, int32, int32, int32, int32, int32) int32
+//go:linkname Fn3311 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn3311
+func Fn3311(*base.Module)
 
-//go:linkname Fn3317 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn3317
-func Fn3317(*base.Module, int32)
+//go:linkname Fn3313 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn3313
+func Fn3313(*base.Module, int32, int32)
 
-//go:linkname Fn3320 github.com/syumai/go-php/internal/internal/wasm2go/p54.Fn3320
-func Fn3320(*base.Module, int32, int32)
+//go:linkname Fn3314 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn3314
+func Fn3314(*base.Module, int32)
 
-//go:linkname Fn3321 github.com/syumai/go-php/internal/internal/wasm2go/p70.Fn3321
-func Fn3321(*base.Module, int32, int32, int32)
+//go:linkname Fn3315 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn3315
+func Fn3315(*base.Module, int32)
 
-//go:linkname Fn3323 github.com/syumai/go-php/internal/internal/wasm2go/p42.Fn3323
-func Fn3323(*base.Module, int32, int32, int32) int32
+//go:linkname Fn3317 github.com/syumai/go-php/internal/internal/wasm2go/p94.Fn3317
+func Fn3317(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn3328 github.com/syumai/go-php/internal/internal/wasm2go/p94.Fn3328
-func Fn3328(*base.Module, int32, int32) int32
+//go:linkname Fn3318 github.com/syumai/go-php/internal/internal/wasm2go/p117.Fn3318
+func Fn3318(*base.Module, int32) int32
 
-//go:linkname Fn3523 github.com/syumai/go-php/internal/internal/wasm2go/p93.Fn3523
-func Fn3523(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn3321 github.com/syumai/go-php/internal/internal/wasm2go/p134.Fn3321
+func Fn3321(*base.Module, int32, int32)
 
-//go:linkname Fn3524 github.com/syumai/go-php/internal/internal/wasm2go/p76.Fn3524
-func Fn3524(*base.Module, int32, int32, int32, int32, int32, int32) int32
+//go:linkname Fn3324 github.com/syumai/go-php/internal/internal/wasm2go/p112.Fn3324
+func Fn3324(*base.Module, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn3555 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn3555
-func Fn3555(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn3330 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn3330
+func Fn3330(*base.Module, int32)
 
-//go:linkname Fn3574 github.com/syumai/go-php/internal/internal/wasm2go/p100.Fn3574
-func Fn3574(*base.Module, int32, int32, int32, int32, int32)
+//go:linkname Fn3338 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn3338
+func Fn3338(*base.Module, int32)
 
-//go:linkname Fn3575 github.com/syumai/go-php/internal/internal/wasm2go/p86.Fn3575
-func Fn3575(*base.Module, int32, int32, int32, int32, int32, int32)
+//go:linkname Fn3345 github.com/syumai/go-php/internal/internal/wasm2go/p93.Fn3345
+func Fn3345(*base.Module, int32, int32)
 
-//go:linkname Fn3694 github.com/syumai/go-php/internal/internal/wasm2go/p38.Fn3694
-func Fn3694(*base.Module, int32, int32) int32
+//go:linkname Fn3511 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn3511
+func Fn3511(*base.Module)
 
-//go:linkname Fn3753 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn3753
-func Fn3753(*base.Module, int32)
+//go:linkname Fn3520 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn3520
+func Fn3520(*base.Module)
 
-//go:linkname Fn3795 github.com/syumai/go-php/internal/internal/wasm2go/p53.Fn3795
-func Fn3795(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn3539 github.com/syumai/go-php/internal/internal/wasm2go/p121.Fn3539
+func Fn3539(*base.Module, int32, int32, int32, int32)
 
-//go:linkname Fn3973 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn3973
-func Fn3973(*base.Module, int32, int32)
+//go:linkname Fn3540 github.com/syumai/go-php/internal/internal/wasm2go/p100.Fn3540
+func Fn3540(*base.Module, int32, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn4115 github.com/syumai/go-php/internal/internal/wasm2go/p70.Fn4115
-func Fn4115(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn4402 github.com/syumai/go-php/internal/internal/wasm2go/p111.Fn4402
+func Fn4402(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn4136 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn4136
-func Fn4136(*base.Module, int32, int32) int32
+//go:linkname Fn4420 github.com/syumai/go-php/internal/internal/wasm2go/p117.Fn4420
+func Fn4420(*base.Module, int32)
 
-//go:linkname Fn4404 github.com/syumai/go-php/internal/internal/wasm2go/p90.Fn4404
-func Fn4404(*base.Module, int32)
+//go:linkname Fn4429 github.com/syumai/go-php/internal/internal/wasm2go/p51.Fn4429
+func Fn4429(*base.Module, int32) int32
 
-//go:linkname Fn4457 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn4457
-func Fn4457(*base.Module, int32)
+//go:linkname Fn4434 github.com/syumai/go-php/internal/internal/wasm2go/p111.Fn4434
+func Fn4434(*base.Module, int32) int32
 
-//go:linkname Fn4464 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn4464
-func Fn4464(*base.Module, int32, int32, int32) int32
+//go:linkname Fn4506 github.com/syumai/go-php/internal/internal/wasm2go/p132.Fn4506
+func Fn4506(*base.Module)
 
-//go:linkname Fn4499 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn4499
-func Fn4499(*base.Module, int32, int32, int32)
+//go:linkname Fn4515 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn4515
+func Fn4515(*base.Module, int32, int32, int32)
 
-//go:linkname Fn4501 github.com/syumai/go-php/internal/internal/wasm2go/p91.Fn4501
-func Fn4501(*base.Module, int32, int32, int32)
+//go:linkname Fn4517 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn4517
+func Fn4517(*base.Module, int32, int32, int32)
 
-//go:linkname Fn4505 github.com/syumai/go-php/internal/internal/wasm2go/p95.Fn4505
-func Fn4505(*base.Module, int32, int32, int32)
+//go:linkname Fn4521 github.com/syumai/go-php/internal/internal/wasm2go/p124.Fn4521
+func Fn4521(*base.Module, int32, int32, int32)
 
-//go:linkname Fn4507 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn4507
-func Fn4507(*base.Module, int32, int32)
+//go:linkname Fn4525 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn4525
+func Fn4525(*base.Module, int32, int32)
 
-//go:linkname Fn4509 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn4509
-func Fn4509(*base.Module, int32, int32)
+//go:linkname Fn4536 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn4536
+func Fn4536(*base.Module, int32) int32
 
-//go:linkname Fn4511 github.com/syumai/go-php/internal/internal/wasm2go/p15.Fn4511
-func Fn4511(*base.Module) int32
+//go:linkname Fn4552 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn4552
+func Fn4552(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn4520 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn4520
-func Fn4520(*base.Module, int32) int32
+//go:linkname Fn4554 github.com/syumai/go-php/internal/internal/wasm2go/p126.Fn4554
+func Fn4554(*base.Module, int32, int32) int32
 
-//go:linkname Fn4522 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn4522
-func Fn4522(*base.Module, int32, int32, int32)
+//go:linkname Fn4555 github.com/syumai/go-php/internal/internal/wasm2go/p126.Fn4555
+func Fn4555(*base.Module, int32, int32, int32, int32)
 
-//go:linkname Fn4535 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn4535
-func Fn4535(*base.Module, int32, int32, int32) int32
+//go:linkname Fn4556 github.com/syumai/go-php/internal/internal/wasm2go/p134.Fn4556
+func Fn4556(*base.Module) int32
 
-//go:linkname Fn4536 github.com/syumai/go-php/internal/internal/wasm2go/p78.Fn4536
-func Fn4536(*base.Module, int32, int32, int32) int32
+//go:linkname Fn4559 github.com/syumai/go-php/internal/internal/wasm2go/p126.Fn4559
+func Fn4559(*base.Module, int32) int32
 
-//go:linkname Fn4539 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn4539
-func Fn4539(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn4565 github.com/syumai/go-php/internal/internal/wasm2go/p132.Fn4565
+func Fn4565(*base.Module, int32)
 
-//go:linkname Fn4540 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn4540
-func Fn4540(*base.Module) int32
+//go:linkname Fn4584 github.com/syumai/go-php/internal/internal/wasm2go/p31.Fn4584
+func Fn4584(*base.Module, int32) int32
 
-//go:linkname Fn4548 github.com/syumai/go-php/internal/internal/wasm2go/p86.Fn4548
-func Fn4548(*base.Module, int32, int32, int32) int32
+//go:linkname Fn4587 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn4587
+func Fn4587(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn4551 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn4551
-func Fn4551(*base.Module, int32)
-
-//go:linkname Fn4554 github.com/syumai/go-php/internal/internal/wasm2go/p57.Fn4554
-func Fn4554(*base.Module, int32)
-
-//go:linkname Fn4568 github.com/syumai/go-php/internal/internal/wasm2go/p23.Fn4568
-func Fn4568(*base.Module, int32) int32
-
-//go:linkname Fn4571 github.com/syumai/go-php/internal/internal/wasm2go/p82.Fn4571
-func Fn4571(*base.Module, int32, int32, int32) int32
-
-//go:linkname Fn4572 github.com/syumai/go-php/internal/internal/wasm2go/p80.Fn4572
-func Fn4572(*base.Module, int32, int32, int32) int32
-
-//go:linkname Fn4574 github.com/syumai/go-php/internal/internal/wasm2go/p53.Fn4574
-func Fn4574(*base.Module, int32, int32, int32) int32
-
-//go:linkname Fn4578 github.com/syumai/go-php/internal/internal/wasm2go/p80.Fn4578
-func Fn4578(*base.Module, int32, int32, int32, int32) int32
-
-//go:linkname Fn4585 github.com/syumai/go-php/internal/internal/wasm2go/p73.Fn4585
-func Fn4585(*base.Module, int32, int32, int32) int32
-
-//go:linkname Fn4586 github.com/syumai/go-php/internal/internal/wasm2go/p68.Fn4586
-func Fn4586(*base.Module, int32, int32) int32
-
-//go:linkname Fn4587 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn4587
-func Fn4587(*base.Module, int32, int32) int32
-
-//go:linkname Fn4588 github.com/syumai/go-php/internal/internal/wasm2go/p68.Fn4588
+//go:linkname Fn4588 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn4588
 func Fn4588(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn4594 github.com/syumai/go-php/internal/internal/wasm2go/p73.Fn4594
-func Fn4594(*base.Module, int32, int32) int32
+//go:linkname Fn4590 github.com/syumai/go-php/internal/internal/wasm2go/p120.Fn4590
+func Fn4590(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn4598 github.com/syumai/go-php/internal/internal/wasm2go/p67.Fn4598
-func Fn4598(*base.Module, int32)
+//go:linkname Fn4594 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn4594
+func Fn4594(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn4600 github.com/syumai/go-php/internal/internal/wasm2go/p64.Fn4600
-func Fn4600(*base.Module, int32)
+//go:linkname Fn4602 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn4602
+func Fn4602(*base.Module, int32, int32) int32
 
-//go:linkname Fn4610 github.com/syumai/go-php/internal/internal/wasm2go/p100.Fn4610
-func Fn4610(*base.Module, int32, int32) int32
+//go:linkname Fn4616 github.com/syumai/go-php/internal/internal/wasm2go/p85.Fn4616
+func Fn4616(*base.Module, int32)
 
-//go:linkname Fn4623 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn4623
-func Fn4623(*base.Module, int32, int32, int32, int32)
-
-//go:linkname Fn4625 github.com/syumai/go-php/internal/internal/wasm2go/p101.Fn4625
-func Fn4625(*base.Module, int32, int32, int32)
-
-//go:linkname Fn4665 github.com/syumai/go-php/internal/internal/wasm2go/p62.Fn4665
-func Fn4665(*base.Module, int32)
-
-//go:linkname Fn4678 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn4678
-func Fn4678(*base.Module, int32)
-
-//go:linkname Fn4681 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn4681
+//go:linkname Fn4681 github.com/syumai/go-php/internal/internal/wasm2go/p90.Fn4681
 func Fn4681(*base.Module, int32)
 
-//go:linkname Fn4682 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn4682
-func Fn4682(*base.Module, int32)
+//go:linkname Fn4697 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn4697
+func Fn4697(*base.Module, int32)
 
-//go:linkname Fn4688 github.com/syumai/go-php/internal/internal/wasm2go/p61.Fn4688
-func Fn4688(*base.Module, int32, int32, int32, int32, int32, int32, int32) int32
-
-//go:linkname Fn4691 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn4691
-func Fn4691(*base.Module, float64)
-
-//go:linkname Fn4692 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn4692
-func Fn4692(*base.Module, float64)
-
-//go:linkname Fn4693 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn4693
-func Fn4693(*base.Module, int32)
-
-//go:linkname Fn4698 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn4698
+//go:linkname Fn4698 github.com/syumai/go-php/internal/internal/wasm2go/p131.Fn4698
 func Fn4698(*base.Module, int32)
 
-//go:linkname Fn4704 github.com/syumai/go-php/internal/internal/wasm2go/p87.Fn4704
-func Fn4704(*base.Module, int32) int32
+//go:linkname Fn4704 github.com/syumai/go-php/internal/internal/wasm2go/p80.Fn4704
+func Fn4704(*base.Module, int32, int32, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn4706 github.com/syumai/go-php/internal/internal/wasm2go/p90.Fn4706
-func Fn4706(*base.Module, int32) float64
+//go:linkname Fn4711 github.com/syumai/go-php/internal/internal/wasm2go/p93.Fn4711
+func Fn4711(*base.Module, int32, int32) int32
 
-//go:linkname Fn4707 github.com/syumai/go-php/internal/internal/wasm2go/p88.Fn4707
-func Fn4707(*base.Module, int32) int32
+//go:linkname Fn4720 github.com/syumai/go-php/internal/internal/wasm2go/p114.Fn4720
+func Fn4720(*base.Module, int32) int32
 
-//go:linkname Fn4722 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn4722
-func Fn4722(*base.Module, int32) int32
+//go:linkname Fn4747 github.com/syumai/go-php/internal/internal/wasm2go/p132.Fn4747
+func Fn4747(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn4730 github.com/syumai/go-php/internal/internal/wasm2go/p44.Fn4730
-func Fn4730(*base.Module, int32, int32, int32) int32
+//go:linkname Fn4781 github.com/syumai/go-php/internal/internal/wasm2go/p119.Fn4781
+func Fn4781(*base.Module, int32, int32) int32
 
-//go:linkname Fn4787 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn4787
-func Fn4787(*base.Module, int32) int32
+//go:linkname Fn4792 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn4792
+func Fn4792(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn4961 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn4961
-func Fn4961(*base.Module, int32, int32, int32)
+//go:linkname Fn4932 github.com/syumai/go-php/internal/internal/wasm2go/p133.Fn4932
+func Fn4932(*base.Module, int32, int32, int32, int32)
 
-//go:linkname Fn4964 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn4964
-func Fn4964(*base.Module, int32) int32
+//go:linkname Fn4982 github.com/syumai/go-php/internal/internal/wasm2go/p113.Fn4982
+func Fn4982(*base.Module, int32)
 
-//go:linkname Fn4966 github.com/syumai/go-php/internal/internal/wasm2go/p87.Fn4966
-func Fn4966(*base.Module, int32)
+//go:linkname Fn5008 github.com/syumai/go-php/internal/internal/wasm2go/p127.Fn5008
+func Fn5008(*base.Module) int32
 
-//go:linkname Fn4988 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn4988
-func Fn4988(*base.Module) int32
+//go:linkname Fn5015 github.com/syumai/go-php/internal/internal/wasm2go/p127.Fn5015
+func Fn5015(*base.Module) int32
 
-//go:linkname Fn4990 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn4990
-func Fn4990(*base.Module) int32
+//go:linkname Fn5026 github.com/syumai/go-php/internal/internal/wasm2go/p128.Fn5026
+func Fn5026(*base.Module, int32)
 
-//go:linkname Fn4991 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn4991
-func Fn4991(*base.Module) int32
+//go:linkname Fn5028 github.com/syumai/go-php/internal/internal/wasm2go/p128.Fn5028
+func Fn5028(*base.Module, int32)
 
-//go:linkname Fn4994 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn4994
-func Fn4994(*base.Module) int32
+//go:linkname Fn5030 github.com/syumai/go-php/internal/internal/wasm2go/p116.Fn5030
+func Fn5030(*base.Module, int32) int32
 
-//go:linkname Fn5010 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn5010
-func Fn5010(*base.Module, int32)
+//go:linkname Fn5039 github.com/syumai/go-php/internal/internal/wasm2go/p92.Fn5039
+func Fn5039(*base.Module, int32) int32
 
-//go:linkname Fn5014 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn5014
-func Fn5014(*base.Module, int32) int32
+//go:linkname Fn5040 github.com/syumai/go-php/internal/internal/wasm2go/p132.Fn5040
+func Fn5040(*base.Module, int32, int32) int32
 
-//go:linkname Fn5015 github.com/syumai/go-php/internal/internal/wasm2go/p43.Fn5015
-func Fn5015(*base.Module, int32, int32) int32
+//go:linkname Fn5061 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn5061
+func Fn5061(*base.Module, int32) int32
 
-//go:linkname Fn5016 github.com/syumai/go-php/internal/internal/wasm2go/p42.Fn5016
-func Fn5016(*base.Module, int32, int32, int32) int32
+//go:linkname Fn5077 github.com/syumai/go-php/internal/internal/wasm2go/p134.Fn5077
+func Fn5077(*base.Module, int32, int32) int32
 
-//go:linkname Fn5017 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn5017
-func Fn5017(*base.Module, int32, int32, int32) int32
+//go:linkname Fn5176 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn5176
+func Fn5176(*base.Module, int32, int32) int32
 
-//go:linkname Fn5019 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn5019
-func Fn5019(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn5466 github.com/syumai/go-php/internal/internal/wasm2go/p129.Fn5466
+func Fn5466(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn5021 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn5021
-func Fn5021(*base.Module, int32, int32) int32
+//go:linkname Fn5489 github.com/syumai/go-php/internal/internal/wasm2go/p125.Fn5489
+func Fn5489(*base.Module, int32) int32
 
-//go:linkname Fn5022 github.com/syumai/go-php/internal/internal/wasm2go/p101.Fn5022
-func Fn5022(*base.Module, int32, int32) int32
+//go:linkname Fn5532 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn5532
+func Fn5532(*base.Module, int32, int32, int32, int32, int32)
 
-//go:linkname Fn5025 github.com/syumai/go-php/internal/internal/wasm2go/p101.Fn5025
-func Fn5025(*base.Module, int32, int32) int32
+//go:linkname Fn5567 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn5567
+func Fn5567(*base.Module, int32)
 
-//go:linkname Fn5058 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn5058
-func Fn5058(*base.Module, int32) int32
+//go:linkname Fn5569 github.com/syumai/go-php/internal/internal/wasm2go/p110.Fn5569
+func Fn5569(*base.Module, int32, int32, int32, int32)
 
-//go:linkname Fn5061 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn5061
-func Fn5061(*base.Module, int32, int32) int32
+//go:linkname Fn5573 github.com/syumai/go-php/internal/internal/wasm2go/p117.Fn5573
+func Fn5573(*base.Module, int32, int32)
 
-//go:linkname Fn5296 github.com/syumai/go-php/internal/internal/wasm2go/p84.Fn5296
-func Fn5296(*base.Module, int32, int32, int32) int32
+//go:linkname Fn5574 github.com/syumai/go-php/internal/internal/wasm2go/p82.Fn5574
+func Fn5574(*base.Module, int32, int32)
 
-//go:linkname Fn5327 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn5327
-func Fn5327(*base.Module, int32, int32) int32
+//go:linkname Fn5577 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn5577
+func Fn5577(*base.Module, int32) int32
 
-//go:linkname Fn5359 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn5359
-func Fn5359(*base.Module, int32, int32) int32
+//go:linkname Fn5582 github.com/syumai/go-php/internal/internal/wasm2go/p85.Fn5582
+func Fn5582(*base.Module, int32, int32) int32
 
-//go:linkname Fn5443 github.com/syumai/go-php/internal/internal/wasm2go/p86.Fn5443
-func Fn5443(*base.Module, int32, int32, int32) int32
+//go:linkname Fn5584 github.com/syumai/go-php/internal/internal/wasm2go/p116.Fn5584
+func Fn5584(*base.Module, int32) int32
 
-//go:linkname Fn5520 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn5520
-func Fn5520(*base.Module, int32, int32, int32, int32, int32)
+//go:linkname Fn5625 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn5625
+func Fn5625(*base.Module, int32, int32) int32
 
-//go:linkname Fn5530 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn5530
-func Fn5530(*base.Module, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32) int32
+//go:linkname Fn6231 github.com/syumai/go-php/internal/internal/wasm2go/p129.Fn6231
+func Fn6231(*base.Module, int32, int32, int32)
 
-//go:linkname Fn5535 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn5535
-func Fn5535(*base.Module) int32
+//go:linkname Fn6265 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn6265
+func Fn6265(*base.Module, int32) int32
 
-//go:linkname Fn5555 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn5555
-func Fn5555(*base.Module, int32)
+//go:linkname Fn6315 github.com/syumai/go-php/internal/internal/wasm2go/p124.Fn6315
+func Fn6315(*base.Module, int32, int32) int32
 
-//go:linkname Fn5570 github.com/syumai/go-php/internal/internal/wasm2go/p64.Fn5570
-func Fn5570(*base.Module, int32, int32) int32
+//go:linkname Fn6322 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn6322
+func Fn6322(*base.Module) int32
 
-//go:linkname Fn5572 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn5572
-func Fn5572(*base.Module, int32) int32
+//go:linkname Fn6323 github.com/syumai/go-php/internal/internal/wasm2go/p111.Fn6323
+func Fn6323(*base.Module) int32
 
-//go:linkname Fn5576 github.com/syumai/go-php/internal/internal/wasm2go/p92.Fn5576
-func Fn5576(*base.Module, int32) int32
+//go:linkname Fn6325 github.com/syumai/go-php/internal/internal/wasm2go/p132.Fn6325
+func Fn6325(*base.Module) int32
 
-//go:linkname Fn5588 github.com/syumai/go-php/internal/internal/wasm2go/p88.Fn5588
-func Fn5588(*base.Module, int32, int32) int32
+//go:linkname Fn6326 github.com/syumai/go-php/internal/internal/wasm2go/p126.Fn6326
+func Fn6326(*base.Module, int32) int32
 
-//go:linkname Fn5695 github.com/syumai/go-php/internal/internal/wasm2go/p80.Fn5695
-func Fn5695(*base.Module, int32)
+//go:linkname Fn6327 github.com/syumai/go-php/internal/internal/wasm2go/p125.Fn6327
+func Fn6327(*base.Module, int32) int32
 
-//go:linkname Fn5696 github.com/syumai/go-php/internal/internal/wasm2go/p19.Fn5696
-func Fn5696(*base.Module, int32, int32) int32
+//go:linkname Fn6341 github.com/syumai/go-php/internal/internal/wasm2go/p118.Fn6341
+func Fn6341(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn5779 github.com/syumai/go-php/internal/internal/wasm2go/p95.Fn5779
-func Fn5779(*base.Module, int32, int32) int32
+//go:linkname Fn6342 github.com/syumai/go-php/internal/internal/wasm2go/p101.Fn6342
+func Fn6342(*base.Module, int32, int32) int32
 
-//go:linkname Fn5780 github.com/syumai/go-php/internal/internal/wasm2go/p38.Fn5780
-func Fn5780(*base.Module, int32, int32) int32
+//go:linkname Fn6354 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn6354
+func Fn6354(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn5790 github.com/syumai/go-php/internal/internal/wasm2go/p26.Fn5790
-func Fn5790(*base.Module, int32) int32
+//go:linkname Fn6440 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn6440
+func Fn6440(*base.Module, int32) int32
 
-//go:linkname Fn5814 github.com/syumai/go-php/internal/internal/wasm2go/p58.Fn5814
-func Fn5814(*base.Module, int32)
+//go:linkname Fn6444 github.com/syumai/go-php/internal/internal/wasm2go/p109.Fn6444
+func Fn6444(*base.Module, int32)
 
-//go:linkname Fn5816 github.com/syumai/go-php/internal/internal/wasm2go/p79.Fn5816
-func Fn5816(*base.Module, int32, int32) int32
+//go:linkname Fn6445 github.com/syumai/go-php/internal/internal/wasm2go/p119.Fn6445
+func Fn6445(*base.Module, int32)
 
-//go:linkname Fn5822 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn5822
-func Fn5822(*base.Module, int32) int32
+//go:linkname Fn6447 github.com/syumai/go-php/internal/internal/wasm2go/p86.Fn6447
+func Fn6447(*base.Module, int32) int32
 
-//go:linkname Fn5824 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn5824
-func Fn5824(*base.Module, int32) int32
+//go:linkname Fn6511 github.com/syumai/go-php/internal/internal/wasm2go/p132.Fn6511
+func Fn6511(*base.Module, int32)
 
-//go:linkname Fn5840 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn5840
-func Fn5840(*base.Module, int32, int32, int32, int32, int32, int32) int32
+//go:linkname Fn6513 github.com/syumai/go-php/internal/internal/wasm2go/p118.Fn6513
+func Fn6513(*base.Module, int32) int32
 
-//go:linkname Fn6046 github.com/syumai/go-php/internal/internal/wasm2go/p64.Fn6046
-func Fn6046(*base.Module)
+//go:linkname Fn6558 github.com/syumai/go-php/internal/internal/wasm2go/p119.Fn6558
+func Fn6558(*base.Module, int32, int32) int32
 
-//go:linkname Fn6051 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn6051
-func Fn6051(*base.Module, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32)
+//go:linkname Fn6567 github.com/syumai/go-php/internal/internal/wasm2go/p132.Fn6567
+func Fn6567(*base.Module, int32, int32) int32
 
-//go:linkname Fn6054 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn6054
-func Fn6054(*base.Module, int32, int32, int32)
+//go:linkname Fn6571 github.com/syumai/go-php/internal/internal/wasm2go/p116.Fn6571
+func Fn6571(*base.Module, int32) int32
 
-//go:linkname Fn6080 github.com/syumai/go-php/internal/internal/wasm2go/p60.Fn6080
-func Fn6080(*base.Module, int32)
+//go:linkname Fn6573 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn6573
+func Fn6573(*base.Module, int32) int32
 
-//go:linkname Fn6222 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn6222
-func Fn6222(*base.Module, int32)
+//go:linkname Fn6580 github.com/syumai/go-php/internal/internal/wasm2go/p83.Fn6580
+func Fn6580(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn6251 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn6251
-func Fn6251(*base.Module, int32) int32
+//go:linkname Fn6581 github.com/syumai/go-php/internal/internal/wasm2go/p118.Fn6581
+func Fn6581(*base.Module, int32) int32
 
-//go:linkname Fn6253 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn6253
-func Fn6253(*base.Module, int32) int32
+//go:linkname Fn6600 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn6600
+func Fn6600(*base.Module, int32) int32
 
-//go:linkname Fn6261 github.com/syumai/go-php/internal/internal/wasm2go/p19.Fn6261
-func Fn6261(*base.Module, int32, int32) int32
+//go:linkname Fn6604 github.com/syumai/go-php/internal/internal/wasm2go/p115.Fn6604
+func Fn6604(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn6264 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn6264
-func Fn6264(*base.Module, int32, int32)
+//go:linkname Fn6625 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn6625
+func Fn6625(*base.Module, int32)
 
-//go:linkname Fn6267 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn6267
-func Fn6267(*base.Module, int32, int32, int32) int32
+//go:linkname Fn6648 github.com/syumai/go-php/internal/internal/wasm2go/p122.Fn6648
+func Fn6648(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn6282 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn6282
-func Fn6282(*base.Module, int32) int32
+//go:linkname Fn6653 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn6653
+func Fn6653(*base.Module, int32, int32, int32)
 
-//go:linkname Fn6310 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn6310
-func Fn6310(*base.Module) int32
+//go:linkname Fn6757 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn6757
+func Fn6757(*base.Module, int32) int32
 
-//go:linkname Fn6311 github.com/syumai/go-php/internal/internal/wasm2go/p85.Fn6311
-func Fn6311(*base.Module) int32
+//go:linkname Fn6893 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn6893
+func Fn6893(*base.Module, int32, int32) int32
 
-//go:linkname Fn6313 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn6313
-func Fn6313(*base.Module) int32
+//go:linkname Fn6896 github.com/syumai/go-php/internal/internal/wasm2go/p61.Fn6896
+func Fn6896(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn6314 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn6314
-func Fn6314(*base.Module, int32) int32
+//go:linkname Fn6942 github.com/syumai/go-php/internal/internal/wasm2go/p133.Fn6942
+func Fn6942(*base.Module, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn6315 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn6315
-func Fn6315(*base.Module, int32) int32
+//go:linkname Fn7220 github.com/syumai/go-php/internal/internal/wasm2go/p87.Fn7220
+func Fn7220(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn6329 github.com/syumai/go-php/internal/internal/wasm2go/p91.Fn6329
-func Fn6329(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn7221 github.com/syumai/go-php/internal/internal/wasm2go/p114.Fn7221
+func Fn7221(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn6330 github.com/syumai/go-php/internal/internal/wasm2go/p77.Fn6330
-func Fn6330(*base.Module, int32, int32) int32
+//go:linkname Fn7595 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn7595
+func Fn7595(*base.Module, int32)
 
-//go:linkname Fn6333 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn6333
-func Fn6333(*base.Module, int32, int32, int32) int32
+//go:linkname Fn8031 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn8031
+func Fn8031(*base.Module, int32) int32
 
-//go:linkname Fn6336 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn6336
-func Fn6336(*base.Module, int32, int32) int32
+//go:linkname Fn8070 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn8070
+func Fn8070(*base.Module, int32) int32
 
-//go:linkname Fn6337 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn6337
-func Fn6337(*base.Module, int32) int32
+//go:linkname Fn8076 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn8076
+func Fn8076(*base.Module, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn6342 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn6342
-func Fn6342(*base.Module, int32, int32, int32) int32
+//go:linkname Fn8147 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn8147
+func Fn8147(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn6352 github.com/syumai/go-php/internal/internal/wasm2go/p84.Fn6352
-func Fn6352(*base.Module, int32, int32, int32) int32
+//go:linkname Fn8151 github.com/syumai/go-php/internal/internal/wasm2go/p122.Fn8151
+func Fn8151(*base.Module, int32, int32) int32
 
-//go:linkname Fn6353 github.com/syumai/go-php/internal/internal/wasm2go/p44.Fn6353
-func Fn6353(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn8237 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn8237
+func Fn8237(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn6354 github.com/syumai/go-php/internal/internal/wasm2go/p85.Fn6354
-func Fn6354(*base.Module, int32, int32) int32
+//go:linkname Fn8268 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn8268
+func Fn8268(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn6370 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn6370
-func Fn6370(*base.Module) int32
+//go:linkname Fn8271 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn8271
+func Fn8271(*base.Module, int32)
 
-//go:linkname Fn6408 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn6408
-func Fn6408(*base.Module, int32, int32)
+//go:linkname Fn8424 github.com/syumai/go-php/internal/internal/wasm2go/p118.Fn8424
+func Fn8424(*base.Module, int32)
 
-//go:linkname Fn6418 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn6418
-func Fn6418(*base.Module, int32)
+//go:linkname Fn8428 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn8428
+func Fn8428(*base.Module, int32, int32) int32
 
-//go:linkname Fn6422 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn6422
-func Fn6422(*base.Module, int32, int32) int32
+//go:linkname Fn8432 github.com/syumai/go-php/internal/internal/wasm2go/p48.Fn8432
+func Fn8432(*base.Module, int32, int32) int32
 
-//go:linkname Fn6424 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn6424
-func Fn6424(*base.Module, int32, int32, int32) int32
+//go:linkname Fn8436 github.com/syumai/go-php/internal/internal/wasm2go/p48.Fn8436
+func Fn8436(*base.Module, int32, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn6426 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn6426
-func Fn6426(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn8440 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn8440
+func Fn8440(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn6427 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn6427
-func Fn6427(*base.Module, int32) int32
+//go:linkname Fn8515 github.com/syumai/go-php/internal/internal/wasm2go/p126.Fn8515
+func Fn8515(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn6431 github.com/syumai/go-php/internal/internal/wasm2go/p83.Fn6431
-func Fn6431(*base.Module, int32)
+//go:linkname Fn8516 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn8516
+func Fn8516(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn6432 github.com/syumai/go-php/internal/internal/wasm2go/p92.Fn6432
-func Fn6432(*base.Module, int32)
+//go:linkname Fn8539 github.com/syumai/go-php/internal/internal/wasm2go/p128.Fn8539
+func Fn8539(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn6434 github.com/syumai/go-php/internal/internal/wasm2go/p65.Fn6434
-func Fn6434(*base.Module, int32) int32
+//go:linkname Fn8546 github.com/syumai/go-php/internal/internal/wasm2go/p134.Fn8546
+func Fn8546(*base.Module, int32)
 
-//go:linkname Fn6458 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn6458
-func Fn6458(*base.Module, int32, int32, int32) int32
+//go:linkname Fn8553 github.com/syumai/go-php/internal/internal/wasm2go/p58.Fn8553
+func Fn8553(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn6465 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn6465
-func Fn6465(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn8554 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn8554
+func Fn8554(*base.Module, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn6468 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn6468
-func Fn6468(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn8566 github.com/syumai/go-php/internal/internal/wasm2go/p111.Fn8566
+func Fn8566(*base.Module, int32, int32) int32
 
-//go:linkname Fn6471 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn6471
-func Fn6471(*base.Module, int32, int32, int32, int32, int32) int32
+//go:linkname Fn8569 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn8569
+func Fn8569(*base.Module, int32, int32) int32
 
-//go:linkname Fn6477 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn6477
-func Fn6477(*base.Module, int32, int32) int32
+//go:linkname Fn8571 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn8571
+func Fn8571(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn6478 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn6478
-func Fn6478(*base.Module, int32, int32) int32
+//go:linkname Fn8574 github.com/syumai/go-php/internal/internal/wasm2go/p83.Fn8574
+func Fn8574(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn6481 github.com/syumai/go-php/internal/internal/wasm2go/p100.Fn6481
-func Fn6481(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn8578 github.com/syumai/go-php/internal/internal/wasm2go/p87.Fn8578
+func Fn8578(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn6482 github.com/syumai/go-php/internal/internal/wasm2go/p56.Fn6482
-func Fn6482(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn8580 github.com/syumai/go-php/internal/internal/wasm2go/p120.Fn8580
+func Fn8580(*base.Module, int32) int32
 
-//go:linkname Fn6489 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn6489
-func Fn6489(*base.Module) int32
+//go:linkname Fn8582 github.com/syumai/go-php/internal/internal/wasm2go/p123.Fn8582
+func Fn8582(*base.Module, int32) int32
 
-//go:linkname Fn6490 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn6490
-func Fn6490(*base.Module, int32)
+//go:linkname Fn8585 github.com/syumai/go-php/internal/internal/wasm2go/p133.Fn8585
+func Fn8585(*base.Module, int32) int32
 
-//go:linkname Fn6491 github.com/syumai/go-php/internal/internal/wasm2go/p78.Fn6491
-func Fn6491(*base.Module, int32, int32, int32) int32
+//go:linkname Fn8588 github.com/syumai/go-php/internal/internal/wasm2go/p128.Fn8588
+func Fn8588(*base.Module, int32) int32
 
-//go:linkname Fn6496 github.com/syumai/go-php/internal/internal/wasm2go/p101.Fn6496
-func Fn6496(*base.Module, int32)
+//go:linkname Fn8589 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn8589
+func Fn8589(*base.Module, int32) int32
 
-//go:linkname Fn6501 github.com/syumai/go-php/internal/internal/wasm2go/p101.Fn6501
-func Fn6501(*base.Module, int32, int32) int32
+//go:linkname Fn8712 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn8712
+func Fn8712(*base.Module, int32, int32) int32
 
-//go:linkname Fn6503 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn6503
-func Fn6503(*base.Module, int32)
+//go:linkname Fn8717 github.com/syumai/go-php/internal/internal/wasm2go/p124.Fn8717
+func Fn8717(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn6506 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn6506
-func Fn6506(*base.Module, int32, int32, int32) int32
+//go:linkname Fn8718 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn8718
+func Fn8718(*base.Module, int32, int32) int32
 
-//go:linkname Fn6509 github.com/syumai/go-php/internal/internal/wasm2go/p78.Fn6509
-func Fn6509(*base.Module, int32, int32, int32, int32, int32) int32
+//go:linkname Fn8719 github.com/syumai/go-php/internal/internal/wasm2go/p125.Fn8719
+func Fn8719(*base.Module, int32, int32) int32
 
-//go:linkname Fn6516 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn6516
-func Fn6516(*base.Module, int32, int32) int32
+//go:linkname Fn8860 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn8860
+func Fn8860(*base.Module, int32, int32, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn6545 github.com/syumai/go-php/internal/internal/wasm2go/p91.Fn6545
-func Fn6545(*base.Module, int32, int32) int32
+//go:linkname Fn8862 github.com/syumai/go-php/internal/internal/wasm2go/p134.Fn8862
+func Fn8862(*base.Module, int32, int32, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn6567 github.com/syumai/go-php/internal/internal/wasm2go/p63.Fn6567
-func Fn6567(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn8890 github.com/syumai/go-php/internal/internal/wasm2go/p134.Fn8890
+func Fn8890(*base.Module, int32, int32) int32
 
-//go:linkname Fn6576 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn6576
-func Fn6576(*base.Module, int32, int32, int32) int32
+//go:linkname Fn11509 github.com/syumai/go-php/internal/internal/wasm2go/p110.Fn11509
+func Fn11509(*base.Module, int32)
 
-//go:linkname Fn6587 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn6587
-func Fn6587(*base.Module, int32) int32
+//go:linkname Fn11512 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn11512
+func Fn11512(*base.Module, int32) int32
 
-//go:linkname Fn6624 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn6624
-func Fn6624(*base.Module, int32, int32) int32
+//go:linkname Fn11737 github.com/syumai/go-php/internal/internal/wasm2go/p122.Fn11737
+func Fn11737(*base.Module)
 
-//go:linkname Fn6638 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn6638
-func Fn6638(*base.Module, int32)
+//go:linkname Fn11750 github.com/syumai/go-php/internal/internal/wasm2go/p19.Fn11750
+func Fn11750(*base.Module)
 
-//go:linkname Fn6639 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn6639
-func Fn6639(*base.Module, int32, int32)
+//go:linkname Fn11751 github.com/syumai/go-php/internal/internal/wasm2go/p19.Fn11751
+func Fn11751(*base.Module, int32, int32, int32)
 
-//go:linkname Fn6722 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn6722
-func Fn6722(*base.Module, int32, int32, int32) int32
+//go:linkname Fn11752 github.com/syumai/go-php/internal/internal/wasm2go/p19.Fn11752
+func Fn11752(*base.Module, int32, int32, int32, int32)
 
-//go:linkname Fn6724 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn6724
-func Fn6724(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn11754 github.com/syumai/go-php/internal/internal/wasm2go/p19.Fn11754
+func Fn11754(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn6756 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn6756
-func Fn6756(*base.Module, int32)
+//go:linkname Fn11755 github.com/syumai/go-php/internal/internal/wasm2go/p19.Fn11755
+func Fn11755(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn6874 github.com/syumai/go-php/internal/internal/wasm2go/p100.Fn6874
-func Fn6874(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn11758 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn11758
+func Fn11758(*base.Module, int32, int32, int32)
 
-//go:linkname Fn6885 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn6885
-func Fn6885(*base.Module, int32)
+//go:linkname Fn11760 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn11760
+func Fn11760(*base.Module, int32, int32, int32, int32)
 
-//go:linkname Fn6907 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn6907
-func Fn6907(*base.Module, int32, int32, int32, int32, int32) int32
+//go:linkname Fn12773 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn12773
+func Fn12773(*base.Module, int32, int32) int32
 
-//go:linkname Fn6908 github.com/syumai/go-php/internal/internal/wasm2go/p84.Fn6908
-func Fn6908(*base.Module, int32, int32, int32) int32
+//go:linkname Fn12791 github.com/syumai/go-php/internal/internal/wasm2go/p26.Fn12791
+func Fn12791(*base.Module, int32, int32) int32
 
-//go:linkname Fn6909 github.com/syumai/go-php/internal/internal/wasm2go/p93.Fn6909
-func Fn6909(*base.Module, int32, int32, int32) int32
+//go:linkname Fn12796 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn12796
+func Fn12796(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn6914 github.com/syumai/go-php/internal/internal/wasm2go/p30.Fn6914
-func Fn6914(*base.Module, int32, int32, int32, int32, int32, int32) int32
+//go:linkname Fn12799 github.com/syumai/go-php/internal/internal/wasm2go/p26.Fn12799
+func Fn12799(*base.Module, int32, int32) int32
 
-//go:linkname Fn7004 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn7004
-func Fn7004(*base.Module, int32)
+//go:linkname Fn12814 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn12814
+func Fn12814(*base.Module, int32, int32, int32)
 
-//go:linkname Fn7015 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn7015
-func Fn7015(*base.Module, int32)
+//go:linkname Fn12825 github.com/syumai/go-php/internal/internal/wasm2go/p130.Fn12825
+func Fn12825(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn7021 github.com/syumai/go-php/internal/internal/wasm2go/p68.Fn7021
-func Fn7021(*base.Module, int32, int32, int32, int32, int32, int32, int32, int32) int32
+//go:linkname Fn13624 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn13624
+func Fn13624(*base.Module, int32, int32)
 
-//go:linkname Fn7054 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn7054
-func Fn7054(*base.Module) int32
+//go:linkname Fn13626 github.com/syumai/go-php/internal/internal/wasm2go/p117.Fn13626
+func Fn13626(*base.Module, int32) int32
 
-//go:linkname Fn7055 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn7055
-func Fn7055(*base.Module, int32)
+//go:linkname Fn13627 github.com/syumai/go-php/internal/internal/wasm2go/p121.Fn13627
+func Fn13627(*base.Module, int32, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn7064 github.com/syumai/go-php/internal/internal/wasm2go/p66.Fn7064
-func Fn7064(*base.Module, int32) int32
+//go:linkname Fn13680 github.com/syumai/go-php/internal/internal/wasm2go/p126.Fn13680
+func Fn13680(*base.Module, int32, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn7067 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn7067
-func Fn7067(*base.Module, int32, int32, int32, int32, int32) int32
+//go:linkname Fn14489 github.com/syumai/go-php/internal/internal/wasm2go/p63.Fn14489
+func Fn14489(*base.Module, int32, int32, int32, int32)
 
-//go:linkname Fn7240 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn7240
-func Fn7240(*base.Module, int32, int32, int32) int32
+//go:linkname Fn14566 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn14566
+func Fn14566(*base.Module, int32, int32)
 
-//go:linkname Fn7293 github.com/syumai/go-php/internal/internal/wasm2go/p63.Fn7293
-func Fn7293(*base.Module, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32) int32
+//go:linkname Fn14569 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn14569
+func Fn14569(*base.Module, int32, int32) int32
 
-//go:linkname Fn7483 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn7483
-func Fn7483(*base.Module, int32, int32) int32
+//go:linkname Fn14570 github.com/syumai/go-php/internal/internal/wasm2go/p125.Fn14570
+func Fn14570(*base.Module, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn7546 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn7546
-func Fn7546(*base.Module, int32, int32) int32
+//go:linkname Fn14571 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn14571
+func Fn14571(*base.Module, int32, int32) int32
 
-//go:linkname Fn7569 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn7569
-func Fn7569(*base.Module, int32, int32, int32) int32
+//go:linkname Fn14572 github.com/syumai/go-php/internal/internal/wasm2go/p130.Fn14572
+func Fn14572(*base.Module, int32, int32)
 
-//go:linkname Fn7652 github.com/syumai/go-php/internal/internal/wasm2go/p68.Fn7652
-func Fn7652(*base.Module, int32, int32, int32) int32
+//go:linkname Fn14574 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn14574
+func Fn14574(*base.Module, int32, int32)
 
-//go:linkname Fn7679 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn7679
-func Fn7679(*base.Module, int32)
+//go:linkname Fn14581 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn14581
+func Fn14581(*base.Module, int32, int32)
 
-//go:linkname Fn7772 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn7772
-func Fn7772(*base.Module, int32, int32) int32
+//go:linkname Fn14582 github.com/syumai/go-php/internal/internal/wasm2go/p134.Fn14582
+func Fn14582(*base.Module, int32, int32)
 
-//go:linkname Fn7773 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn7773
-func Fn7773(*base.Module, int32, int32)
+//go:linkname Fn14583 github.com/syumai/go-php/internal/internal/wasm2go/p130.Fn14583
+func Fn14583(*base.Module, int32, int32)
 
-//go:linkname Fn7778 github.com/syumai/go-php/internal/internal/wasm2go/p84.Fn7778
-func Fn7778(*base.Module, int32, int32, int32) int32
+//go:linkname Fn14620 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn14620
+func Fn14620(*base.Module, int32, int32, int32)
 
-//go:linkname Fn7779 github.com/syumai/go-php/internal/internal/wasm2go/p87.Fn7779
-func Fn7779(*base.Module, int32, int32) int32
+//go:linkname Fn14627 github.com/syumai/go-php/internal/internal/wasm2go/p113.Fn14627
+func Fn14627(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn7780 github.com/syumai/go-php/internal/internal/wasm2go/p93.Fn7780
-func Fn7780(*base.Module, int32, int32) int32
+//go:linkname Fn14685 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn14685
+func Fn14685(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn7802 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn7802
-func Fn7802(*base.Module, int32)
+//go:linkname Fn14974 github.com/syumai/go-php/internal/internal/wasm2go/p129.Fn14974
+func Fn14974(*base.Module, int32, int32) int32
 
-//go:linkname Fn7816 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn7816
-func Fn7816(*base.Module, int32, int32, int32) int32
+//go:linkname Fn15493 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn15493
+func Fn15493(*base.Module, int32) int32
 
-//go:linkname Fn7914 github.com/syumai/go-php/internal/internal/wasm2go/p101.Fn7914
-func Fn7914(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn15495 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn15495
+func Fn15495(*base.Module, int32)
 
-//go:linkname Fn8018 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn8018
-func Fn8018(*base.Module, int32) int32
+//go:linkname Fn15588 github.com/syumai/go-php/internal/internal/wasm2go/p79.Fn15588
+func Fn15588(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn8024 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn8024
-func Fn8024(*base.Module, int32)
+//go:linkname Fn15590 github.com/syumai/go-php/internal/internal/wasm2go/p134.Fn15590
+func Fn15590(*base.Module, int32)
 
-//go:linkname Fn8032 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn8032
-func Fn8032(*base.Module, int32) int32
+//go:linkname Fn15596 github.com/syumai/go-php/internal/internal/wasm2go/p85.Fn15596
+func Fn15596(*base.Module, int32, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn8047 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn8047
-func Fn8047(*base.Module, int32)
+//go:linkname Fn15600 github.com/syumai/go-php/internal/internal/wasm2go/p112.Fn15600
+func Fn15600(*base.Module, int32, int32, int32, int32)
 
-//go:linkname Fn8050 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn8050
-func Fn8050(*base.Module, int32) int32
+//go:linkname Fn15604 github.com/syumai/go-php/internal/internal/wasm2go/p70.Fn15604
+func Fn15604(*base.Module, int32, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn8066 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn8066
-func Fn8066(*base.Module, int32, int32, int32, int32, int32) int32
+//go:linkname Fn15607 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn15607
+func Fn15607(*base.Module, int32) int32
 
-//go:linkname Fn8071 github.com/syumai/go-php/internal/internal/wasm2go/p86.Fn8071
-func Fn8071(*base.Module, int32, int32, int32, int32, int32, int32) int32
+//go:linkname Fn15618 github.com/syumai/go-php/internal/internal/wasm2go/p132.Fn15618
+func Fn15618(*base.Module, int32, int32) int32
 
-//go:linkname Fn8073 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn8073
-func Fn8073(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn15674 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn15674
+func Fn15674(*base.Module, int32)
 
-//go:linkname Fn8257 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn8257
-func Fn8257(*base.Module, int32, int32) int32
+//go:linkname Fn15744 github.com/syumai/go-php/internal/internal/wasm2go/p131.Fn15744
+func Fn15744(*base.Module, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn8260 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn8260
-func Fn8260(*base.Module, int32, int32)
+//go:linkname Fn15746 github.com/syumai/go-php/internal/internal/wasm2go/p133.Fn15746
+func Fn15746(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn8265 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn8265
-func Fn8265(*base.Module, int32, int32, int32, int32, int32) int32
+//go:linkname Fn15748 github.com/syumai/go-php/internal/internal/wasm2go/p133.Fn15748
+func Fn15748(*base.Module, int32)
 
-//go:linkname Fn8425 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn8425
-func Fn8425(*base.Module, int32)
+//go:linkname Fn15750 github.com/syumai/go-php/internal/internal/wasm2go/p118.Fn15750
+func Fn15750(*base.Module, int32, int32, int32)
 
-//go:linkname Fn8429 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn8429
-func Fn8429(*base.Module) int32
+//go:linkname Fn15753 github.com/syumai/go-php/internal/internal/wasm2go/p124.Fn15753
+func Fn15753(*base.Module, int32, int32, int32)
 
-//go:linkname Fn8430 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn8430
-func Fn8430(*base.Module, int32)
+//go:linkname Fn15818 github.com/syumai/go-php/internal/internal/wasm2go/p129.Fn15818
+func Fn15818(*base.Module, int32)
 
-//go:linkname Fn8436 github.com/syumai/go-php/internal/internal/wasm2go/p31.Fn8436
-func Fn8436(*base.Module, int32, int32, int32) int32
+//go:linkname Fn15835 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn15835
+func Fn15835(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn8437 github.com/syumai/go-php/internal/internal/wasm2go/p58.Fn8437
-func Fn8437(*base.Module, int32, int32, int32) int32
+//go:linkname Fn15837 github.com/syumai/go-php/internal/internal/wasm2go/p4.Fn15837
+func Fn15837(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn8439 github.com/syumai/go-php/internal/internal/wasm2go/p88.Fn8439
-func Fn8439(*base.Module, int32, int32, int32) int32
+//go:linkname Fn15843 github.com/syumai/go-php/internal/internal/wasm2go/p4.Fn15843
+func Fn15843(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn8444 github.com/syumai/go-php/internal/internal/wasm2go/p61.Fn8444
-func Fn8444(*base.Module, int32, int32) int32
+//go:linkname Fn15856 github.com/syumai/go-php/internal/internal/wasm2go/p4.Fn15856
+func Fn15856(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn8447 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn8447
-func Fn8447(*base.Module, int32, int32, int32) int32
+//go:linkname Fn15882 github.com/syumai/go-php/internal/internal/wasm2go/p86.Fn15882
+func Fn15882(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn8453 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn8453
-func Fn8453(*base.Module, int32, int32) int32
+//go:linkname Fn15906 github.com/syumai/go-php/internal/internal/wasm2go/p54.Fn15906
+func Fn15906(*base.Module, int32, int32, int32)
 
-//go:linkname Fn8458 github.com/syumai/go-php/internal/internal/wasm2go/p70.Fn8458
-func Fn8458(*base.Module, int32, int32) int32
+//go:linkname Fn15907 github.com/syumai/go-php/internal/internal/wasm2go/p114.Fn15907
+func Fn15907(*base.Module, int32, int32, int32, int32)
 
-//go:linkname Fn8472 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn8472
-func Fn8472(*base.Module, int32)
+//go:linkname Fn15933 github.com/syumai/go-php/internal/internal/wasm2go/p4.Fn15933
+func Fn15933(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn8474 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn8474
-func Fn8474(*base.Module, int32)
+//go:linkname Fn15934 github.com/syumai/go-php/internal/internal/wasm2go/p113.Fn15934
+func Fn15934(*base.Module, int32, int32) int32
 
-//go:linkname Fn8481 github.com/syumai/go-php/internal/internal/wasm2go/p84.Fn8481
-func Fn8481(*base.Module, int32) int32
+//go:linkname Fn15938 github.com/syumai/go-php/internal/internal/wasm2go/p133.Fn15938
+func Fn15938(*base.Module, int32) int32
 
-//go:linkname Fn8517 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn8517
-func Fn8517(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn15940 github.com/syumai/go-php/internal/internal/wasm2go/p4.Fn15940
+func Fn15940(*base.Module, int32) int32
 
-//go:linkname Fn8522 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn8522
-func Fn8522(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn15942 github.com/syumai/go-php/internal/internal/wasm2go/p4.Fn15942
+func Fn15942(*base.Module, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn8529 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn8529
-func Fn8529(*base.Module, int32)
+//go:linkname Fn15943 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn15943
+func Fn15943(*base.Module, int32, int32) int32
 
-//go:linkname Fn8530 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn8530
-func Fn8530(*base.Module) int32
+//go:linkname Fn15945 github.com/syumai/go-php/internal/internal/wasm2go/p119.Fn15945
+func Fn15945(*base.Module, int32, int32) int32
 
-//go:linkname Fn8531 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn8531
-func Fn8531(*base.Module, int32)
+//go:linkname Fn15953 github.com/syumai/go-php/internal/internal/wasm2go/p4.Fn15953
+func Fn15953(*base.Module, int32, int32)
 
-//go:linkname Fn8536 github.com/syumai/go-php/internal/internal/wasm2go/p44.Fn8536
-func Fn8536(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn15964 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn15964
+func Fn15964(*base.Module, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn8545 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn8545
-func Fn8545(*base.Module, int32, int32, int32, int32, int32) int32
+//go:linkname Fn15975 github.com/syumai/go-php/internal/internal/wasm2go/p138.Fn15975
+func Fn15975(*base.Module, int32)
 
-//go:linkname Fn8554 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn8554
-func Fn8554(*base.Module, int32, int32, int32) int32
+//go:linkname Fn16041 github.com/syumai/go-php/internal/internal/wasm2go/p126.Fn16041
+func Fn16041(*base.Module, int32, int32) int32
 
-//go:linkname Fn8572 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn8572
-func Fn8572(*base.Module, int32) int32
+//go:linkname Fn16070 github.com/syumai/go-php/internal/internal/wasm2go/p120.Fn16070
+func Fn16070(*base.Module, int32, int32) int32
 
-//go:linkname Fn8574 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn8574
-func Fn8574(*base.Module, int32) int32
+//go:linkname Fn16077 github.com/syumai/go-php/internal/internal/wasm2go/p134.Fn16077
+func Fn16077(*base.Module, int32)
 
-//go:linkname Fn8575 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn8575
-func Fn8575(*base.Module, int32) int32
+//go:linkname Fn16078 github.com/syumai/go-php/internal/internal/wasm2go/p134.Fn16078
+func Fn16078(*base.Module, int32, int32, int32)
 
-//go:linkname Fn8576 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn8576
-func Fn8576(*base.Module, int32) int32
+//go:linkname Fn16148 github.com/syumai/go-php/internal/internal/wasm2go/p119.Fn16148
+func Fn16148(*base.Module, int32, int32, int32, int32)
 
-//go:linkname Fn8588 github.com/syumai/go-php/internal/internal/wasm2go/p47.Fn8588
-func Fn8588(*base.Module, int32, int32, int32)
+//go:linkname Fn16150 github.com/syumai/go-php/internal/internal/wasm2go/p127.Fn16150
+func Fn16150(*base.Module, int32, int32, int32, int32, int32, int32)
 
-//go:linkname Fn8645 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn8645
-func Fn8645(*base.Module, int32, int32, int32) int32
+//go:linkname Fn16610 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn16610
+func Fn16610(*base.Module, int32)
 
-//go:linkname Fn8647 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn8647
-func Fn8647(*base.Module, int32) int32
+//go:linkname Fn16626 github.com/syumai/go-php/internal/internal/wasm2go/p126.Fn16626
+func Fn16626(*base.Module, int32) int32
 
-//go:linkname Fn8648 github.com/syumai/go-php/internal/internal/wasm2go/p100.Fn8648
-func Fn8648(*base.Module, int32) int32
+//go:linkname Fn17306 github.com/syumai/go-php/internal/internal/wasm2go/p109.Fn17306
+func Fn17306(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn8649 github.com/syumai/go-php/internal/internal/wasm2go/p98.Fn8649
-func Fn8649(*base.Module, int32) int32
+//go:linkname Fn17489 github.com/syumai/go-php/internal/internal/wasm2go/p93.Fn17489
+func Fn17489(*base.Module, int32) int32
 
-//go:linkname Fn8652 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn8652
-func Fn8652(*base.Module, int32, int32, int32) int32
+//go:linkname Fn18880 github.com/syumai/go-php/internal/internal/wasm2go/p123.Fn18880
+func Fn18880(*base.Module, int32, int32) int32
 
-//go:linkname Fn8653 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn8653
-func Fn8653(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn20108 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn20108
+func Fn20108(*base.Module, int32, int32, int32, int32)
 
-//go:linkname Fn8654 github.com/syumai/go-php/internal/internal/wasm2go/p81.Fn8654
-func Fn8654(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn21233 github.com/syumai/go-php/internal/internal/wasm2go/p134.Fn21233
+func Fn21233(*base.Module, int32, int32)
 
-//go:linkname Fn8655 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn8655
-func Fn8655(*base.Module, int32, int32) int32
+//go:linkname Fn21352 github.com/syumai/go-php/internal/internal/wasm2go/p12.Fn21352
+func Fn21352(*base.Module, int32, int32, int32)
 
-//go:linkname Fn9071 github.com/syumai/go-php/internal/internal/wasm2go/p77.Fn9071
-func Fn9071(*base.Module, int32, int32, int32) int32
+//go:linkname Fn21357 github.com/syumai/go-php/internal/internal/wasm2go/p133.Fn21357
+func Fn21357(*base.Module, int32, int32)
 
-//go:linkname Fn9072 github.com/syumai/go-php/internal/internal/wasm2go/p49.Fn9072
-func Fn9072(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn21367 github.com/syumai/go-php/internal/internal/wasm2go/p12.Fn21367
+func Fn21367(*base.Module, int32, int32, int32)
 
-//go:linkname Fn9073 github.com/syumai/go-php/internal/internal/wasm2go/p49.Fn9073
-func Fn9073(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn21370 github.com/syumai/go-php/internal/internal/wasm2go/p12.Fn21370
+func Fn21370(*base.Module, int32, int32) int32
 
-//go:linkname Fn9074 github.com/syumai/go-php/internal/internal/wasm2go/p60.Fn9074
-func Fn9074(*base.Module, int32, int32, int32, int32, int32) int32
+//go:linkname Fn21377 github.com/syumai/go-php/internal/internal/wasm2go/p12.Fn21377
+func Fn21377(*base.Module, int32, int64) int32
 
-//go:linkname Fn9075 github.com/syumai/go-php/internal/internal/wasm2go/p60.Fn9075
-func Fn9075(*base.Module, int32, int32, int32, int32, int32) int32
+//go:linkname Fn21414 github.com/syumai/go-php/internal/internal/wasm2go/p12.Fn21414
+func Fn21414(*base.Module, int32, int32, int32)
 
-//go:linkname Fn9076 github.com/syumai/go-php/internal/internal/wasm2go/p80.Fn9076
-func Fn9076(*base.Module, int32, int32, int32) int32
+//go:linkname Fn21481 github.com/syumai/go-php/internal/internal/wasm2go/p115.Fn21481
+func Fn21481(*base.Module, int32, int32, int32, int32, int32)
 
-//go:linkname Fn9077 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn9077
-func Fn9077(*base.Module, int32, int32)
+//go:linkname Fn21510 github.com/syumai/go-php/internal/internal/wasm2go/p91.Fn21510
+func Fn21510(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn9553 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn9553
-func Fn9553(*base.Module, int32, int32) int32
+//go:linkname Fn21513 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn21513
+func Fn21513(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn11732 github.com/syumai/go-php/internal/internal/wasm2go/p19.Fn11732
-func Fn11732(*base.Module)
+//go:linkname Fn21516 github.com/syumai/go-php/internal/internal/wasm2go/p118.Fn21516
+func Fn21516(*base.Module, int32) int32
 
-//go:linkname Fn11733 github.com/syumai/go-php/internal/internal/wasm2go/p19.Fn11733
-func Fn11733(*base.Module, int32, int32, int32)
+//go:linkname Fn21529 github.com/syumai/go-php/internal/internal/wasm2go/p132.Fn21529
+func Fn21529(*base.Module, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn11734 github.com/syumai/go-php/internal/internal/wasm2go/p19.Fn11734
-func Fn11734(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn21927 github.com/syumai/go-php/internal/internal/wasm2go/p119.Fn21927
+func Fn21927(*base.Module, int32, int32, int32)
 
-//go:linkname Fn11736 github.com/syumai/go-php/internal/internal/wasm2go/p19.Fn11736
-func Fn11736(*base.Module, int32, int32, int32) int32
+//go:linkname Fn22026 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn22026
+func Fn22026(*base.Module, int32, int32, int32, int32) int32
 
-//go:linkname Fn11737 github.com/syumai/go-php/internal/internal/wasm2go/p19.Fn11737
-func Fn11737(*base.Module, int32, int32, int32) int32
+//go:linkname Fn22302 github.com/syumai/go-php/internal/internal/wasm2go/p76.Fn22302
+func Fn22302(*base.Module, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn11740 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn11740
-func Fn11740(*base.Module, int32, int32, int32)
+//go:linkname Fn22309 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn22309
+func Fn22309(*base.Module, int32)
 
-//go:linkname Fn11742 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn11742
-func Fn11742(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn22592 github.com/syumai/go-php/internal/internal/wasm2go/p114.Fn22592
+func Fn22592(*base.Module, int32, int32, int32, int32, int32) int32
 
-//go:linkname Fn11844 github.com/syumai/go-php/internal/internal/wasm2go/p76.Fn11844
-func Fn11844(*base.Module, int32, int32, int32) int32
+//go:linkname Fn22838 github.com/syumai/go-php/internal/internal/wasm2go/p121.Fn22838
+func Fn22838(*base.Module, int32, int32, int32, int32)
 
-//go:linkname Fn12217 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn12217
-func Fn12217(*base.Module, int32, int32, int32)
+//go:linkname Fn23127 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn23127
+func Fn23127(*base.Module, int32, int32) int32
 
-//go:linkname Fn12219 github.com/syumai/go-php/internal/internal/wasm2go/p94.Fn12219
-func Fn12219(*base.Module, int32) int32
+//go:linkname Fn23128 github.com/syumai/go-php/internal/internal/wasm2go/p133.Fn23128
+func Fn23128(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn12220 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn12220
-func Fn12220(*base.Module, int32) int32
+//go:linkname Fn23135 github.com/syumai/go-php/internal/internal/wasm2go/p126.Fn23135
+func Fn23135(*base.Module, int32, int32, int32, int32, int32, int32, int32)
 
-//go:linkname Fn12221 github.com/syumai/go-php/internal/internal/wasm2go/p76.Fn12221
-func Fn12221(*base.Module, int32, int32) int32
+//go:linkname Fn23245 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn23245
+func Fn23245(*base.Module, int32, int32) int32
 
-//go:linkname Fn12227 github.com/syumai/go-php/internal/internal/wasm2go/p101.Fn12227
-func Fn12227(*base.Module, int32, int32, int32)
+//go:linkname Fn23246 github.com/syumai/go-php/internal/internal/wasm2go/p129.Fn23246
+func Fn23246(*base.Module, int32, int32) int32
 
-//go:linkname Fn12412 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn12412
-func Fn12412(*base.Module, int32, int32, int32) int32
+//go:linkname Fn23247 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn23247
+func Fn23247(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn12523 github.com/syumai/go-php/internal/internal/wasm2go/p47.Fn12523
-func Fn12523(*base.Module, int32, int32, int32) int32
+//go:linkname Fn23248 github.com/syumai/go-php/internal/internal/wasm2go/p127.Fn23248
+func Fn23248(*base.Module, int32, int32)
 
-//go:linkname Fn12620 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn12620
-func Fn12620(*base.Module, int32, int32, int32)
+//go:linkname Fn23249 github.com/syumai/go-php/internal/internal/wasm2go/p133.Fn23249
+func Fn23249(*base.Module, int32) int32
 
-//go:linkname Fn12622 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn12622
-func Fn12622(*base.Module, int32, int32) int32
+//go:linkname Fn23443 github.com/syumai/go-php/internal/internal/wasm2go/p35.Fn23443
+func Fn23443(*base.Module, int32, int32, int32, int32)
 
-//go:linkname Fn12644 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn12644
-func Fn12644(*base.Module, int32) int32
+//go:linkname Fn23505 github.com/syumai/go-php/internal/internal/wasm2go/p137.Fn23505
+func Fn23505(*base.Module, int32, int32)
 
-//go:linkname Fn12735 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn12735
-func Fn12735(*base.Module, int32)
+//go:linkname Fn23614 github.com/syumai/go-php/internal/internal/wasm2go/p101.Fn23614
+func Fn23614(*base.Module, float64) float64
 
-//go:linkname Fn12736 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn12736
-func Fn12736(*base.Module, int32)
+//go:linkname Fn23616 github.com/syumai/go-php/internal/internal/wasm2go/p128.Fn23616
+func Fn23616(*base.Module, float64, float64) float64
 
-//go:linkname Fn12888 github.com/syumai/go-php/internal/internal/wasm2go/p67.Fn12888
-func Fn12888(*base.Module, int32, int32, int32, int32) int32
+//go:linkname Fn23617 github.com/syumai/go-php/internal/internal/wasm2go/p36.Fn23617
+func Fn23617(*base.Module, float64, int32) int32
 
-//go:linkname Fn12942 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn12942
-func Fn12942(*base.Module, int32) int32
+//go:linkname Fn23618 github.com/syumai/go-php/internal/internal/wasm2go/p128.Fn23618
+func Fn23618(*base.Module, float64, float64, int32) float64
 
-//go:linkname Fn12943 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn12943
-func Fn12943(*base.Module, int32)
+//go:linkname Fn23697 github.com/syumai/go-php/internal/internal/wasm2go/p25.Fn23697
+func Fn23697(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn12956 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn12956
-func Fn12956(*base.Module, int32, int32, int32) int32
+//go:linkname Fn23700 github.com/syumai/go-php/internal/internal/wasm2go/p135.Fn23700
+func Fn23700(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn12958 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn12958
-func Fn12958(*base.Module, int32, int32, int32) int32
+//go:linkname Fn23701 github.com/syumai/go-php/internal/internal/wasm2go/p136.Fn23701
+func Fn23701(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn12963 github.com/syumai/go-php/internal/internal/wasm2go/p70.Fn12963
-func Fn12963(*base.Module, int32, int32, int32) int32
+//go:linkname Fn23705 github.com/syumai/go-php/internal/internal/wasm2go/p110.Fn23705
+func Fn23705(*base.Module, int32, int32) int32
 
-//go:linkname Fn13292 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn13292
-func Fn13292(*base.Module, int32)
+//go:linkname Fn23713 github.com/syumai/go-php/internal/internal/wasm2go/p124.Fn23713
+func Fn23713(*base.Module, int32) int32
 
-//go:linkname Fn13476 github.com/syumai/go-php/internal/internal/wasm2go/p72.Fn13476
-func Fn13476(*base.Module, int32, int32, int32)
+//go:linkname Fn23716 github.com/syumai/go-php/internal/internal/wasm2go/p100.Fn23716
+func Fn23716(*base.Module, int32, int32, int32) int32
 
-//go:linkname Fn13579 github.com/syumai/go-php/internal/internal/wasm2go/p72.Fn13579
-func Fn13579(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn23725 github.com/syumai/go-php/internal/internal/wasm2go/p29.Fn23725
+func Fn23725(*base.Module, int32) int32
 
-//go:linkname Fn13584 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn13584
-func Fn13584(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn23726 github.com/syumai/go-php/internal/internal/wasm2go/p46.Fn23726
+func Fn23726(*base.Module, int32)
 
-//go:linkname Fn13602 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn13602
-func Fn13602(*base.Module, int32, int32, int32) int32
-
-//go:linkname Fn13604 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn13604
-func Fn13604(*base.Module, int32, int32)
-
-//go:linkname Fn13607 github.com/syumai/go-php/internal/internal/wasm2go/p93.Fn13607
-func Fn13607(*base.Module, int32, int32, int32, int32, int32, int32) int32
-
-//go:linkname Fn13625 github.com/syumai/go-php/internal/internal/wasm2go/p52.Fn13625
-func Fn13625(*base.Module, int32, int32, int32) int32
-
-//go:linkname Fn13631 github.com/syumai/go-php/internal/internal/wasm2go/p86.Fn13631
-func Fn13631(*base.Module, int32)
-
-//go:linkname Fn13660 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn13660
-func Fn13660(*base.Module, int32, int32, int32, int32, int32, int32) int32
-
-//go:linkname Fn13677 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn13677
-func Fn13677(*base.Module, int32, int32) int32
-
-//go:linkname Fn13685 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn13685
-func Fn13685(*base.Module, int32, int32) int32
-
-//go:linkname Fn13687 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn13687
-func Fn13687(*base.Module, int32)
-
-//go:linkname Fn13841 github.com/syumai/go-php/internal/internal/wasm2go/p10.Fn13841
-func Fn13841(*base.Module, int32, int32, int32, int32, int32, int32, int32, int32, int32) int32
-
-//go:linkname Fn14391 github.com/syumai/go-php/internal/internal/wasm2go/p44.Fn14391
-func Fn14391(*base.Module, int32) int32
-
-//go:linkname Fn16238 github.com/syumai/go-php/internal/internal/wasm2go/p103.Fn16238
-func Fn16238(*base.Module, int32, int32)
-
-//go:linkname Fn16239 github.com/syumai/go-php/internal/internal/wasm2go/p21.Fn16239
-func Fn16239(*base.Module, int32, int32)
-
-//go:linkname Fn16251 github.com/syumai/go-php/internal/internal/wasm2go/p5.Fn16251
-func Fn16251(*base.Module, int32, int32) int32
-
-//go:linkname Fn16258 github.com/syumai/go-php/internal/internal/wasm2go/p5.Fn16258
-func Fn16258(*base.Module, int32, int64) int32
-
-//go:linkname Fn16265 github.com/syumai/go-php/internal/internal/wasm2go/p48.Fn16265
-func Fn16265(*base.Module, int32, int32)
-
-//go:linkname Fn16295 github.com/syumai/go-php/internal/internal/wasm2go/p5.Fn16295
-func Fn16295(*base.Module, int32, int32, int32)
-
-//go:linkname Fn16298 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn16298
-func Fn16298(*base.Module, int32, int64)
-
-//go:linkname Fn16321 github.com/syumai/go-php/internal/internal/wasm2go/p55.Fn16321
-func Fn16321(*base.Module, int32) int32
-
-//go:linkname Fn16322 github.com/syumai/go-php/internal/internal/wasm2go/p60.Fn16322
-func Fn16322(*base.Module, int32) int32
-
-//go:linkname Fn16323 github.com/syumai/go-php/internal/internal/wasm2go/p45.Fn16323
-func Fn16323(*base.Module, int32) int32
-
-//go:linkname Fn16338 github.com/syumai/go-php/internal/internal/wasm2go/p101.Fn16338
-func Fn16338(*base.Module, int32)
-
-//go:linkname Fn16357 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn16357
-func Fn16357(*base.Module, int32, int32) int32
-
-//go:linkname Fn16362 github.com/syumai/go-php/internal/internal/wasm2go/p89.Fn16362
-func Fn16362(*base.Module, int32, int32, int32, int32, int32)
-
-//go:linkname Fn16364 github.com/syumai/go-php/internal/internal/wasm2go/p95.Fn16364
-func Fn16364(*base.Module, int32)
-
-//go:linkname Fn16384 github.com/syumai/go-php/internal/internal/wasm2go/p100.Fn16384
-func Fn16384(*base.Module, int32, int32) int32
-
-//go:linkname Fn16397 github.com/syumai/go-php/internal/internal/wasm2go/p91.Fn16397
-func Fn16397(*base.Module, int32) int32
-
-//go:linkname Fn16410 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn16410
-func Fn16410(*base.Module, int32, int32, int32, int32, int32) int32
-
-//go:linkname Fn16458 github.com/syumai/go-php/internal/internal/wasm2go/p88.Fn16458
-func Fn16458(*base.Module, int32, int32)
-
-//go:linkname Fn16699 github.com/syumai/go-php/internal/internal/wasm2go/p82.Fn16699
-func Fn16699(*base.Module, int32, int32) int32
-
-//go:linkname Fn16700 github.com/syumai/go-php/internal/internal/wasm2go/p27.Fn16700
-func Fn16700(*base.Module, int32, int32) int32
-
-//go:linkname Fn16702 github.com/syumai/go-php/internal/internal/wasm2go/p84.Fn16702
-func Fn16702(*base.Module, int32)
-
-//go:linkname Fn16712 github.com/syumai/go-php/internal/internal/wasm2go/p38.Fn16712
-func Fn16712(*base.Module, int32, int32, int32, int32) int32
-
-//go:linkname Fn16770 github.com/syumai/go-php/internal/internal/wasm2go/p104.Fn16770
-func Fn16770(*base.Module, int32, int32) int32
-
-//go:linkname Fn16806 github.com/syumai/go-php/internal/internal/wasm2go/p90.Fn16806
-func Fn16806(*base.Module, int32, int32, int32, int32, int32, int32, int32) int32
-
-//go:linkname Fn16808 github.com/syumai/go-php/internal/internal/wasm2go/p92.Fn16808
-func Fn16808(*base.Module, int32, int32, int32)
-
-//go:linkname Fn16809 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn16809
-func Fn16809(*base.Module, int32, int32, int32, int32, int32) int32
-
-//go:linkname Fn16828 github.com/syumai/go-php/internal/internal/wasm2go/p28.Fn16828
-func Fn16828(*base.Module, int32, int32, int32, int32) int32
-
-//go:linkname Fn16839 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn16839
-func Fn16839(*base.Module, int32, int32, int32) int32
-
-//go:linkname Fn16989 github.com/syumai/go-php/internal/internal/wasm2go/p45.Fn16989
-func Fn16989(*base.Module, int32, int32, int32, int32) int32
-
-//go:linkname Fn17105 github.com/syumai/go-php/internal/internal/wasm2go/p37.Fn17105
-func Fn17105(*base.Module, int32, int32, int32, int32) int32
-
-//go:linkname Fn17107 github.com/syumai/go-php/internal/internal/wasm2go/p43.Fn17107
-func Fn17107(*base.Module, int32, int32, int32, int32)
-
-//go:linkname Fn17227 github.com/syumai/go-php/internal/internal/wasm2go/p14.Fn17227
-func Fn17227(*base.Module, int32, int32, int32, int32) int32
-
-//go:linkname Fn17301 github.com/syumai/go-php/internal/internal/wasm2go/p68.Fn17301
-func Fn17301(*base.Module, int32, int32, int32, int32)
-
-//go:linkname Fn17360 github.com/syumai/go-php/internal/internal/wasm2go/p75.Fn17360
-func Fn17360(*base.Module, int32) int32
-
-//go:linkname Fn17451 github.com/syumai/go-php/internal/internal/wasm2go/p105.Fn17451
-func Fn17451(*base.Module, int32) int32
-
-//go:linkname Fn17452 github.com/syumai/go-php/internal/internal/wasm2go/p102.Fn17452
-func Fn17452(*base.Module, int32, int32, int32) int32
-
-//go:linkname Fn17527 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn17527
-func Fn17527(*base.Module, int32, int32) int32
-
-//go:linkname Fn17528 github.com/syumai/go-php/internal/internal/wasm2go/p14.Fn17528
-func Fn17528(*base.Module, int32, int32, int32, int32) int32
-
-//go:linkname Fn17547 github.com/syumai/go-php/internal/internal/wasm2go/p87.Fn17547
-func Fn17547(*base.Module, int32, int32, int32) int32
-
-//go:linkname Fn17881 github.com/syumai/go-php/internal/internal/wasm2go/p99.Fn17881
-func Fn17881(*base.Module, int32, int32, int32, int32)
-
-//go:linkname Fn17882 github.com/syumai/go-php/internal/internal/wasm2go/p96.Fn17882
-func Fn17882(*base.Module, int32) int32
-
-//go:linkname Fn18239 github.com/syumai/go-php/internal/internal/wasm2go/p60.Fn18239
-func Fn18239(*base.Module, int32) int32
-
-//go:linkname Fn18320 github.com/syumai/go-php/internal/internal/wasm2go/p87.Fn18320
-func Fn18320(*base.Module, int32, int32)
-
-//go:linkname Fn18325 github.com/syumai/go-php/internal/internal/wasm2go/p26.Fn18325
-func Fn18325(*base.Module, int32, int32, int32, int32)
-
-//go:linkname Fn18384 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn18384
-func Fn18384(*base.Module, int32, int32)
-
-//go:linkname Fn18423 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn18423
-func Fn18423(*base.Module)
-
-//go:linkname Fn18446 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn18446
-func Fn18446(*base.Module, int32) int32
-
-//go:linkname Fn18479 github.com/syumai/go-php/internal/internal/wasm2go/p19.Fn18479
-func Fn18479(*base.Module, int32) int32
-
-//go:linkname Fn18569 github.com/syumai/go-php/internal/internal/wasm2go/p106.Fn18569
-func Fn18569(*base.Module, int32, int32, int32) int32
-
-//go:linkname Fn18570 github.com/syumai/go-php/internal/internal/wasm2go/p107.Fn18570
-func Fn18570(*base.Module, int32, int32)
-
-//go:linkname Fn18572 github.com/syumai/go-php/internal/internal/wasm2go/p97.Fn18572
-func Fn18572(*base.Module, int32, int32, int32) int32
-
-//go:linkname Fn18577 github.com/syumai/go-php/internal/internal/wasm2go/p85.Fn18577
-func Fn18577(*base.Module, int32, int32) int32
-
-//go:linkname Fn18578 github.com/syumai/go-php/internal/internal/wasm2go/p87.Fn18578
-func Fn18578(*base.Module, int32, int32) int32
-
-//go:linkname Fn18585 github.com/syumai/go-php/internal/internal/wasm2go/p95.Fn18585
-func Fn18585(*base.Module, int32) int32
-
-//go:linkname Fn18587 github.com/syumai/go-php/internal/internal/wasm2go/p101.Fn18587
-func Fn18587(*base.Module, int32, int32, int32) int32
-
-//go:linkname Fn18597 github.com/syumai/go-php/internal/internal/wasm2go/p22.Fn18597
-func Fn18597(*base.Module, int32) int32
-
-//go:linkname Fn18598 github.com/syumai/go-php/internal/internal/wasm2go/p45.Fn18598
-func Fn18598(*base.Module, int32)
-
-//go:linkname Fn18600 github.com/syumai/go-php/internal/internal/wasm2go/p55.Fn18600
-func Fn18600(*base.Module, int32, int32) int32
+//go:linkname Fn23950 github.com/syumai/go-php/internal/internal/wasm2go/p129.Fn23950
+func Fn23950(*base.Module, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32) int32

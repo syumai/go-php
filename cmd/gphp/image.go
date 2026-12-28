@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"os"
 	"os/exec"
@@ -10,7 +11,7 @@ import (
 	"github.com/syumai/go-php/internal/app"
 )
 
-// Only the Linux binary and Dockerfile enter the Docker build context.
+// Only the Linux binary, notices and Dockerfile enter the Docker build context.
 func imageBuild(root, tag string, push bool, spec app.Spec) error {
 	temp, err := os.MkdirTemp("", "gphp-image-*")
 	if err != nil {
@@ -27,8 +28,16 @@ func imageBuild(root, tag string, push bool, spec app.Spec) error {
 	if err := build(root, filepath.Join(temp, "app"), spec, "GOOS=linux", "GOARCH="+arch); err != nil {
 		return err
 	}
+	var notices bytes.Buffer
+	if err := licenses([]string{"-binary", filepath.Join(temp, "app")}, &notices); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(temp, "THIRD-PARTY-NOTICES.txt"), notices.Bytes(), 0644); err != nil {
+		return err
+	}
 	const recipe = `FROM scratch
 COPY app /app
+COPY THIRD-PARTY-NOTICES.txt /THIRD-PARTY-NOTICES.txt
 USER 65532:65532
 ENTRYPOINT ["/app"]
 `

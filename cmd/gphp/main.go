@@ -26,6 +26,7 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
   gphp get package[:version]...
   gphp mod tidy | download
   gphp clean -modcache
+  gphp licenses [-strict] [-binary executable]
   gphp version`
 
 func main() {
@@ -51,6 +52,8 @@ func run(args []string) (int, error) {
 	case "help", "-h", "--help":
 		fmt.Println(usage)
 		return 0, nil
+	case "licenses":
+		return 0, licenses(args, os.Stdout)
 	case "version", "-v":
 		return spec.Eval(ctx, ".", "<?= 'PHP ', PHP_VERSION, PHP_EOL ?>", nil)
 	case "clean":
@@ -95,7 +98,7 @@ func run(args []string) (int, error) {
 		f.BoolVar(&spec.HTTP, "http", false, "package an HTTP server")
 	}
 	if !spec.HTTP && command != "image" {
-		f.BoolVar(&spec.Collation, "collation", false, "enable locale-aware Collator comparison via Go x/text")
+		f.BoolVar(&spec.Collation, "collation", false, "deprecated, ICU collation is always available")
 	}
 	var timeout time.Duration
 	var compile bool

@@ -137,3 +137,30 @@ for ($y = 0; $y < 60; $y++) {
 		}
 	}
 }
+
+func TestIntlAndGMP(t *testing.T) {
+	p, err := php.New(php.Config{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close()
+	r, err := p.Eval(t.Context(), `
+if (!extension_loaded('intl') || !extension_loaded('gmp')
+    || !defined('INTL_ICU_VERSION') || !defined('GMP_VERSION')
+    || Normalizer::normalize("e\u{301}") !== 'é'
+    || grapheme_strlen("A👩‍💻") !== 2
+    || idn_to_ascii('bücher.de') !== 'xn--bcher-kva.de'
+    || (new Collator('sv_SE'))->compare('Ö', 'Z') <= 0
+    || (new NumberFormatter('de_DE', NumberFormatter::DECIMAL))->format(1234.5) !== '1.234,5'
+    || (new IntlDateFormatter('ja_JP', 0, 0, 'UTC', null, 'yyyy年MM月dd日'))->format(0) !== '1970年01月01日'
+    || transliterator_transliterate('Any-Latin; Latin-ASCII', 'Été') !== 'Ete'
+    || gmp_strval(gmp_init('18446744073709551616') + 42) !== '18446744073709551658'
+    || gmp_strval(gmp_fact(25)) !== '15511210043330985984000000'
+    || gmp_strval(gmp_import(gmp_export(gmp_pow(2, 80)))) !== '1208925819614629174706176') {
+    throw new Exception('ICU or GMP check failed');
+}
+echo "ok";`)
+	if err != nil || r.Error != nil || r.Stdout != "ok" || r.Stderr != "" {
+		t.Fatal(r, err)
+	}
+}

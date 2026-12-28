@@ -4,11 +4,11 @@
 
 **Embed PHP 8.6 in a Go program and ship a single binary.**
 
-[php-wasm](https://github.com/syumai/php-wasm/tree/2975a23) builds the PHP 8.6.1
+[php-wasm](https://github.com/syumai/php-wasm/tree/91ccf13) builds the PHP 8.6.1
 C sources for WASI with Wasmify. [wasm2go](https://github.com/goccy/wasm2go/tree/v0.9.1)
 translates the interpreter into Go packages. This module includes the generated
 code and initial memory image. The core package runs without cgo, a PHP installation
-or a WebAssembly runtime. The CLI and optional phpintl package use golang.org/x/text.
+or a WebAssembly runtime.
 
 ## Highlights
 
@@ -190,12 +190,21 @@ RunFile or Close on their own interpreter. Callback errors become catchable
 PHP RuntimeException messages. Keep sensitive details out of them.
 The bridge reserves `go_call`, `/go-request` and `/go-response`.
 
-### Add locale-aware string comparison
+### Internationalization and arbitrary-precision integers
 
-Call `phpintl.EnableCollation(p)` once before using `Collator::create`,
-`Collator::compare`, `collator_create` or `collator_compare`. This optional
-helper uses Go x/text locale tables. Ordering can differ from ICU. Empty
-and C locales use Unicode root order. PHP reports ext-intl as unavailable.
+PHP loads ext-intl (ICU 76.1) and ext-gmp (GNU MP 6.3.0) automatically.
+Collation, normalization, grapheme boundaries, transliteration, IDN,
+locale-aware formatting and GMP arithmetic work without host libraries.
+Specify the locale and time zone explicitly for reproducible results.
+
+```php
+echo (new NumberFormatter('de_DE', NumberFormatter::DECIMAL))->format(1234.5);
+echo gmp_strval(gmp_init('18446744073709551616') + 42);
+```
+
+The former `-collation` switch and `phpintl.EnableCollation` are deprecated.
+Collator now follows ICU's locale rules. The WASI module bundles ICU data,
+so updates to host locale data do not affect it.
 
 ### Status and limits
 
@@ -215,7 +224,7 @@ and C locales use Unicode root order. PHP reports ext-intl as unavailable.
 - The default WASI configuration exposes no host files or environment variables.
   PHP includes filter, mbstring (without mbregex), DOM, XML, SimpleXML,
   XMLReader, XMLWriter, Phar, session, zlib, BCMath, GD with PNG and FreeType support,
-  PDO SQLite and OpenSSL. WASI getrusage exposes
+  intl, GMP, PDO SQLite and OpenSSL. WASI getrusage exposes
   emulated user and system time fields only.
   Fibers, OPcache, dynamic extensions, networking and subprocesses are unavailable.
   This experimental build has not been audited for running untrusted code.
@@ -271,7 +280,7 @@ gphp build -o hello examples/shop/public/index.php
 
 gphp run -timeout 5s examples/shop/public/index.php Ada
 gphp run -r 'echo PHP_VERSION, PHP_EOL;'
-gphp run -collation -r 'echo collator_create("sv_SE")->compare("Ö", "Z");'
+gphp run -r 'echo collator_create("sv_SE")->compare("Ö", "Z");'
 echo '<?php echo 42;' | gphp run -
 GOOS=linux GOARCH=amd64 gphp build -o hello-linux examples/shop/public/index.php
 ```
@@ -423,12 +432,12 @@ tracking. These PHP 8.5.0 measurements exclude memory mapped for the guest.
 
 ### gphp build and startup (PHP 8.6.1)
 
-The CLI with FreeType, Argon2, PDO SQLite, OpenSSL and the extensions listed
-above takes **12.856 s** to build with a fresh Go cache on an Apple M2 Pro
-(Go 1.27.5, darwin/arm64, CGO_ENABLED=0). An unchanged rebuild takes 102 ms.
-The default binary is 76,393,362 bytes and the stripped binary is 51,415,698
-bytes. The stripped command takes 31.508 ms to start, print 42 and exit.
-These are medians of three builds and 30 launches. [Raw measurements](benchmarks/gphp-8.6.1-freetype-argon2.txt)
+The CLI with ICU, GMP, FreeType, Argon2 and the other extensions listed
+above takes **15.512 s** to build with a fresh Go cache on an Apple M2 Pro
+(Go 1.27.5, darwin/arm64, CGO_ENABLED=0). An unchanged rebuild takes 112 ms.
+The default binary is 105,700,914 bytes and the stripped binary is 74,772,706
+bytes. The stripped command takes 56.878 ms to start, print 42 and exit.
+These are medians of three builds and 30 launches. [Raw measurements](benchmarks/gphp-8.6.1-intl-gmp.txt)
 exclude the PHP to Wasm and Wasm to Go translation steps.
 
 ### Earlier resource footprint measurements (PHP 8.5.0)
@@ -484,12 +493,12 @@ paths for side-by-side runs. Build the stripped CLI in each before timing startu
 
 Use Go 1.27.5 and `go build ./cmd/gphp` for development. `make build` disables
 cgo and strips debugging information and symbol tables. Go 1.25 can spend minutes
-optimizing packages p3 and p7. On that compiler series, `make build` and `make test`
+optimizing packages p5 and p10. On that compiler series, `make build` and `make test`
 pass `-N -l` to these two packages alone.
 
 [wasm2go](https://github.com/goccy/wasm2go/blob/v0.9.1/docs/large-modules.md)
 precompiles large functions into assembly on amd64 and arm64.
-On arm64 with Go 1.27 or newer, p2, p11 and p19 use Go for faster WordPress
+On arm64 with Go 1.27 or newer, p3, p15 and p25 use Go for faster WordPress
 execution. Smaller functions and other CPUs use Go implementations. The generated chunks
 compile in six parallel chains. Use `go build -p 2 ./cmd/gphp` to limit memory use.
 
@@ -516,7 +525,37 @@ make sync          # Import generated code and record the reactor digest
 Generated goto-based control flow triggers unreachable diagnostics in go vet.
 The vet target disables that check only for the generated wasm2go packages.
 
-## License
+## Distribution and licenses
+
+Original project code is licensed under [MIT](LICENSE). Third-party
+components retain their own terms, including in generated code.
+
+Read [DISTRIBUTION.md](DISTRIBUTION.md) before shipping. The runtime
+includes GNU MP (LGPLv3 or later), libmbfl and libbcmath. Supply the
+required sources, rebuild material and permissions alongside the notices.
+
+```sh
+gphp licenses > runtime-notices.txt
+gphp build -root ./shop -o shop-server ./shop/public/index.php
+gphp licenses -binary ./shop-server > THIRD-PARTY-NOTICES.txt
+gphp licenses -strict -binary ./shop-server > checked-notices.txt
+```
+
+Use the same gphp version as the builder. The command reads Go build
+information and the marked application ZIP without executing the target.
+It includes interpreter notices, license and notice files in the packaged
+tree, and Composer packages located via installed.json. Excluded files
+and dependencies present only in composer.lock are omitted. Other versioned
+Go modules use top-level notices from the local module cache. Set
+`-modcache` to override its location. Missing texts and local replacements
+require review. Use `-strict` to fail after printing unresolved items.
+
+The scratch image built by `gphp image build` includes the report at
+`/THIRD-PARTY-NOTICES.txt`. Older gphp archives without the marker require rebuilding. For custom
+Go hosts, inspect embedded assets separately. Fonts, data, nested library
+terms, container layers and custom licenses need manual review. The
+report cannot decide license compatibility or satisfy relinking duties.
+Library callers can read `php.DistributionFiles()` for runtime notices.
 
 This product includes PHP software, freely available from https://www.php.net/.
 See NOTICE.php.txt and the LICENSE.* files for third-party notices.

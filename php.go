@@ -68,6 +68,8 @@ func ExitCode(err error) (int, bool) {
 // Env contains KEY=value strings. Streams serve WASI descriptors, RunFile output and shutdown output.
 // Synchronize shared streams when running concurrent requests.
 type Config struct {
+	// MaxMemory limits guest linear memory in bytes. Zero uses 256 MiB.
+	MaxMemory      uint64
 	Extensions     []ext.Factory
 	Image          *Image
 	Root           string
@@ -96,7 +98,7 @@ func New(cfg Config) (*PHP, error) {
 		mounted:  cfg.FS != nil || cfg.Root != "" || cfg.Image != nil,
 		bindings: make(map[string]GoFunc),
 	}
-	opts := internal.RequestOptions{Image: cfg.Image, Root: cfg.Root, FS: cfg.FS, Stdin: cfg.Stdin, Stdout: cfg.Stdout, Stderr: cfg.Stderr}
+	opts := internal.RequestOptions{MaxMemory: cfg.MaxMemory, Image: cfg.Image, Root: cfg.Root, FS: cfg.FS, Stdin: cfg.Stdin, Stdout: cfg.Stdout, Stderr: cfg.Stderr}
 	// Only the builder may select optional modules, never inherited variables.
 	opts.Env = make([]string, 0, len(cfg.Env)+2)
 	for _, v := range cfg.Env {

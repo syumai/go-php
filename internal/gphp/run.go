@@ -39,6 +39,7 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
 SOURCE is a C file, a prebuilt directory or a package shown by gphp ext list.
 GPHPNATIVE selects link (default) or load for trusted native C extensions.
 Both execute with host privileges.
+Use -memory-mib N to limit guest linear memory per interpreter (default 256).
 Use -no-sync to skip first-run installation of locked dependencies.`
 
 func Run(ctx context.Context, args []string) (int, error) {
@@ -83,6 +84,7 @@ func Run(ctx context.Context, args []string) (int, error) {
 		return 2, fmt.Errorf("unknown command %q\n%s", command, usage)
 	}
 	f := flag.NewFlagSet(command, flag.ContinueOnError)
+	spec.MemoryFlag(f)
 	f.Func("ext", "trusted extension directory, package or C source (repeatable)", func(v string) error {
 		if v == "" {
 			return fmt.Errorf("missing extension path")

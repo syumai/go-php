@@ -11,11 +11,13 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
 	php "github.com/syumai/go-php"
 	"github.com/syumai/go-php/ext"
+	"github.com/syumai/go-php/internal"
 	"github.com/syumai/go-php/internal/fpm"
 )
 
@@ -29,6 +31,7 @@ type Spec struct {
 	ExtensionPaths []string `json:"-"`
 	DiskRoot       string   `json:",omitempty"`
 
+	MaxMemory                                         uint64
 	Entry                                             string
 	HTTP, FastCGI, Test, Verbose, ReadOnly, Collation bool
 	Addr                                              string
@@ -36,6 +39,20 @@ type Spec struct {
 	TestPattern                                       string
 	TestTimeout                                       time.Duration
 	Tests                                             []string
+}
+
+func (s *Spec) MemoryFlag(f *flag.FlagSet) {
+	f.Func("memory-mib", "per-interpreter linear memory ceiling in MiB (zero uses 256)", func(value string) error {
+		n, err := strconv.ParseUint(value, 10, 32)
+		if err != nil {
+			return err
+		}
+		if _, err := internal.MemoryLimit(n << 20); err != nil {
+			return err
+		}
+		s.MaxMemory = n << 20
+		return nil
+	})
 }
 
 func (s Spec) HasExtensions() bool { return len(s.ExtensionPaths)+len(s.Builtins) > 0 }
@@ -67,6 +84,7 @@ func embedded(data, config string) (int, error) {
 	args := os.Args[1:]
 	if s.Test || s.HTTP {
 		f := flag.NewFlagSet(os.Args[0], flag.ExitOnError)
+		s.MemoryFlag(f)
 		if s.Test {
 			s.TestFlags(f)
 		} else {
@@ -85,6 +103,7 @@ func cliConfig() php.Config {
 func (s Spec) Eval(ctx context.Context, root, code string, args []string) (int, error) {
 	c := cliConfig()
 	c.Root = root
+	c.MaxMemory = s.MaxMemory
 	c.Extensions = Extensions
 	var b strings.Builder
 	b.WriteString("$argv=['-',")
@@ -139,6 +158,7 @@ func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []stri
 	if s.HTTP {
 		c = php.Config{Env: os.Environ()}
 	}
+	c.MaxMemory = s.MaxMemory
 	c.Extensions = Extensions
 	if (s.HTTP || s.Test) && s.ReadOnly {
 		if files == nil {

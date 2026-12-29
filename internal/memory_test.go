@@ -11,7 +11,7 @@ func TestPrivateDataMappings(t *testing.T) {
 	var template dataTemplate
 	open := func() *Reactor {
 		r := &Reactor{wasi: base.NewWASI(base.WASIConfig{})}
-		r.module = &Module{g: template.newModule(r.wasi, &r.mapping)}
+		r.module = &Module{g: template.newModule(r.wasi, &r.mapping, defaultMemoryLimit)}
 		t.Cleanup(r.Release)
 		return r
 	}
@@ -45,5 +45,28 @@ func TestPrivateDataMappings(t *testing.T) {
 	t.Setenv("GO_PHP_NO_SHARED_IMAGE", "1")
 	if open().mapping.memory != nil {
 		t.Fatal("private mode ignored")
+	}
+}
+
+func TestMemoryLimit(t *testing.T) {
+	for _, size := range []uint64{1, 1 << 32, ^uint64(0)} {
+		if _, err := MemoryLimit(size); err == nil {
+			t.Fatalf("accepted %d", size)
+		}
+	}
+	for _, limit := range []uint64{0, 128 << 20, 320 << 20, 128 << 20} {
+		var r Reactor
+		if err := r.Open(t.Context(), RequestOptions{MaxMemory: limit}, nil); err != nil {
+			t.Fatal(err)
+		}
+		want := limit
+		if want == 0 {
+			want = defaultMemoryLimit
+		}
+		m := r.module.g
+		if m.MaxMem != want || base.MemoryGrow(m, int32(want>>16)) != -1 {
+			t.Errorf("limit %d got %d", limit, m.MaxMem)
+		}
+		r.Release()
 	}
 }

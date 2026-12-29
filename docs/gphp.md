@@ -26,6 +26,11 @@ the script's directory, or its parent for a public/ entry point. Set
 `-root ./project` to override it. The script argument is relative to your shell.
 The mounted root is PHP's working directory, `/`. The CLI inherits the environment
 and supports positional arguments, standard streams and integer exit codes.
+Use `-memory-mib 128` to cap guest linear memory at 128 MiB per interpreter.
+The default is 256 MiB. Builds save the setting, and compiled servers and
+test suites accept an override. The guest limit includes static runtime
+data and excludes Go and native allocations. See [interpreter memory](library.md#interpreter-memory).
+
 Use `-timeout` to limit script execution. By default there is no deadline.
 
 When a project has composer.json and composer.lock but no vendor/ directory,

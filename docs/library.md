@@ -210,7 +210,10 @@ so updates to host locale data do not affect it.
   Config.Stdout and Config.Stderr. Repeated calls are safe.
 - Source is limited to 16 MiB and cannot contain NUL. Combined output over
   8 MiB in one evaluation returns ErrOutputLimit. Linear memory is capped
-  at 256 MiB per interpreter.
+  at 256 MiB per interpreter by default. Set `php.Config.MaxMemory` in bytes
+  to change the cap. It must accommodate the runtime's initial memory and
+  fit the wasm32 ceiling. This setting does not bound Go allocations,
+  native extensions or aggregate process memory.
 - The default WASI configuration exposes no host files or environment variables.
   PHP includes filter, mbstring (without mbregex), DOM, XML, SimpleXML,
   XMLReader, XMLWriter, Phar, session, zlib, BCMath, GD with PNG and FreeType support,

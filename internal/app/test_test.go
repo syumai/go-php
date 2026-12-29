@@ -3,11 +3,12 @@ package app
 import (
 	"context"
 	"errors"
-	php "github.com/syumai/go-php"
 	"slices"
 	"testing"
 	"testing/fstest"
 	"time"
+
+	php "github.com/syumai/go-php"
 )
 
 func TestSelection(t *testing.T) {

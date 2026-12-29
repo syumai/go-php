@@ -87,3 +87,14 @@ func TestRemovedPureGoFlag(t *testing.T) {
 		}
 	}
 }
+
+func TestMemoryFlag(t *testing.T) {
+	for _, size := range []string{"1", "4096", "-1", "18446744073709551615"} {
+		if code, err := Run(t.Context(), []string{"run", "-memory-mib", size, "-r", ""}); code != 2 || err == nil {
+			t.Fatal(size, code, err)
+		}
+	}
+	if code, err := Run(t.Context(), []string{"run", "-memory-mib", "128", "-r", "exit(13);"}); code != 13 || err != nil {
+		t.Fatal(code, err)
+	}
+}

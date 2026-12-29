@@ -1,7 +1,9 @@
 package internal
 
 import (
+	"fmt"
 	"io"
+	"math"
 	"os"
 	"runtime"
 	"sync"
@@ -11,7 +13,18 @@ import (
 	"github.com/syumai/phpwasm2go/base"
 )
 
-const memoryLimit = 256 << 20
+const defaultMemoryLimit = 256 << 20
+
+// MemoryLimit validates a byte ceiling before converting it to a mapping size.
+func MemoryLimit(n uint64) (int, error) {
+	if n == 0 {
+		return defaultMemoryLimit, nil
+	}
+	if n < wasm2go.InitialMemoryBytes || n > base.WasmMemHardCap() || n > math.MaxInt {
+		return 0, fmt.Errorf("PHP linear memory limit must be between %d and %d bytes", wasm2go.InitialMemoryBytes, min(uint64(math.MaxInt), base.WasmMemHardCap()))
+	}
+	return int(n), nil
+}
 
 // The first interpreter pays no snapshot cost. On the next construction
 // capture only static data, before any PHP, WASI or extension initialization.
@@ -31,7 +44,7 @@ type mapping struct {
 
 func unmap(mem []byte) { _ = base.UnmapMemory(mem) }
 
-func (t *dataTemplate) newModule(wasi *base.WasiStubs, owned *mapping) *base.Module {
+func (t *dataTemplate) newModule(wasi *base.WasiStubs, owned *mapping, limit int) *base.Module {
 	if os.Getenv("GO_PHP_NO_SHARED_IMAGE") != "" || !t.used.Swap(true) {
 		return wasm2go.NewWithWASI(wasi)
 	}
@@ -47,7 +60,7 @@ func (t *dataTemplate) newModule(wasi *base.WasiStubs, owned *mapping) *base.Mod
 		return fresh
 	}
 	if t.image != nil {
-		if mem, err := t.image.Memory(memoryLimit); err == nil {
+		if mem, err := t.image.Memory(limit); err == nil {
 			owned.memory = mem
 			mod := wasm2go.NewWithMemory(wasi, mem, wasm2go.InitialMemoryBytes)
 			owned.cleanup = runtime.AddCleanup(mod, unmap, mem)

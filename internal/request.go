@@ -77,6 +77,10 @@ func (r *Reactor) Open(ctx context.Context, opts RequestOptions, call func(conte
 			r.Release()
 		}
 	}()
+	limit, err := MemoryLimit(opts.MaxMemory)
+	if err != nil {
+		return err
+	}
 	cfg := base.WASIConfig{Env: opts.Env, Stdin: opts.Stdin, Stdout: opts.Stdout, Stderr: opts.Stderr}
 	if opts.Image != nil || opts.FS != nil || opts.Root != "" || call != nil {
 		r.files, err = opts.mount(ctx)
@@ -94,8 +98,8 @@ func (r *Reactor) Open(ctx context.Context, opts RequestOptions, call func(conte
 		cfg.FS = r.host
 	}
 	r.wasi = base.NewWASI(cfg)
-	r.module = &Module{g: processData.newModule(r.wasi, &r.mapping)}
-	wasm2go.SetMaxMemory(r.module.g, memoryLimit)
+	r.module = &Module{g: processData.newModule(r.wasi, &r.mapping, limit)}
+	wasm2go.SetMaxMemory(r.module.g, uint64(limit))
 	if opts.Native != nil {
 		sdk, ok := any(r.module.g).(interface {
 			SetNativeHandler(func([]byte, uint32) int32)

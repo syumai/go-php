@@ -167,7 +167,7 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 		if err != nil {
 			return err
 		}
-		cache, _ = packageCache(work, mode, pkg.digest+libc)
+		cache, _ = packageCache(ctx, work, mode, pkg.digest+libc)
 		if cache != "" {
 			if fi, err := os.Stat(cache); err == nil && fi.IsDir() {
 				return os.CopyFS(dst, os.DirFS(cache))

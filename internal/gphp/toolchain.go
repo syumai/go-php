@@ -33,8 +33,13 @@ func nativeABI(ctx context.Context) (string, error) {
 	if target := nativeTarget(); target != host {
 		return "", fmt.Errorf("native extensions require a %s build host, got %s", target, host)
 	}
+	return probeABI(ctx, runtime.GOOS, runtime.GOARCH)
+}
+
+func probeABI(ctx context.Context, platform, cpu string) (string, error) {
+	host := platform + "/" + cpu
 	args := []string{"-dM", "-E", "-x", "c"}
-	if runtime.GOOS == "linux" {
+	if platform == "linux" {
 		args = append(args, "-include", "features.h")
 	}
 	data, err := exec.CommandContext(ctx, compiler(), append(args, "-")...).Output()
@@ -42,11 +47,11 @@ func nativeABI(ctx context.Context) (string, error) {
 		return "", fmt.Errorf("probe %s: %w", compiler(), err)
 	}
 	macros := string(data)
-	arch := map[string]string{"arm64": "__aarch64__", "amd64": "__x86_64__"}[runtime.GOARCH]
+	arch := map[string]string{"arm64": "__aarch64__", "amd64": "__x86_64__"}[cpu]
 	if arch != "" && !strings.Contains(macros, "#define "+arch+" ") {
 		return "", fmt.Errorf("C compiler does not target %s", host)
 	}
-	switch runtime.GOOS {
+	switch platform {
 	case "darwin":
 		if !strings.Contains(macros, "#define __APPLE__ ") {
 			return "", fmt.Errorf("C compiler does not target Darwin")
@@ -56,10 +61,21 @@ func nativeABI(ctx context.Context) (string, error) {
 		if !strings.Contains(macros, "#define __linux__ ") {
 			return "", fmt.Errorf("C compiler does not target Linux")
 		}
+		if strings.Contains(macros, "#define __UCLIBC__ ") {
+			return "uclibc", nil
+		}
+		if strings.Contains(macros, "#define __BIONIC__ ") {
+			return "bionic", nil
+		}
 		if strings.Contains(macros, "#define __GLIBC__ ") {
 			return "glibc", nil
 		}
-		return "linux-other", nil
+		// musl intentionally has no identifying preprocessor macro.
+		triple, err := exec.CommandContext(ctx, compiler(), "-dumpmachine").Output()
+		if err == nil && strings.Contains(string(triple), "-linux-musl") {
+			return "musl", nil
+		}
+		return "", fmt.Errorf("unidentified Linux libc for %s (%s)", host, strings.TrimSpace(string(triple)))
 	}
 	return "", fmt.Errorf("unsupported native target %s", host)
 }

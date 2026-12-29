@@ -1,6 +1,7 @@
 package gphp
 
 import (
+	"context"
 	"crypto/sha256"
 	"fmt"
 	"io"
@@ -45,7 +46,7 @@ func cachePath(kind, dir string, inputs ...string) (string, error) {
 
 // Only pinned recipes have a closed set of source inputs. User supplied C
 // may include arbitrary project headers, so compile it on every invocation.
-func packageCache(work, mode, digest string) (string, error) {
+func packageCache(ctx context.Context, work, mode, digest string) (string, error) {
 	cc := os.Getenv("CC")
 	if cc == "" {
 		cc = "cc"
@@ -75,7 +76,15 @@ func packageCache(work, mode, digest string) (string, error) {
 			return "", fs.ErrInvalid
 		}
 	}
-	return cachePath("native", work, keys...)
+	// Preprocess from a stable relative path so temporary build directories
+	// do not invalidate the cache. Include macros from transitive system headers.
+	cmd := exec.CommandContext(ctx, cc, "-E", "-dD", "-P", "-x", "c", "include/php.h")
+	cmd.Dir = work
+	headers, err := cmd.Output()
+	if err != nil {
+		return "", err
+	}
+	return cachePath("native", work, append(keys, fmt.Sprintf("%x", sha256.Sum256(headers)))...)
 }
 
 func publishPackage(dst, key string) {

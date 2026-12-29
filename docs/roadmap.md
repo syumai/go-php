@@ -51,7 +51,7 @@ items address PHP-specific risks discovered while comparing the two systems.
 | Reuse writable embedded files via a private overlay | A private file tree detaches modified bytes. Tests cover handles, rename, deletion and sibling isolation. |
 | Measure the second-start image cost and FPM process count | [Batch latency and RSS](benchmarks.md#fpm-and-packaging) cover 1, 4 and 8 workers. File sizes follow the runtime image size. |
 | Avoid duplicate static image files across FPM siblings | `-pool-image` uses one inherited file and a private copy per request. Respawn and graceful reload are tested. |
-| Cache native build artifacts by ABI, target, compiler, headers, recipe and archive | Pinned recipes cache objects by tool and SDK inputs. An ABI probe still runs. System header changes may need manual cleanup. |
+| Cache native build artifacts by ABI, target, compiler, headers, recipe and archive | Pinned recipes cache objects by tool and SDK inputs. An ABI probe still runs. The key includes preprocessed php.h and its system headers. Changes to other system dependencies may need manual cleanup. |
 | Reuse generated extension runners without baking in a project path | Generated runners reuse Go build outputs. Paths, arguments and configuration travel separately per invocation. |
 | Detect stale vendor trees without overwriting local edits | Managed installs fingerprint manifest and lock. Unmanaged vendor trees are preserved without freshness checks. |
 | Coordinate concurrent first installs | A directory lock serializes first installs. Two simultaneous runs succeeded. A subprocess test verifies lock recovery after killing the holder. |
@@ -65,7 +65,7 @@ items address PHP-specific risks discovered while comparing the two systems.
 | Support explicit production dependency selection on clean builds | `-no-dev` stages a production tree. A Laravel build omitted Testbench and preserved the original vendor directory. |
 | Separate unchanged vendor content from application compilation | Compressed vendor entries are reused by path and content digest. The packer still reads every input. |
 | Add a package inventory or dry run | `build -list` reports archive entries, bytes and exclusions before Go compilation. Dependency preparation can write to disk. |
-| Detect target and libc incompatibilities earlier | The C preprocessor checks platform and distinguishes libSystem, glibc and other Linux targets. The last group is coarse. |
+| Detect target and libc incompatibilities earlier | The C preprocessor checks platform and distinguishes libSystem, glibc, uClibc and Bionic. A musl compiler triple identifies musl. Unknown Linux targets fail closed. |
 | Expand native recipes beyond UUID and LZF | PECL Base58 1.0.2 builds from original sources. Both upstream encode and decode PHPT cases pass in both modes. |
 | Check callback lifetime and native teardown under repeated requests | A cancelled interpreter is followed by a fresh by-reference call in link and load. Native globals still belong to the host process. |
 | Integrate PHPT cases with skip and expected-output accounting | The runner checks EXPECT, EXPECTF and EXPECTREGEX. Unknown sections fail explicitly. |
@@ -91,8 +91,8 @@ suite before marking an item complete. A blocked item stays open.
 - [x] Run PHPT CLEAN on ordinary success and failure. Cover skipped tests, early exit and cleanup errors with writable fixtures.
 - [x] Separate SKIPIF state from FILE. Check ENV against php-src getenv.phpt and preserve CRLF in a binary STDIN fixture.
 - [x] Mount FILE bytes privately over the sibling .php path. Source and compiled runs passed 58 complete fixtures including copy_basic.phpt. Directory listings still reflect the backing root.
-- [ ] Register HTTP and FastCGI uploads with PHP's SAPI. Verify is_uploaded_file, move_uploaded_file, repeated moves, normal file rejection and request cleanup. Keep registration inaccessible to guest scripts.
-- [ ] Improve native target checks for Linux libc and SDK header changes. Verify cache invalidation with compiler fixtures.
+- [ ] Register HTTP and FastCGI uploads with PHP's SAPI. Verify is_uploaded_file, move_uploaded_file, repeated moves, normal file rejection and request cleanup. Keep registration inaccessible to guest scripts. Blocked on a host interface in phpwasm2go v0.2.0. PhpNew takes no input, php://input is empty with stdin and request_parse_body reports missing content type even after setting $_SERVER. The guest cannot populate SG(rfc1867_uploaded_files) through $_FILES.
+- [x] Check Linux libc and SDK headers with compiler fixtures. make test and scripts/test-native-packages.sh passed on macOS in link and load modes.
 - [ ] Extend native coverage with a pinned upstream PECL extension that exercises missing SDK functions. Test original sources, notices, link and load.
 - [ ] Exercise FPM shared image recovery on read failure and compare private memory use including master startup.
 - [ ] Recheck Packagist, tool suites, native extensions, HTTP, FastCGI and public CLI installation. Record the final counts and any remaining limits.

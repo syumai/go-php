@@ -63,3 +63,21 @@ func TestUnexecutedPHPUnit(t *testing.T) {
 		t.Fatal(code, err)
 	}
 }
+
+func TestPHPT(t *testing.T) {
+	for _, tc := range []struct {
+		body          string
+		skipped, fail bool
+	}{
+		{"--EXTENSIONS--\njson\n--FILE--\n<?= 42 ?>\n--EXPECT--\n42", false, false},
+		{"--FILE--\n<?= 41 ?>\n--EXPECT--\n42", false, true},
+		{"--SKIPIF--\n<?php die('skip unavailable'); ?>\n--FILE--\n<?= 42 ?>\n--EXPECT--\n41", true, false},
+		{"--INI--\nfoo=1\n--FILE--\n<?= 42 ?>\n--EXPECT--\n42", false, true},
+	} {
+		files := fstest.MapFS{"case.phpt": {Data: []byte("--TEST--\nfixture\n" + tc.body)}}
+		_, err := (Spec{}).testScript(t.Context(), php.Config{FS: files}, "case.phpt")
+		if errors.Is(err, skipped) != tc.skipped || (err != nil) != (tc.fail || tc.skipped) {
+			t.Fatal(tc.body, err)
+		}
+	}
+}

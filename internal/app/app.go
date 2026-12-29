@@ -205,7 +205,12 @@ func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []stri
 		return 0, s.serve(c)
 	case s.Test:
 		if s.Isolate {
-			return s.testScript(ctx, c, s.Entry)
+			code, err := s.testScript(ctx, c, s.Entry)
+			if errors.Is(err, skipped) {
+				fmt.Fprintln(os.Stderr, err)
+				return skipCode, nil
+			}
+			return code, err
 		}
 		return s.runTests(ctx, c)
 	default:

@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io/fs"
@@ -42,7 +43,7 @@ func Discover(files fs.FS, paths []string) ([]string, error) {
 			if d.IsDir() {
 				return nil
 			}
-			if name == dir || strings.HasSuffix(name, "Test.php") || strings.HasSuffix(name, ".test.php") || strings.HasPrefix(d.Name(), "test_") && strings.HasSuffix(name, ".php") {
+			if name == dir || strings.HasSuffix(name, ".phpt") || strings.HasSuffix(name, "Test.php") || strings.HasSuffix(name, ".test.php") || strings.HasPrefix(d.Name(), "test_") && strings.HasSuffix(name, ".php") {
 				tests = append(tests, name)
 			}
 			return nil
@@ -143,6 +144,9 @@ func (w *testOutput) String() string {
 
 func (s Spec) testScript(ctx context.Context, c php.Config, name string) (int, error) {
 	return s.executePHP(ctx, c, func(p *php.PHP) error {
+		if strings.HasSuffix(name, ".phpt") {
+			return runPHPT(ctx, p, name)
+		}
 		if s.PHPUnit {
 			return p.RunFile(ctx, "vendor/bin/phpunit", []string{name})
 		}
@@ -189,6 +193,10 @@ func (s Spec) runTest(ctx context.Context, c php.Config, name string) *outcome {
 		out.err = runTestProcess(ctx, name, out)
 		if e, ok := out.err.(*exec.ExitError); ok {
 			out.code = e.ExitCode()
+			if out.code == skipCode && strings.HasSuffix(name, ".phpt") {
+				out.err = skipped
+				out.code = 0
+			}
 		}
 		return out
 	}
@@ -209,7 +217,7 @@ func (s Spec) runTests(ctx context.Context, cfg php.Config) (int, error) {
 		slots[i] = make(chan *outcome, 1)
 		launch(slots[i], tests[i])
 	}
-	failed := 0
+	failed, skips := 0, 0
 	for i, name := range tests {
 		slot := slots[i%len(slots)]
 		v := <-slot
@@ -217,7 +225,11 @@ func (s Spec) runTests(ctx context.Context, cfg php.Config) (int, error) {
 			launch(slot, tests[next])
 		}
 		status := "ok"
-		if v.err != nil || v.code != 0 {
+		if errors.Is(v.err, skipped) {
+			status = "SKIP"
+			skips++
+			v.code = 0
+		} else if v.err != nil || v.code != 0 {
 			failed++
 			status = "FAIL"
 		}
@@ -245,6 +257,9 @@ func (s Spec) runTests(ctx context.Context, cfg php.Config) (int, error) {
 		}
 	}
 	if !s.JSON {
+		if skips > 0 {
+			fmt.Printf("%d skipped\n", skips)
+		}
 		fmt.Printf("%d tests, %d failed\n", len(tests), failed)
 	}
 	if failed != 0 {

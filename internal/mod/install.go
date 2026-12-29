@@ -233,6 +233,13 @@ func installLocked(ctx context.Context, root, cache string, packages []lockedPac
 			return 1, err
 		}
 	}
+	stamp, err := fingerprint(root)
+	if err != nil {
+		return 1, err
+	}
+	if err = os.WriteFile(filepath.Join(vendor, "composer", ".gphp-inputs"), stamp, 0644); err != nil {
+		return 1, err
+	}
 	hash, err := treeHash(vendor)
 	if err != nil {
 		return 1, err

@@ -22,14 +22,14 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
   gphp run [-ext SOURCE] [-timeout duration] [-root dir] script.php [args...]
   gphp run [-ext SOURCE] [-f file | -r code | -] [args...]
   gphp run [-ext SOURCE] -l file.php | -m | -v
-  gphp build [-ext SOURCE] [-root dir] [-o output] script.php
+  gphp build [-ext SOURCE] [-root dir] [-no-dev] [-list] [-o output] script.php
   gphp test [-ext SOURCE] [-root dir] [-v] [-j N] [-phpunit] [-json] [-run regex] [-isolate] [-readonly] [-timeout duration] [-c -o output] [paths...]
   gphp http run [-workers N] [-ext SOURCE] [-readonly] [-root dir] [-addr localhost:8080] public/index.php
   gphp http build [-workers N] [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
   gphp fpm [run|build] [-y pool.conf] [-addr address] public/index.php
   gphp fcgi run [-pm static|dynamic|ondemand] [-max-children N] [-max-requests N] [-ext SOURCE] [-readonly] [-root dir] [-addr 127.0.0.1:9000] public/index.php
   gphp fcgi build [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
-  gphp image build [-ext pecl:name] [-http | -fcgi] [-push] -t tag script.php
+  gphp image build [-ext pecl:name] [-http | -fcgi] [-no-dev] [-tarball file] [-push] -t tag script.php
   gphp get package[@version]...
   gphp mod tidy | download [--locked] [--no-dev] [--composer]
   gphp clean -modcache
@@ -105,8 +105,16 @@ func Run(ctx context.Context, args []string) (int, error) {
 	var out, tag string
 	var php phpFlags
 	noSync := f.Bool("no-sync", false, "skip installing missing locked dependencies")
-	var push bool
+	var push, noDev, list bool
+	var tarball string
+	if command == "build" || command == "image" {
+		f.BoolVar(&noDev, "no-dev", false, "stage production dependencies from composer.lock")
+	}
+	if command == "build" {
+		f.BoolVar(&list, "list", false, "print archive inputs and stop before Go compilation")
+	}
 	if command == "image" {
+		f.StringVar(&tarball, "tarball", "", "also save a docker load archive")
 		f.StringVar(&tag, "t", "", "Docker image tag")
 		f.BoolVar(&push, "push", false, "push the built image")
 		f.BoolVar(&spec.HTTP, "http", false, "package an HTTP server")
@@ -222,7 +230,26 @@ func Run(ctx context.Context, args []string) (int, error) {
 	if spec.Test && out != "" && !compile {
 		return 2, fmt.Errorf("-o requires -c")
 	}
-	if !*noSync && !(spec.FastCGI && fpm.IsChild()) {
+	if noDev {
+		if *noSync {
+			return 2, fmt.Errorf("-no-dev requires dependency installation")
+		}
+		stage, err := os.MkdirTemp("", "gphp-prod-*")
+		if err != nil {
+			return 1, err
+		}
+		defer os.RemoveAll(stage)
+		if out == "" && command == "build" {
+			out = defaultOutput(spec.Entry)
+		}
+		if err = stageProduction(ctx, dir, stage, out); err != nil {
+			return 1, err
+		}
+		if status, err := mod.Production(ctx, stage); err != nil || status != 0 {
+			return status, err
+		}
+		dir = stage
+	} else if !*noSync && !(spec.FastCGI && fpm.IsChild()) {
 		if status, err := mod.Sync(ctx, dir); err != nil || status != 0 {
 			return status, err
 		}
@@ -233,23 +260,28 @@ func Run(ctx context.Context, args []string) (int, error) {
 		} else if spec.HTTP {
 			spec.Addr = ":8080"
 		}
-		return 0, imageBuild(ctx, dir, tag, push, spec)
+		return 0, imageBuild(ctx, dir, tag, tarball, push, spec)
 	}
 	if command == "build" || compile {
 		if out == "" {
 			if spec.Test {
 				out = filepath.Base(dir) + ".test"
 			} else {
-				out = strings.TrimSuffix(filepath.Base(spec.Entry), ".php")
-				if !strings.HasSuffix(spec.Entry, ".php") {
-					out += ".bin"
-				}
+				out = defaultOutput(spec.Entry)
 			}
 		}
-		return 0, build(ctx, dir, out, spec)
+		return 0, buildProject(ctx, dir, out, spec, list)
 	}
 	if spec.HasExtensions() {
 		return runExtensions(ctx, dir, spec, args)
 	}
 	return spec.Execute(ctx, dir, nil, args)
+}
+
+func defaultOutput(entry string) string {
+	out := strings.TrimSuffix(filepath.Base(entry), ".php")
+	if !strings.HasSuffix(entry, ".php") {
+		out += ".bin"
+	}
+	return out
 }

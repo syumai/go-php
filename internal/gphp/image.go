@@ -13,7 +13,7 @@ import (
 )
 
 // Only the Linux binary, notices and Dockerfile enter the Docker build context.
-func imageBuild(ctx context.Context, root, tag string, push bool, spec app.Spec) error {
+func imageBuild(ctx context.Context, root, tag, tarball string, push bool, spec app.Spec) error {
 	temp, err := os.MkdirTemp("", "gphp-image-*")
 	if err != nil {
 		return err
@@ -36,5 +36,5 @@ func imageBuild(ctx context.Context, root, tag string, push bool, spec app.Spec)
 	if err := os.WriteFile(filepath.Join(temp, "THIRD-PARTY-NOTICES.txt"), notices.Bytes(), 0644); err != nil {
 		return err
 	}
-	return oci.Build(ctx, temp, arch, tag, push)
+	return oci.Build(ctx, temp, arch, tag, tarball, push)
 }

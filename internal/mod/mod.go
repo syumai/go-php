@@ -19,7 +19,7 @@ func Run(ctx context.Context, command string, args []string) (int, error) {
 		if err != nil {
 			return 1, err
 		}
-		for _, cache := range []string{dir, filepath.Join(filepath.Dir(dir), "extensions")} {
+		for _, cache := range []string{dir, filepath.Join(filepath.Dir(dir), "extensions"), filepath.Join(filepath.Dir(dir), "native"), filepath.Join(filepath.Dir(dir), "runners")} {
 			if err := os.RemoveAll(cache); err != nil {
 				return 1, err
 			}
@@ -64,10 +64,20 @@ func Sync(ctx context.Context, root string) (int, error) {
 			return 1, err
 		}
 	}
-	if _, err := os.Lstat(filepath.Join(root, "vendor")); err == nil {
-		return 0, nil
-	} else if !os.IsNotExist(err) {
+	if ok, err := vendorCurrent(root); err != nil {
 		return 1, err
+	} else if ok {
+		return 0, nil
+	}
+	lock, err := lockProject(ctx, root)
+	if err != nil {
+		return 1, err
+	}
+	defer lock.Close()
+	if ok, err := vendorCurrent(root); err != nil {
+		return 1, err
+	} else if ok {
+		return 0, nil
 	}
 	return download(ctx, root, []string{"--locked"})
 }

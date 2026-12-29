@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 )
 
-func Build(ctx context.Context, temp, arch, tag string, push bool) error {
+func Build(ctx context.Context, temp, arch, tag, tarball string, push bool) error {
 	const recipe = `FROM scratch
 COPY app /app
 COPY THIRD-PARTY-NOTICES.txt /THIRD-PARTY-NOTICES.txt
@@ -25,6 +25,23 @@ ENTRYPOINT ["/app"]
 	}
 	if err := docker("build", "--platform", "linux/"+arch, "-t", tag, temp); err != nil {
 		return err
+	}
+	if tarball != "" {
+		f, err := os.OpenFile(tarball, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if err != nil {
+			return err
+		}
+		cmd := exec.CommandContext(ctx, "docker", "save", tag)
+		cmd.Stdout = f
+		cmd.Stderr = os.Stderr
+		err = cmd.Run()
+		if closeErr := f.Close(); err == nil {
+			err = closeErr
+		}
+		if err != nil {
+			os.Remove(tarball)
+			return err
+		}
 	}
 	if push {
 		return docker("push", tag)

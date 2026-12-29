@@ -127,3 +127,32 @@ func TestComposerSuiteVersion(t *testing.T) {
 	}
 	t.Fatalf("update compatibility/tools to test Composer %s", composerVersion)
 }
+
+func TestStaleVendor(t *testing.T) {
+	root := t.TempDir()
+	for _, file := range []string{"composer.json", "composer.lock"} {
+		if err := os.WriteFile(filepath.Join(root, file), []byte("{}"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	dir := filepath.Join(root, "vendor", "composer")
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	stamp, err := fingerprint(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(dir, ".gphp-inputs"), stamp, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = Sync(t.Context(), root); err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(root, "composer.lock"), []byte("changed"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = Sync(t.Context(), root); err == nil || !strings.Contains(err.Error(), "stale") {
+		t.Fatal(err)
+	}
+}

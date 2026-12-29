@@ -14,7 +14,12 @@ import (
 	"github.com/syumai/go-php/internal/app"
 )
 
-func pack(ctx context.Context, dir, exclude, target string, spec app.Spec) error {
+func pack(ctx context.Context, dir, exclude, target string, spec app.Spec, inventory ...bool) error {
+	report := func(kind, name string, size int64) {
+		if len(inventory) > 0 && inventory[0] {
+			fmt.Printf("%s\t%d\t%q\n", kind, size, name)
+		}
+	}
 	root, err := os.OpenRoot(dir)
 	if err != nil {
 		return err
@@ -62,6 +67,7 @@ func pack(ctx context.Context, dir, exclude, target string, spec app.Spec) error
 		if _, err := root.Stat(name); !os.IsNotExist(err) {
 			return fmt.Errorf("reserved extension notice path %s", name)
 		}
+		report("notice", name, int64(len(notice)))
 		out, err := z.Create(name)
 		if err != nil {
 			return err
@@ -89,10 +95,12 @@ func pack(ctx context.Context, dir, exclude, target string, spec app.Spec) error
 		}
 		if d.IsDir() {
 			if _, err := root.Stat(filepath.Join(name, "gphp-extension.json")); err == nil {
+				report("exclude", name, 0)
 				return fs.SkipDir
 			}
 		}
 		if name == exclude || ignored(name, patterns) {
+			report("exclude", name, 0)
 			if d.IsDir() {
 				return fs.SkipDir
 			}
@@ -117,6 +125,7 @@ func pack(ctx context.Context, dir, exclude, target string, spec app.Spec) error
 		if os.SameFile(info, archive) {
 			return fmt.Errorf("build directory inside application root: use a narrower -root or move TMPDIR")
 		}
+		report("file", name, info.Size())
 		dst, err := z.Create(name)
 		if err != nil {
 			return err
@@ -140,7 +149,7 @@ func ignored(name string, patterns []string) bool {
 	case ".gphpignore", ".git", ".ssh", "node_modules", "auth.json":
 		return true
 	}
-	if strings.HasPrefix(base, ".env") || strings.HasSuffix(base, ".pem") || strings.HasSuffix(base, ".key") {
+	if strings.HasPrefix(base, ".gphp-install-") || strings.HasPrefix(base, ".env") || strings.HasSuffix(base, ".pem") || strings.HasSuffix(base, ".key") {
 		return true
 	}
 	for _, pattern := range patterns {

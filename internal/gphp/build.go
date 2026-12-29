@@ -44,6 +44,9 @@ func moduleFile() ([]byte, error) {
 }
 
 func build(ctx context.Context, root, out string, spec app.Spec, env ...string) error {
+	return buildProject(ctx, root, out, spec, false, env...)
+}
+func buildProject(ctx context.Context, root, out string, spec app.Spec, list bool, env ...string) error {
 	mod, err := moduleFile()
 	if err != nil {
 		return err
@@ -88,8 +91,11 @@ func build(ctx context.Context, root, out string, spec app.Spec, env ...string) 
 		if err := os.WriteFile(filepath.Join(temp, "app.zip"), nil, 0600); err != nil {
 			return err
 		}
-	} else if err := pack(ctx, root, filepath.ToSlash(rel), filepath.Join(temp, "app.zip"), spec); err != nil {
+	} else if err := pack(ctx, root, filepath.ToSlash(rel), filepath.Join(temp, "app.zip"), spec, list); err != nil {
 		return err
+	}
+	if list {
+		return nil
 	}
 	config, err := json.Marshal(spec)
 	if err != nil {
@@ -104,6 +110,18 @@ import (
 var data string
 func main(){ app.Main(data,%q,extensions) }
 `, config)
+	if spec.DiskRoot != "" {
+		if err := os.WriteFile(filepath.Join(filepath.Dir(dest), "config.json"), config, 0600); err != nil {
+			return err
+		}
+		main = `package main
+import("os";"path/filepath";"github.com/syumai/go-php/internal/app")
+func main(){
+ exe,err:=os.Executable();if err!=nil{panic(err)}
+ config,err:=os.ReadFile(filepath.Join(filepath.Dir(exe),"config.json"));if err!=nil{panic(err)}
+ app.Main("",string(config),extensions)
+}`
+	}
 	if err := os.WriteFile(filepath.Join(temp, "main.go"), []byte(main), 0600); err != nil {
 		return err
 	}
@@ -120,9 +138,21 @@ func main(){ app.Main(data,%q,extensions) }
 			return err
 		}
 	}
-	cmd := exec.CommandContext(ctx, "go", append(args, "-o", dest, ".")...)
+	output := dest
+	if spec.DiskRoot != "" {
+		if path, err := cachePath("runners", temp); err == nil && os.MkdirAll(filepath.Dir(path), 0700) == nil {
+			output = path
+		}
+	}
+	cmd := exec.CommandContext(ctx, "go", append(args, "-o", output, ".")...)
 	cmd.Dir = temp
 	cmd.Env = append(append(os.Environ(), "GOWORK=off", "CGO_ENABLED="+cgo), env...)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
-	return cmd.Run()
+	if err := cmd.Run(); err != nil {
+		return err
+	}
+	if output != dest {
+		return installRunner(output, dest)
+	}
+	return nil
 }

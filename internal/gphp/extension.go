@@ -153,6 +153,7 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 		return err
 	}
 	var pkg nativeRelease
+	var cache string
 	if packageSpec(sources[0]) {
 		if len(sources) != 1 || len(include) != 0 {
 			return fmt.Errorf("package builds do not accept extra archives or headers")
@@ -160,6 +161,12 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 		pkg, err = lookupRelease(sources[0])
 		if err != nil {
 			return err
+		}
+		cache, _ = packageCache(work, mode, pkg.digest)
+		if cache != "" {
+			if fi, err := os.Stat(cache); err == nil && fi.IsDir() {
+				return os.CopyFS(dst, os.DirFS(cache))
+			}
 		}
 		if err = pkg.prepare(ctx, work, dst); err != nil {
 			return err
@@ -274,7 +281,11 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(dst, "gphp-extension.json"), manifest, 0644)
+	if err := os.WriteFile(filepath.Join(dst, "gphp-extension.json"), manifest, 0644); err != nil {
+		return err
+	}
+	publishPackage(dst, cache)
+	return nil
 }
 
 // Only explicitly selected, trusted build inputs become Go imports.

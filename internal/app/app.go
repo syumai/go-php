@@ -34,10 +34,10 @@ type Spec struct {
 	EvalSource               *string       `json:",omitempty"`
 	DiskRoot                 string        `json:",omitempty"`
 
-	HTTP, FastCGI bool
-	Addr          string
-	Workers       int
-	Pool          fpm.Config
+	HTTP, FastCGI, Stream bool
+	Addr                  string
+	Workers               int
+	Pool                  fpm.Config
 
 	Test, Verbose, Isolate, PHPUnit, JSON bool
 	Jobs                                  int
@@ -202,7 +202,7 @@ func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []stri
 		if len(args) > 0 {
 			return 1, fmt.Errorf("unexpected HTTP argument %q", args[0])
 		}
-		return 0, s.serve(c)
+		return 0, s.serve(c, root)
 	case s.Test:
 		if s.Isolate {
 			code, err := s.testScript(ctx, c, s.Entry)

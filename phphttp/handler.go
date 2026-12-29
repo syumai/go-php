@@ -10,7 +10,6 @@ import (
 	"io"
 	"log"
 	"mime"
-	"mime/multipart"
 	"net"
 	"net/http"
 	"net/http/fcgi"
@@ -29,6 +28,8 @@ import (
 type Options struct {
 	// Workers limits simultaneous PHP interpreters per handler. Nonpositive values disable the limit.
 	Workers int
+	// Stream flushes PHP output chunks to HTTP clients as they arrive.
+	Stream bool
 	// Timeout limits each request. Nonpositive values default to 30 seconds.
 	Timeout time.Duration
 	// DocumentRoot is relative to the mount. It defaults to the entry directory.
@@ -102,18 +103,13 @@ func (o Options) Handler(cfg php.Config, entry string) http.Handler {
 		contentType, params, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
 		form := r.Method == http.MethodPost && contentType == "application/x-www-form-urlencoded"
 		var fields string
+		var files [][]string
 		if r.Method == http.MethodPost && contentType == "multipart/form-data" {
-			parts, err := multipart.NewReader(bytes.NewReader(body), params["boundary"]).ReadForm(2 << 20)
+			fields, files, err = multipartFields(body, params["boundary"])
 			if err != nil {
-				http.Error(w, "invalid form", 400)
+				http.Error(w, "invalid multipart form", 400)
 				return
 			}
-			defer parts.RemoveAll()
-			if len(parts.File) > 0 {
-				http.Error(w, "file uploads unsupported", 415)
-				return
-			}
-			fields = url.Values(parts.Value).Encode()
 		}
 		if !strings.HasPrefix(script, strings.TrimSuffix(root, "/")+"/") || name == "" {
 			http.Error(w, "entry outside document root", 500)
@@ -170,7 +166,7 @@ func (o Options) Handler(cfg php.Config, entry string) http.Handler {
 				cookies[c.Name] = v
 			}
 		}
-		data, _ := json.Marshal([]any{server, cookies, form, fields})
+		data, _ := json.Marshal([]any{server, cookies, form, fields, files})
 		bodyExpr := "''"
 		if len(body) > 0 {
 			if cfg.Stdin == nil {
@@ -179,9 +175,14 @@ func (o Options) Handler(cfg php.Config, entry string) http.Handler {
 				bodyExpr = "base64_decode('" + base64.StdEncoding.EncodeToString(body) + "')"
 			}
 		}
+		prelude := "unset($uploads);"
+		if len(files) > 0 {
+			prelude = uploadPrelude
+		}
 		src := fmt.Sprintf(`
-[$_SERVER,$_COOKIE,$form,$fields]=json_decode(base64_decode('%s'),true);
+[$_SERVER,$_COOKIE,$form,$fields,$uploads]=json_decode(base64_decode('%s'),true);
 $_COOKIE=(array)$_COOKIE;
+%s
 $body=%s;
 if (!gphp_request_body($body)) throw new RuntimeException('Cannot initialize request body');
 parse_str($_SERVER['QUERY_STRING'],$_GET);
@@ -190,15 +191,18 @@ if ($form || $fields !== "") parse_str($form ? $body : $fields,$_POST);
 unset($body,$form,$fields);
 $_REQUEST=array_merge($_GET,$_POST);
 register_shutdown_function(static function(){gphp_response(http_response_code()?:200,headers_list());});
-require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), bodyExpr)
+require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), prelude, bodyExpr)
 		if env != nil {
 			src = finishPrelude + src
+		} else if o.Stream {
+			src = streamPrelude + src
 		}
 		method := r.Method
 		run := func(parent context.Context, release func()) {
 			ctx, cancel := context.WithTimeout(parent, timeout)
 			defer cancel()
 			finished := false
+			committed := false
 			status := 200
 			headers := []string{}
 			var out, diagnostics strings.Builder
@@ -220,7 +224,7 @@ require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), 
 				}
 			}
 			err = p.Bind("gphp_response", func(_ context.Context, args []php.Value) (php.Value, error) {
-				if len(args) != 2 && (env == nil || len(args) != 3) {
+				if len(args) != 2 && (env == nil && !o.Stream || len(args) != 3) {
 					return php.Value{}, fmt.Errorf("invalid HTTP response")
 				}
 				code, err := php.As[int](args[0])
@@ -243,12 +247,33 @@ require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), 
 					if err != nil || len(data) > 8<<20 || code < 200 || code > 599 {
 						return php.Value{}, fmt.Errorf("invalid FastCGI response")
 					}
+					if env == nil {
+						if err := ctx.Err(); err != nil {
+							return php.Value{}, err
+						}
+						if !committed {
+							status = code
+							writeHeaders(w, status, fields)
+							committed = true
+						}
+						if method != http.MethodHead && status != 204 && status != 304 {
+							if _, err := w.Write(data); err != nil {
+								return php.Value{}, err
+							}
+							if err := http.NewResponseController(w).Flush(); err != nil {
+								return php.Value{}, err
+							}
+						}
+						return php.ValueOf(true), nil
+					}
 					finished = true
 					writeResponse(w, method, code, fields, string(data), "")
 					release()
 					return php.ValueOf(true), nil
 				}
-				status, headers = code, fields
+				if !committed {
+					status, headers = code, fields
+				}
 				return php.Value{}, nil
 			})
 			var res php.Result
@@ -260,6 +285,17 @@ require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), 
 			}
 			closeErr := p.Close()
 			done()
+			if committed {
+				if err != nil || res.Error != nil || closeErr != nil {
+					log.Printf("PHP stream failed: %v %v %v", err, res.Error, closeErr)
+					return
+				}
+				if method != http.MethodHead && status != 204 && status != 304 {
+					io.WriteString(w, res.Stdout)
+					io.WriteString(w, out.String())
+				}
+				return
+			}
 			if finished {
 				if err != nil || closeErr != nil || res.Error != nil {
 					log.Printf("PHP after FastCGI response: %v %v %v", err, closeErr, res.Error)
@@ -290,7 +326,16 @@ require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), 
 	})
 }
 
-func writeResponse(w http.ResponseWriter, method string, status int, headers []string, body, extra string) {
+const streamPrelude = `
+ob_start(static function ($chunk,$phase) {
+ if ($chunk !== '' && !($phase & PHP_OUTPUT_HANDLER_CLEAN)) {
+    gphp_response(http_response_code() ?: 200,headers_list(),base64_encode($chunk));
+ }
+ return '';
+},16384);
+`
+
+func writeHeaders(w http.ResponseWriter, status int, headers []string) {
 	for _, h := range headers {
 		k, v, ok := strings.Cut(h, ":")
 		if ok && !strings.EqualFold(k, "Content-Length") && !strings.EqualFold(k, "Transfer-Encoding") {
@@ -298,6 +343,9 @@ func writeResponse(w http.ResponseWriter, method string, status int, headers []s
 		}
 	}
 	w.WriteHeader(status)
+}
+func writeResponse(w http.ResponseWriter, method string, status int, headers []string, body, extra string) {
+	writeHeaders(w, status, headers)
 	if method == http.MethodHead || status == http.StatusNoContent || status == http.StatusNotModified {
 		return
 	}

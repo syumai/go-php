@@ -206,3 +206,42 @@ func TestQueueOverflow(t *testing.T) {
 		}
 	}
 }
+
+func TestUpload(t *testing.T) {
+	var body bytes.Buffer
+	m := multipart.NewWriter(&body)
+	if _, err := m.CreateFormFile("empty", ""); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"a.bin", "b.bin"} {
+		f, err := m.CreateFormFile("docs[]", name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.Write([]byte("x\x00y"))
+	}
+	m.Close()
+	cfg := php.Config{FS: fstest.MapFS{"index.php": {Data: []byte(`<?php $x=$_FILES['docs'];echo $_FILES['empty']['error'],$x['name'][1],$x['error'][0],$x['size'][0],file_get_contents($x['tmp_name'][1]);`)}}}
+	req := httptest.NewRequest("POST", "/", &body)
+	req.Header.Set("Content-Type", m.FormDataContentType())
+	w := httptest.NewRecorder()
+	Handler(cfg, "index.php").ServeHTTP(w, req)
+	if w.Code != 200 || w.Body.String() != "4b.bin03x\x00y" {
+		t.Fatal(w.Code, w.Body.String())
+	}
+}
+
+func TestStreaming(t *testing.T) {
+	for _, tail := range []string{"echo 'end';", "throw new Exception('late');"} {
+		cfg := php.Config{FS: fstest.MapFS{"index.php": {Data: []byte(`<?php http_response_code(201);echo "a\0b";ob_flush();` + tail)}}}
+		w := httptest.NewRecorder()
+		(Options{Stream: true}).Handler(cfg, "index.php").ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
+		want := "a\x00b"
+		if strings.HasPrefix(tail, "echo") {
+			want += "end"
+		}
+		if w.Code != 201 || !w.Flushed || w.Body.String() != want {
+			t.Fatal(w.Code, w.Flushed, w.Body.String())
+		}
+	}
+}

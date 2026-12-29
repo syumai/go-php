@@ -27,6 +27,9 @@ go build -o "$GPHP" ./cmd/gphp
 cat "$report/versions.txt"
 status=0
 if [ "$mode" = full ]; then
+    if [ "${GITHUB_EVENT_NAME:-}" = schedule ]; then
+        python3 scripts/bench-package.py > "$report/build.jsonl"
+    fi
     if command -v cgi-fcgi >/dev/null 2>&1; then
         python3 scripts/test-fcgi.py
         python3 scripts/test-fpm.py

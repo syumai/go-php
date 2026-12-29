@@ -26,6 +26,7 @@ func (s *Spec) HTTPFlags(f *flag.FlagSet) {
 		f.Func("y", "load a PHP-FPM pool file", func(path string) error { return fpm.ReadPool(f, path) })
 		addr, help = "127.0.0.1:9000", "FastCGI listen address (host:port, unix:/path or stdin)"
 	} else {
+		f.BoolVar(&s.Stream, "stream", s.Stream, "flush PHP output chunks to HTTP clients")
 		f.IntVar(&s.Workers, "workers", s.Workers, "maximum concurrent PHP interpreters (zero uses GOMAXPROCS)")
 	}
 	if s.Addr == "" {
@@ -35,7 +36,7 @@ func (s *Spec) HTTPFlags(f *flag.FlagSet) {
 	f.StringVar(&s.Addr, "addr", s.Addr, help)
 }
 
-func (s Spec) serve(cfg php.Config) error {
+func (s Spec) serve(cfg php.Config, root string) error {
 	if s.Workers < 0 {
 		return fmt.Errorf("-workers cannot be negative")
 	}
@@ -43,9 +44,15 @@ func (s Spec) serve(cfg php.Config) error {
 	if !s.FastCGI && workers == 0 {
 		workers = runtime.GOMAXPROCS(0)
 	}
-	handler := (phphttp.Options{Workers: workers}).Handler(cfg, s.Entry)
+	opts := phphttp.Options{Workers: workers, Stream: s.Stream}
+	handler := opts.Handler(cfg, s.Entry)
 	if s.FastCGI {
 		return fpm.Worker(handler)
+	}
+	if s.ReadOnly && root != "" {
+		var stop func()
+		handler, stop = s.reloadable(root, cfg, opts, handler)
+		defer stop()
 	}
 	server := http.Server{Addr: s.Addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second}
 	log.Printf("serving /%s on %s", s.Entry, s.Addr)

@@ -97,7 +97,6 @@ func build(ctx context.Context, root, out string, spec app.Spec, env ...string) 
 	}
 	main := fmt.Sprintf(`package main
 import (
- "context"
  _ "embed"
  "github.com/syumai/go-php/internal/app"
 )

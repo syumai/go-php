@@ -172,6 +172,13 @@ func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []stri
 			return 1, err
 		}
 	}
+	if s.FastCGI && s.Pool.PoolImage {
+		image := os.NewFile(5, "pool image")
+		defer image.Close()
+		if err := internal.UsePoolImage(image); err != nil {
+			return 1, err
+		}
+	}
 	c := cliConfig()
 	if s.HTTP {
 		c = php.Config{Env: os.Environ()}

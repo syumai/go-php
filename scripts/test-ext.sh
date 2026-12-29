@@ -72,6 +72,23 @@ if [ -n "${ZLIB_PREFIX:-}" ]; then
     "$gphp" build -ext default -ext compress -o compression app/compression.php
     ./compression
 fi
+# Cancel a running guest after native calls, then reuse the same host process.
+mkdir app/lifetime
+cat >app/lifetime/ATest.php <<'PHP'
+<?php
+if (demo_answer() !== 42) exit(2);
+while (true) { demo_length("still running"); }
+PHP
+cat >app/lifetime/BTest.php <<'PHP'
+<?php
+$value = 0;
+if (demo_total([42], $value) !== 1 || $value !== 42) exit(3);
+PHP
+for mode in link load; do
+    if "$gphp" test -j 1 -timeout 2s -ext "$mode" -root app lifetime >checks 2>errors; then exit 1; fi
+    grep -q 'deadline exceeded' errors
+    grep -q '^ok lifetime/BTest.php' checks
+done
 rm -r app default link load
 ./cli-link
 ./cli-load

@@ -9,9 +9,12 @@ import (
 	"net/http/fcgi"
 	"os"
 	"time"
+
+	"github.com/syumai/go-php/internal"
 )
 
 type Config struct {
+	PoolImage                                                  bool
 	Mode                                                       string
 	MaxChildren, MaxRequests, StartServers, MinSpare, MaxSpare int
 	IdleTimeout, TerminateTimeout                              time.Duration
@@ -21,6 +24,7 @@ func (c *Config) Flags(f *flag.FlagSet) {
 	if c.Mode == "" {
 		*c = Config{Mode: "ondemand", MaxChildren: 4, IdleTimeout: 10 * time.Second, StartServers: 1, MinSpare: 1, MaxSpare: 2}
 	}
+	f.BoolVar(&c.PoolImage, "pool-image", c.PoolImage, "share one static image file across workers")
 	f.StringVar(&c.Mode, "pm", c.Mode, "FastCGI process manager: static, dynamic or ondemand")
 	f.IntVar(&c.MaxChildren, "max-children", c.MaxChildren, "maximum worker processes")
 	f.IntVar(&c.MaxRequests, "max-requests", c.MaxRequests, "recycle each worker after N requests (0 disables)")
@@ -65,6 +69,15 @@ type event struct {
 }
 
 func (c Config) Serve(ctx context.Context, l net.Listener, reload <-chan os.Signal) error {
+	var image *os.File
+	if c.PoolImage {
+		var err error
+		image, err = internal.NewPoolImage()
+		if err != nil {
+			return err
+		}
+		defer image.Close()
+	}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	jobs := make(chan job)
@@ -128,7 +141,7 @@ func (c Config) Serve(ctx context.Context, l net.Listener, reload <-chan os.Sign
 			initial = false
 		}
 		spawn := func() (*child, error) {
-			w, err := start()
+			w, err := start(image)
 			if err != nil {
 				return nil, err
 			}

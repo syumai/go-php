@@ -1,6 +1,7 @@
 """Measure FastCGI batch latency and aggregate RSS. Requires cgi-fcgi and ps."""
 import concurrent.futures
 import os
+import sys
 import shutil
 from pathlib import Path
 import statistics
@@ -19,7 +20,7 @@ with tempfile.TemporaryDirectory() as directory:
         assert result.endswith(b'ok'), result
 
     for n in (1,4,8):
-        master = subprocess.Popen([os.getenv('GPHP','bin/gphp'),'fpm','-pm','static','-max-children',str(n),'-addr','unix:'+sock,str(entry)])
+        master = subprocess.Popen([os.getenv('GPHP','bin/gphp'),'fpm',*sys.argv[1:],'-pm','static','-max-children',str(n),'-addr','unix:'+sock,str(entry)])
         try:
             for _ in range(200):
                 children = subprocess.run(['pgrep','-P',str(master.pid)],capture_output=True,text=True).stdout.split()

@@ -162,7 +162,7 @@ type child struct {
 	count         int
 }
 
-func start() (*child, error) {
+func start(image *os.File) (*child, error) {
 	exe, err := os.Executable()
 	if err != nil {
 		return nil, err
@@ -181,6 +181,9 @@ func start() (*child, error) {
 	cmd := exec.Command(exe, os.Args[1:]...)
 	cmd.Env = append(os.Environ(), childKey+"=1")
 	cmd.ExtraFiles = []*os.File{req, res}
+	if image != nil {
+		cmd.ExtraFiles = append(cmd.ExtraFiles, image)
+	}
 	cmd.Stderr = os.Stderr
 	if err := cmd.Start(); err != nil {
 		in.Close()

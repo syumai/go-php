@@ -33,6 +33,7 @@ type dataTemplate struct {
 	used  atomic.Bool
 	once  sync.Once
 	image *base.SharedImage
+	pool  *os.File
 }
 
 var processData dataTemplate
@@ -45,6 +46,18 @@ type mapping struct {
 func unmap(mem []byte) { _ = base.UnmapMemory(mem) }
 
 func (t *dataTemplate) newModule(wasi *base.WasiStubs, owned *mapping, limit int) *base.Module {
+	if t.pool != nil {
+		// Use the runtime allocator to preserve guest guard pages and reservation limits.
+		mem, err := base.MapMemory(limit)
+		if err != nil {
+			return wasm2go.NewWithWASI(wasi)
+		}
+		owned.memory = mem
+		if _, err = t.pool.ReadAt(mem[:wasm2go.InitialMemoryBytes], 0); err != nil {
+			panic(err)
+		}
+		return owned.adopt(wasi)
+	}
 	if os.Getenv("GO_PHP_NO_SHARED_IMAGE") != "" || !t.used.Swap(true) {
 		return wasm2go.NewWithWASI(wasi)
 	}
@@ -62,10 +75,14 @@ func (t *dataTemplate) newModule(wasi *base.WasiStubs, owned *mapping, limit int
 	if t.image != nil {
 		if mem, err := t.image.Memory(limit); err == nil {
 			owned.memory = mem
-			mod := wasm2go.NewWithMemory(wasi, mem, wasm2go.InitialMemoryBytes)
-			owned.cleanup = runtime.AddCleanup(mod, unmap, mem)
-			return mod
+			return owned.adopt(wasi)
 		}
 	}
 	return wasm2go.NewWithWASI(wasi)
+}
+
+func (m *mapping) adopt(wasi *base.WasiStubs) *base.Module {
+	mod := wasm2go.NewWithMemory(wasi, m.memory, wasm2go.InitialMemoryBytes)
+	m.cleanup = runtime.AddCleanup(mod, unmap, m.memory)
+	return mod
 }

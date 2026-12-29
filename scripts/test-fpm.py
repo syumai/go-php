@@ -64,7 +64,7 @@ file_put_contents(__DIR__.'/done', '1');
         for marker in ("release", "done", "busy"):
             (root / marker).unlink(missing_ok=True)
         master = subprocess.Popen([gphp, "fpm", "run", "-addr", "unix:" + str(sock),
-                                   "-pm", mode, "-max-children", "2" if mode == "dynamic" else "1",
+                                   "-pool-image", "-pm", mode, "-max-children", "2" if mode == "dynamic" else "1",
                                    "-max-requests", "2", "-process-idle-timeout", "1s", entry])
         try:
             until(sock.exists)
@@ -121,7 +121,7 @@ fastcgi_finish_request();
 echo 'hidden';
 """)
     exe = root / "worker"
-    subprocess.run([gphp, "fpm", "build", "-y", pool, "-o", exe, entry], check=True)
+    subprocess.run([gphp, "fpm", "build", "-pool-image", "-y", pool, "-o", exe, entry], check=True)
     pool.unlink()
     entry.unlink()
     master = subprocess.Popen([exe])

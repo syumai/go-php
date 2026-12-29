@@ -29,6 +29,7 @@ status=0
 if [ "$mode" = full ]; then
     if command -v cgi-fcgi >/dev/null 2>&1; then
         python3 scripts/test-fcgi.py
+        python3 scripts/test-fpm.py
     else
         echo "Skipping FastCGI checks (install cgi-fcgi)"
     fi

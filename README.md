@@ -132,7 +132,10 @@ return http.ListenAndServe("127.0.0.1:8080", handler)
 
 For [FastCGI](docs/gphp.md#fastcgi), pass the same handler to
 `net/http/fcgi.Serve` or run `gphp fcgi run examples/shop/public/index.php`
-behind Nginx on `127.0.0.1:9000`.
+behind Nginx on `127.0.0.1:9000`. The CLI supports
+[static, dynamic and ondemand worker pools](docs/gphp.md#process-management)
+and [early responses](docs/gphp.md#finish-the-response-early) with
+`fastcgi_finish_request()`.
 
 Each request gets a fresh interpreter. See the [HTTP guide](docs/library.md#serve-a-front-controller-with-nethttp)
 and [Laravel, WordPress and other examples](https://github.com/syumai/go-php-examples).

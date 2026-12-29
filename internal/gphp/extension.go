@@ -11,10 +11,12 @@ import (
 	"maps"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
+	"syscall"
 
 	"github.com/syumai/go-php/ext"
 	"github.com/syumai/go-php/internal/app"
@@ -373,6 +375,21 @@ func runExtensions(ctx context.Context, root string, spec app.Spec, args []strin
 	}
 	cmd := exec.CommandContext(ctx, exe, args...)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	if spec.FastCGI {
+		signals := make(chan os.Signal, 1)
+		signal.Notify(signals, os.Interrupt, syscall.SIGTERM, syscall.SIGQUIT, syscall.SIGUSR2)
+		defer close(signals)
+		defer signal.Stop(signals)
+		if err := cmd.Start(); err != nil {
+			return 1, err
+		}
+		go func() {
+			for sig := range signals {
+				cmd.Process.Signal(sig)
+			}
+		}()
+		return 0, cmd.Wait()
+	}
 	if err := cmd.Run(); err != nil {
 		if exit, ok := err.(*exec.ExitError); ok {
 			return exit.ExitCode(), nil

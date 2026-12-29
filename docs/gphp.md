@@ -191,11 +191,96 @@ The responder uses the same request limits, `-root`, `-readonly` and
 Send the complete request URI including its query string in `REQUEST_URI`.
 The application controls the script and document root. FastCGI parameters
 such as `SCRIPT_FILENAME` cannot select another PHP file. Serve static
-files separately. This mode does not provide PHP-FPM pool management,
-the FPM SAPI or `fastcgi_finish_request()`.
+files separately.
 
-Run `make test-fcgi` with Python 3 and `cgi-fcgi` installed (Homebrew
-`fcgi` or Debian `libfcgi-bin`) to test all three listener modes.
+### Process management
+
+`gphp fpm`, `gphp fcgi` and `gphp fastcgi` share a process manager.
+The parent owns the FastCGI listener and starts copies of the same
+executable. Each worker handles one request at a time and creates a
+fresh PHP interpreter per request. No PHP-FPM installation is needed.
+
+```sh
+gphp fpm run -pm dynamic -max-children 8 -start-servers 2 \
+  -min-spare-servers 1 -max-spare-servers 3 examples/shop/public/index.php
+```
+
+| Mode | Behavior |
+| --- | --- |
+| `ondemand` (default) | Start workers as requests arrive. Retire idle workers after `-process-idle-timeout` (10s). |
+| `static` | Keep `-max-children` processes running. |
+| `dynamic` | Start `-start-servers` (1) workers and keep between `-min-spare-servers` (1) and `-max-spare-servers` (2) idle. |
+
+All modes limit concurrency with `-max-children` (4). Requests wait when
+all workers are busy. Set `-max-requests` to recycle workers after a
+number of requests (0 disables recycling). A crashed worker is replaced
+according to the pool policy. A request interrupted before its response
+receives HTTP 502 and is never replayed.
+
+Use `-y pool.conf` for a single pool. The following example lists the
+supported [PHP-FPM directives](https://www.php.net/manual/en/install.fpm.configuration.php).
+Use a TCP address or an absolute Unix socket path for `listen`.
+
+```ini
+[shop]
+listen = 127.0.0.1:9000
+pm = dynamic
+pm.max_children = 8
+pm.start_servers = 2
+pm.min_spare_servers = 1
+pm.max_spare_servers = 3
+pm.max_requests = 500
+pm.process_idle_timeout = 10s
+request_terminate_timeout = 25s
+```
+
+```sh
+gphp fpm -y pool.conf examples/shop/public/index.php
+# Or package the settings and the PHP app
+gphp fpm build -y pool.conf -o shop examples/shop/public/index.php
+./shop -addr 127.0.0.1:9001
+```
+
+Flags after `-y` override the file. Unsupported directives and multiple
+pools are rejected. Run the parent under the intended OS account.
+Workers inherit its privileges. Send SIGUSR2 to the parent to replace
+workers after their current requests. Restart the parent to change pool
+settings. SIGTERM, SIGINT and SIGQUIT stop accepting requests and allow
+up to 30 seconds for active workers to finish.
+
+### Finish the response early
+
+In FastCGI requests, [fastcgi_finish_request()](https://www.php.net/manual/en/function.fastcgi-finish-request.php)
+sends the status, headers and buffered output and lets PHP continue.
+The first successful call returns true. Further calls return false.
+Later output and header changes are discarded.
+
+```php
+<?php
+http_response_code(202);
+echo "Accepted\n";
+if (fastcgi_finish_request()) {
+    // The client can read the response while this work runs.
+    file_put_contents(__DIR__.'/events.log', "accepted\n", FILE_APPEND);
+}
+```
+
+Use a writable source mount for this example. The worker stays busy
+until PHP shutdown. Close session locks before finishing if the next
+request needs the same session. The 30-second interpreter timeout still
+applies. An optional `-request-terminate-timeout` (default 0, disabled)
+kills the worker if the entire request, including post-response work,
+takes too long. Use a durable queue for work that must survive a restart.
+
+This is a FastCGI compatibility layer. It preserves the embedded PHP
+SAPI and uses an outer PHP output buffer to support early completion.
+Leave that buffer in place. The function is also available when passing
+`phphttp.Handler` directly to Go's `fcgi.Serve`. The Go library leaves
+process management to its caller.
+
+Run `make test-fcgi` with Python 3.8+, `pgrep` and `cgi-fcgi` installed
+(Homebrew `fcgi` or Debian `libfcgi-bin`) to test all listener and pool
+modes, early responses, worker recycling and crash recovery.
 
 ## Generating distribution notices
 

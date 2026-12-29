@@ -2,12 +2,10 @@ package app
 
 import (
 	"context"
-	"errors"
 	"flag"
 	"log"
 	"net"
 	"net/http"
-	"net/http/fcgi"
 	"os"
 	"os/signal"
 	"strings"
@@ -15,12 +13,15 @@ import (
 	"time"
 
 	php "github.com/syumai/go-php"
+	"github.com/syumai/go-php/internal/fpm"
 	"github.com/syumai/go-php/phphttp"
 )
 
 func (s *Spec) HTTPFlags(f *flag.FlagSet) {
 	addr, help := "localhost:8080", "HTTP listen address"
 	if s.FastCGI {
+		s.Pool.Flags(f)
+		f.Func("y", "load a PHP-FPM pool file", func(path string) error { return fpm.ReadPool(f, path) })
 		addr, help = "127.0.0.1:9000", "FastCGI listen address (host:port, unix:/path or stdin)"
 	}
 	if s.Addr == "" {
@@ -33,38 +34,35 @@ func (s *Spec) HTTPFlags(f *flag.FlagSet) {
 func (s Spec) serve(cfg php.Config) error {
 	handler := phphttp.Handler(cfg, s.Entry)
 	if s.FastCGI {
-		return serveFastCGI(s.Addr, handler)
+		return fpm.Worker(handler)
 	}
 	server := http.Server{Addr: s.Addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second}
 	log.Printf("serving /%s on %s", s.Entry, s.Addr)
 	return server.ListenAndServe()
 }
 
-func serveFastCGI(address string, handler http.Handler) error {
-	if address == "stdin" {
-		return fcgi.Serve(nil, handler)
+func (s Spec) serveFastCGI() error {
+	if err := s.Pool.Validate(); err != nil {
+		return err
 	}
-	network, addr := "tcp", address
-	if path, ok := strings.CutPrefix(addr, "unix:"); ok {
-		network, addr = "unix", path
+	var listener net.Listener
+	var err error
+	if s.Addr == "stdin" {
+		listener, err = net.FileListener(os.Stdin)
+	} else if path, ok := strings.CutPrefix(s.Addr, "unix:"); ok {
+		listener, err = net.Listen("unix", path)
+	} else {
+		listener, err = net.Listen("tcp", s.Addr)
 	}
-	listener, err := net.Listen(network, addr)
 	if err != nil {
 		return err
 	}
 	defer listener.Close()
-	log.Printf("serving FastCGI on %s", listener.Addr())
-	if network != "unix" {
-		return fcgi.Serve(listener, handler)
-	}
-	// Close the listener on termination so Go removes its socket file.
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	log.Printf("serving FastCGI on %s (%s, max children %d)", listener.Addr(), s.Pool.Mode, s.Pool.MaxChildren)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGQUIT)
 	defer stop()
-	cancel := context.AfterFunc(ctx, func() { listener.Close() })
-	defer cancel()
-	err = fcgi.Serve(listener, handler)
-	if ctx.Err() != nil && errors.Is(err, net.ErrClosed) {
-		return nil
-	}
-	return err
+	reload := make(chan os.Signal, 1)
+	signal.Notify(reload, syscall.SIGUSR2)
+	defer signal.Stop(reload)
+	return s.Pool.Serve(ctx, listener, reload)
 }

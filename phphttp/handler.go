@@ -18,9 +18,11 @@ import (
 	"path"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	php "github.com/syumai/go-php"
+	"github.com/syumai/go-php/internal/fpm"
 )
 
 // Options configures a PHP front controller.
@@ -48,8 +50,7 @@ func (o Options) Handler(cfg php.Config, entry string) http.Handler {
 		timeout = 30 * time.Second
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx, cancel := context.WithTimeout(r.Context(), timeout)
-		defer cancel()
+		env := fpm.Env(w, r)
 		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 2<<20))
 		if err != nil {
 			if _, ok := err.(*http.MaxBytesError); ok {
@@ -100,7 +101,7 @@ func (o Options) Handler(cfg php.Config, entry string) http.Handler {
 			"REMOTE_ADDR": remote, "SCRIPT_FILENAME": script, "SCRIPT_NAME": name, "PHP_SELF": name,
 			"DOCUMENT_ROOT": root, "SERVER_PROTOCOL": r.Proto, "CONTENT_TYPE": r.Header.Get("Content-Type"),
 		}
-		if env := fcgi.ProcessEnv(r); env != nil {
+		if env != nil {
 			// The proxy may describe the request, but never choose the script or mount.
 			for _, key := range []string{"SERVER_ADDR", "SERVER_PORT", "SERVER_NAME", "SERVER_SOFTWARE", "GATEWAY_INTERFACE", "REMOTE_USER", "AUTH_TYPE"} {
 				if v := env[key]; v != "" {
@@ -149,66 +150,132 @@ unset($body,$form,$fields);
 $_REQUEST=array_merge($_GET,$_POST);
 register_shutdown_function(static function(){gphp_response(http_response_code()?:200,headers_list());});
 require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), base64.StdEncoding.EncodeToString(body))
-		status := 200
-		headers := []string{}
-		var out, diagnostics strings.Builder
-		c := cfg
-		c.Stdout, c.Stderr = &out, &diagnostics
-		p, err := php.New(c)
-		if err != nil {
-			http.Error(w, "PHP startup failed", 500)
-			return
+		if env != nil {
+			src = finishPrelude + src
 		}
-		if o.Setup != nil {
-			if err := o.Setup(p); err != nil {
-				p.Close()
-				http.Error(w, "PHP setup failed", 500)
+		method := r.Method
+		run := func(parent context.Context, release func()) {
+			ctx, cancel := context.WithTimeout(parent, timeout)
+			defer cancel()
+			finished := false
+			status := 200
+			headers := []string{}
+			var out, diagnostics strings.Builder
+			c := cfg
+			c.Stdout, c.Stderr = &out, &diagnostics
+			p, err := php.New(c)
+			if err != nil {
+				http.Error(w, "PHP startup failed", 500)
 				return
 			}
-		}
-		err = p.Bind("gphp_response", func(_ context.Context, args []php.Value) (php.Value, error) {
-			if len(args) != 2 {
-				return php.Value{}, fmt.Errorf("invalid HTTP response")
+			if o.Setup != nil {
+				if err := o.Setup(p); err != nil {
+					p.Close()
+					http.Error(w, "PHP setup failed", 500)
+					return
+				}
 			}
-			code, err := php.As[int](args[0])
-			if err != nil {
-				return php.Value{}, err
+			err = p.Bind("gphp_response", func(_ context.Context, args []php.Value) (php.Value, error) {
+				if len(args) != 2 && (env == nil || len(args) != 3) {
+					return php.Value{}, fmt.Errorf("invalid HTTP response")
+				}
+				code, err := php.As[int](args[0])
+				if err != nil {
+					return php.Value{}, err
+				}
+				fields, err := php.As[[]string](args[1])
+				if err != nil {
+					return php.Value{}, err
+				}
+				if finished {
+					return php.ValueOf(false), nil
+				}
+				if len(args) == 3 {
+					raw, err := php.As[string](args[2])
+					if err != nil {
+						return php.Value{}, err
+					}
+					data, err := base64.StdEncoding.DecodeString(raw)
+					if err != nil || len(data) > 8<<20 || code < 200 || code > 599 {
+						return php.Value{}, fmt.Errorf("invalid FastCGI response")
+					}
+					finished = true
+					writeResponse(w, method, code, fields, string(data), "")
+					release()
+					return php.ValueOf(true), nil
+				}
+				status, headers = code, fields
+				return php.Value{}, nil
+			})
+			var res php.Result
+			if err == nil {
+				res, err = p.Eval(ctx, src)
 			}
-			fields, err := php.As[[]string](args[1])
-			if err != nil {
-				return php.Value{}, err
+			if code, ok := php.ExitCode(err); ok && code == 0 {
+				err = nil
 			}
-			status, headers = code, fields
-			return php.Value{}, nil
-		})
-		var res php.Result
-		if err == nil {
-			res, err = p.Eval(ctx, src)
-		}
-		if code, ok := php.ExitCode(err); ok && code == 0 {
-			err = nil
-		}
-		closeErr := p.Close()
-		if err != nil || closeErr != nil || res.Error != nil || status < 200 || status > 599 || len(res.Stdout)+len(res.Stderr)+out.Len()+diagnostics.Len() > 8<<20 {
-			if ctx.Err() == context.Canceled {
+			closeErr := p.Close()
+			if finished {
+				if err != nil || closeErr != nil || res.Error != nil {
+					log.Printf("PHP after FastCGI response: %v %v %v", err, closeErr, res.Error)
+				}
 				return
 			}
-			log.Printf("PHP request failed: %v %v %s%s", err, closeErr, res.Stderr, diagnostics.String())
-			http.Error(w, "PHP request failed", 500)
-			return
-		}
-		for _, h := range headers {
-			k, v, ok := strings.Cut(h, ":")
-			if ok && !strings.EqualFold(k, "Content-Length") && !strings.EqualFold(k, "Transfer-Encoding") {
-				w.Header().Add(k, strings.TrimSpace(v))
+			if err != nil || closeErr != nil || res.Error != nil || status < 200 || status > 599 || len(res.Stdout)+len(res.Stderr)+out.Len()+diagnostics.Len() > 8<<20 {
+				if ctx.Err() == context.Canceled {
+					return
+				}
+				log.Printf("PHP request failed: %v %v %s%s", err, closeErr, res.Stderr, diagnostics.String())
+				http.Error(w, "PHP request failed", 500)
+				return
 			}
+			writeResponse(w, method, status, headers, res.Stdout, out.String())
 		}
-		w.WriteHeader(status)
-		if r.Method == http.MethodHead || status == http.StatusNoContent || status == http.StatusNotModified {
-			return
-		}
-		if _, err := io.WriteString(w, res.Stdout); err == nil && out.Len() > 0 {
-			_, _ = io.WriteString(w, out.String())
+		if fcgi.ProcessEnv(r) != nil {
+			// net/http/fcgi writes END_REQUEST as soon as ServeHTTP returns.
+			parent := context.WithoutCancel(r.Context())
+			ready := make(chan struct{})
+			release := sync.OnceFunc(func() { close(ready) })
+			go func() { defer release(); run(parent, release) }()
+			<-ready
+		} else {
+			run(r.Context(), func() { fpm.Finish(w) })
 		}
 	})
 }
+
+func writeResponse(w http.ResponseWriter, method string, status int, headers []string, body, extra string) {
+	for _, h := range headers {
+		k, v, ok := strings.Cut(h, ":")
+		if ok && !strings.EqualFold(k, "Content-Length") && !strings.EqualFold(k, "Transfer-Encoding") {
+			w.Header().Add(k, strings.TrimSpace(v))
+		}
+	}
+	w.WriteHeader(status)
+	if method == http.MethodHead || status == http.StatusNoContent || status == http.StatusNotModified {
+		return
+	}
+	if _, err := io.WriteString(w, body); err == nil && len(extra) > 0 {
+		_, _ = io.WriteString(w, extra)
+	}
+}
+
+// Keep flushed chunks until PHP has chosen between normal and early completion.
+const finishPrelude = `
+function fastcgi_finish_request(): bool {
+    static $finished = false;
+    if ($finished) return false;
+    while (ob_get_level() > 1) {
+        if (!@ob_end_flush()) return false;
+    }
+    $body = ($GLOBALS['__gphp_flushed'] ?? '') . (ob_get_level() ? ob_get_clean() : '');
+    unset($GLOBALS['__gphp_flushed']);
+    $finished = gphp_response(http_response_code() ?: 200, headers_list(), base64_encode($body));
+    return $finished;
+}
+ob_start(static function($chunk, $phase) {
+    if ($phase & PHP_OUTPUT_HANDLER_CLEAN) return '';
+    $GLOBALS['__gphp_flushed'] = ($GLOBALS['__gphp_flushed'] ?? '') . $chunk;
+    return ($phase & PHP_OUTPUT_HANDLER_FINAL) ? $GLOBALS['__gphp_flushed'] : '';
+});
+`

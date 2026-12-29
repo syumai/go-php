@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/syumai/go-php/internal/app"
+	"github.com/syumai/go-php/internal/fpm"
 	"github.com/syumai/go-php/internal/mod"
 )
 
@@ -25,7 +26,8 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
   gphp test [-ext SOURCE] [-root dir] [-v] [-j N] [-c -o output] [paths...]
   gphp http run [-ext SOURCE] [-readonly] [-root dir] [-addr localhost:8080] public/index.php
   gphp http build [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
-  gphp fcgi run [-ext SOURCE] [-readonly] [-root dir] [-addr 127.0.0.1:9000] public/index.php
+  gphp fpm [run|build] [-y pool.conf] [-addr address] public/index.php
+  gphp fcgi run [-pm static|dynamic|ondemand] [-max-children N] [-max-requests N] [-ext SOURCE] [-readonly] [-root dir] [-addr 127.0.0.1:9000] public/index.php
   gphp fcgi build [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
   gphp image build [-ext pecl:name] [-http | -fcgi] [-push] -t tag script.php
   gphp get package[@version]...
@@ -64,8 +66,13 @@ func Run(ctx context.Context, args []string) (int, error) {
 			return 2, fmt.Errorf("expected image build")
 		}
 		args = args[1:]
-	case "http", "fcgi", "fastcgi":
+	case "http", "fcgi", "fastcgi", "fpm":
 		spec.FastCGI = command != "http"
+		if command == "fpm" && len(args) > 0 && args[0] != "run" && args[0] != "build" {
+			spec.HTTP = true
+			command = "run"
+			break
+		}
 		if len(args) == 0 || (args[0] != "run" && args[0] != "build") {
 			return 2, fmt.Errorf("expected %s run or %s build", command, command)
 		}
@@ -132,6 +139,11 @@ func Run(ctx context.Context, args []string) (int, error) {
 			return 2, fmt.Errorf("choose either -http or -fcgi")
 		}
 		spec.HTTP = true
+	}
+	if spec.FastCGI && command != "image" {
+		if err := spec.Pool.Validate(); err != nil {
+			return 2, err
+		}
 	}
 	args = f.Args()
 	if err := selectExtensions(&spec); err != nil {
@@ -230,7 +242,7 @@ func Run(ctx context.Context, args []string) (int, error) {
 	if spec.Test && out != "" && !compile {
 		return 2, fmt.Errorf("-o requires -c")
 	}
-	if !*noSync {
+	if !*noSync && !(spec.FastCGI && fpm.IsChild()) {
 		if status, err := mod.Sync(ctx, *root); err != nil || status != 0 {
 			return status, err
 		}

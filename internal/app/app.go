@@ -15,12 +15,14 @@ import (
 
 	php "github.com/syumai/go-php"
 	"github.com/syumai/go-php/ext"
+	"github.com/syumai/go-php/internal/fpm"
 )
 
 // Extensions is filled by the generated main package before execution.
 var Extensions []ext.Factory
 
 type Spec struct {
+	Pool           fpm.Config
 	Builtins       []string `json:"-"`
 	EvalSource     *string  `json:",omitempty"`
 	ExtensionPaths []string `json:"-"`
@@ -124,6 +126,12 @@ func (s Spec) executePHP(ctx context.Context, c php.Config, run func(*php.PHP) e
 }
 
 func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []string) (int, error) {
+	if s.FastCGI && !fpm.IsChild() {
+		if len(args) > 0 {
+			return 1, fmt.Errorf("unexpected FastCGI argument %q", args[0])
+		}
+		return 0, s.serveFastCGI()
+	}
 	c := cliConfig()
 	if s.HTTP {
 		c = php.Config{Env: os.Environ()}

@@ -15,7 +15,7 @@ gphp:
 test:
 	go test $(FLAGS) ./...
 vet:
-	go vet . ./cmd/... ./internal ./internal/app ./internal/gphp ./internal/mod ./internal/oci ./phphttp ./phpintl
+	go vet . ./cmd/... ./internal ./internal/app ./internal/fpm ./internal/gphp ./internal/mod ./internal/oci ./phphttp ./phpintl
 	go vet -unreachable=false github.com/syumai/phpwasm2go/...
 generate:
 	$(MAKE) -C "$(PHP_WASM)" generate
@@ -31,6 +31,7 @@ packagist tool-tests compatibility:
 .PHONY: test-fcgi test-gphp test-argon2 test-extensions bench bench-build bench-compare bench-wordpress
 test-fcgi: gphp
 	python3 scripts/test-fcgi.py
+	python3 scripts/test-fpm.py
 test-gphp test-argon2: gphp
 	sh scripts/$@.sh
 test-extensions: gphp

@@ -25,7 +25,9 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
   gphp test [-ext SOURCE] [-root dir] [-v] [-j N] [-c -o output] [paths...]
   gphp http run [-ext SOURCE] [-readonly] [-root dir] [-addr localhost:8080] public/index.php
   gphp http build [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
-  gphp image build [-ext pecl:name] [-http] [-push] -t tag script.php
+  gphp fcgi run [-ext SOURCE] [-readonly] [-root dir] [-addr 127.0.0.1:9000] public/index.php
+  gphp fcgi build [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
+  gphp image build [-ext pecl:name] [-http | -fcgi] [-push] -t tag script.php
   gphp get package[@version]...
   gphp mod tidy | download [--locked] [--no-dev] [--composer]
   gphp clean -modcache
@@ -62,9 +64,10 @@ func Run(ctx context.Context, args []string) (int, error) {
 			return 2, fmt.Errorf("expected image build")
 		}
 		args = args[1:]
-	case "http":
+	case "http", "fcgi", "fastcgi":
+		spec.FastCGI = command != "http"
 		if len(args) == 0 || (args[0] != "run" && args[0] != "build") {
-			return 2, fmt.Errorf("expected http run or http build")
+			return 2, fmt.Errorf("expected %s run or %s build", command, command)
 		}
 		spec.HTTP = true
 		command, args = args[0], args[1:]
@@ -98,6 +101,7 @@ func Run(ctx context.Context, args []string) (int, error) {
 		f.StringVar(&tag, "t", "", "Docker image tag")
 		f.BoolVar(&push, "push", false, "push the built image")
 		f.BoolVar(&spec.HTTP, "http", false, "package an HTTP server")
+		f.BoolVar(&spec.FastCGI, "fcgi", false, "package a FastCGI responder")
 	}
 	if !spec.HTTP && command != "image" {
 		f.BoolVar(&spec.Collation, "collation", false, "deprecated, ICU collation is always available")
@@ -122,6 +126,12 @@ func Run(ctx context.Context, args []string) (int, error) {
 			return 0, nil
 		}
 		return 2, err
+	}
+	if command == "image" && spec.FastCGI {
+		if spec.HTTP {
+			return 2, fmt.Errorf("choose either -http or -fcgi")
+		}
+		spec.HTTP = true
 	}
 	args = f.Args()
 	if err := selectExtensions(&spec); err != nil {
@@ -226,7 +236,9 @@ func Run(ctx context.Context, args []string) (int, error) {
 		}
 	}
 	if command == "image" {
-		if spec.HTTP {
+		if spec.FastCGI {
+			spec.Addr = ":9000"
+		} else if spec.HTTP {
 			spec.Addr = ":8080"
 		}
 		return 0, imageBuild(*root, tag, push, spec)

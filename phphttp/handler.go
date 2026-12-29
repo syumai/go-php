@@ -13,6 +13,7 @@ import (
 	"mime/multipart"
 	"net"
 	"net/http"
+	"net/http/fcgi"
 	"net/url"
 	"path"
 	"strconv"
@@ -92,12 +93,31 @@ func (o Options) Handler(cfg php.Config, entry string) http.Handler {
 		if name, p, err := net.SplitHostPort(host); err == nil {
 			host, port = name, p
 		}
-		remote, _, _ := net.SplitHostPort(r.RemoteAddr)
+		remote, remotePort, _ := net.SplitHostPort(r.RemoteAddr)
 		server := map[string]string{
 			"REQUEST_METHOD": r.Method, "REQUEST_URI": r.URL.RequestURI(), "QUERY_STRING": r.URL.RawQuery,
 			"HTTP_HOST": r.Host, "SERVER_NAME": host, "SERVER_PORT": port, "REQUEST_SCHEME": scheme,
 			"REMOTE_ADDR": remote, "SCRIPT_FILENAME": script, "SCRIPT_NAME": name, "PHP_SELF": name,
 			"DOCUMENT_ROOT": root, "SERVER_PROTOCOL": r.Proto, "CONTENT_TYPE": r.Header.Get("Content-Type"),
+		}
+		if env := fcgi.ProcessEnv(r); env != nil {
+			// The proxy may describe the request, but never choose the script or mount.
+			for _, key := range []string{"SERVER_ADDR", "SERVER_PORT", "SERVER_NAME", "SERVER_SOFTWARE", "GATEWAY_INTERFACE", "REMOTE_USER", "AUTH_TYPE"} {
+				if v := env[key]; v != "" {
+					server[key] = v
+				}
+			}
+			if r.Host == "" {
+				server["HTTP_HOST"] = server["SERVER_NAME"]
+			}
+			server["REMOTE_PORT"] = remotePort
+			if r.TLS == nil && env["REQUEST_SCHEME"] == "https" {
+				server["REQUEST_SCHEME"] = "https"
+				server["HTTPS"] = "on"
+				if env["SERVER_PORT"] == "" {
+					server["SERVER_PORT"] = "443"
+				}
+			}
 		}
 		if r.TLS != nil {
 			server["HTTPS"] = "on"
@@ -184,6 +204,9 @@ require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), 
 			}
 		}
 		w.WriteHeader(status)
+		if r.Method == http.MethodHead || status == http.StatusNoContent || status == http.StatusNotModified {
+			return
+		}
 		if _, err := io.WriteString(w, res.Stdout); err == nil && out.Len() > 0 {
 			_, _ = io.WriteString(w, out.String())
 		}

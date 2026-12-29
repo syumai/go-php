@@ -150,6 +150,53 @@ separately. Multipart file parsing and response streaming are unsupported.
 Image builds use Docker and a non-root scratch image for Linux amd64 or arm64.
 Use -push to publish to a registry.
 
+## FastCGI
+
+Run a fixed PHP front controller behind Nginx. Both `fcgi` and
+`fastcgi` select the FastCGI responder. The default listener is
+`127.0.0.1:9000`. Keep it private to the web server.
+
+```sh
+gphp fcgi run -readonly examples/shop/public/index.php
+```
+
+Add this location to an Nginx server block and request `/?name=Ada`
+through Nginx. The application returns `Hello, Ada!`.
+
+```nginx
+location / {
+    include fastcgi_params;
+    fastcgi_pass 127.0.0.1:9000;
+}
+```
+
+Stop the development worker before starting the executable on the same
+port. Use one of the following listener configurations.
+
+```sh
+gphp fcgi build -o worker examples/shop/public/index.php
+./worker -addr 127.0.0.1:9000
+# Or use a socket in a directory accessible to the proxy
+./worker -addr unix:/run/gphp/app.sock
+```
+
+For the Unix socket, set `fastcgi_pass unix:/run/gphp/app.sock;`.
+A process manager that passes a listening socket on file descriptor 0
+can start `./worker -addr stdin`. To build a container listening on
+port 9000, use `gphp image build -fcgi -t shop:local examples/shop/public/index.php`.
+Connect it to the proxy's private container network.
+
+The responder uses the same request limits, `-root`, `-readonly` and
+`-ext` options as the HTTP server. Each request gets a fresh interpreter.
+Send the complete request URI including its query string in `REQUEST_URI`.
+The application controls the script and document root. FastCGI parameters
+such as `SCRIPT_FILENAME` cannot select another PHP file. Serve static
+files separately. This mode does not provide PHP-FPM pool management,
+the FPM SAPI or `fastcgi_finish_request()`.
+
+Run `make test-fcgi` with Python 3 and `cgi-fcgi` installed (Homebrew
+`fcgi` or Debian `libfcgi-bin`) to test all three listener modes.
+
 ## Generating distribution notices
 
 Run these commands from the go-php checkout with `gphp` on your PATH.

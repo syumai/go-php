@@ -26,11 +26,11 @@ type Spec struct {
 	ExtensionPaths []string `json:"-"`
 	DiskRoot       string   `json:",omitempty"`
 
-	Entry                                    string
-	HTTP, Test, Verbose, ReadOnly, Collation bool
-	Addr                                     string
-	Jobs                                     int
-	Tests                                    []string
+	Entry                                             string
+	HTTP, FastCGI, Test, Verbose, ReadOnly, Collation bool
+	Addr                                              string
+	Jobs                                              int
+	Tests                                             []string
 }
 
 func (s Spec) HasExtensions() bool { return len(s.ExtensionPaths)+len(s.Builtins) > 0 }

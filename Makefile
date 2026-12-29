@@ -28,7 +28,9 @@ packagist tool-tests compatibility:
 	python3 -m unittest discover -s compatibility
 	./compatibility/run.sh $@
 
-.PHONY: test-gphp test-argon2 test-extensions bench bench-build bench-compare bench-wordpress
+.PHONY: test-fcgi test-gphp test-argon2 test-extensions bench bench-build bench-compare bench-wordpress
+test-fcgi: gphp
+	python3 scripts/test-fcgi.py
 test-gphp test-argon2: gphp
 	sh scripts/$@.sh
 test-extensions: gphp

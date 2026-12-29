@@ -27,6 +27,11 @@ go build -o "$GPHP" ./cmd/gphp
 cat "$report/versions.txt"
 status=0
 if [ "$mode" = full ]; then
+    if command -v cgi-fcgi >/dev/null 2>&1; then
+        python3 scripts/test-fcgi.py
+    else
+        echo "Skipping FastCGI checks (install cgi-fcgi)"
+    fi
     sh scripts/test-ext.sh
     sh scripts/test-native-packages.sh
     sh scripts/test-pecl.sh

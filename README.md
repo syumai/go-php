@@ -68,7 +68,7 @@ tests and 2,309 composer/semver tests on PHP CLI and gphp. Run
   load native PHP extensions at runtime.
 - **Go and PHP calls.** Invoke named functions and static methods with
   `Call` and expose Go callbacks to PHP with `Bind`.
-- **HTTP applications.** [phphttp](phphttp) serves front controllers with
+- **HTTP and FastCGI applications.** [phphttp](phphttp) serves front controllers with
   `net/http`. Keep PHP files, templates and vendor/ in their usual locations.
 - **Independent interpreters.** State persists across evaluations on one
   interpreter. Create separate interpreters for concurrent requests and
@@ -129,6 +129,10 @@ for file execution, error handling, callbacks and extension examples.
 handler := phphttp.Handler(php.Config{Root: "examples/shop"}, "public/index.php")
 return http.ListenAndServe("127.0.0.1:8080", handler)
 ```
+
+For [FastCGI](docs/gphp.md#fastcgi), pass the same handler to
+`net/http/fcgi.Serve` or run `gphp fcgi run examples/shop/public/index.php`
+behind Nginx on `127.0.0.1:9000`.
 
 Each request gets a fresh interpreter. See the [HTTP guide](docs/library.md#serve-a-front-controller-with-nethttp)
 and [Laravel, WordPress and other examples](https://github.com/syumai/go-php-examples).

@@ -55,3 +55,11 @@ func TestChildSelection(t *testing.T) {
 		t.Fatal("ran filtered test")
 	}
 }
+
+func TestUnexecutedPHPUnit(t *testing.T) {
+	files := fstest.MapFS{"ExampleTest.php": {Data: []byte(`<?php namespace PHPUnit\Framework; class TestCase{} class ExampleTest extends TestCase {function testFail(){throw new \Exception;}}`)}}
+	s := Spec{Test: true}
+	if code, err := s.testScript(t.Context(), php.Config{FS: files}, "ExampleTest.php"); code == 0 || err == nil || !strings.Contains(err.Error(), "-phpunit") {
+		t.Fatal(code, err)
+	}
+}

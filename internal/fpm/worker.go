@@ -110,8 +110,16 @@ type job struct {
 	reply chan response
 }
 
-func responder(ctx context.Context, jobs chan<- job) http.Handler {
+func responder(ctx context.Context, jobs chan<- job, workers int) http.Handler {
+	admission := make(chan struct{}, workers*2)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case admission <- struct{}{}:
+			defer func() { <-admission }()
+		default:
+			http.Error(w, "FastCGI queue full", 503)
+			return
+		}
 		data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 2<<20))
 		if err != nil {
 			var tooBig *http.MaxBytesError

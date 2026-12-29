@@ -39,11 +39,11 @@ type Spec struct {
 	Workers       int
 	Pool          fpm.Config
 
-	Test, Verbose, Isolate bool
-	Jobs                   int
-	TestPattern            string
-	TestTimeout            time.Duration
-	Tests                  []string
+	Test, Verbose, Isolate, PHPUnit, JSON bool
+	Jobs                                  int
+	TestPattern                           string
+	TestTimeout                           time.Duration
+	Tests                                 []string
 }
 
 func (s *Spec) MemoryFlag(f *flag.FlagSet) {
@@ -188,6 +188,13 @@ func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []stri
 		}
 		c.Image = image
 	} else {
+		if files != nil && (s.HTTP || s.Test && !s.Isolate && len(s.Tests) > 1) {
+			packed, err := internal.PreparePacked(ctx, files)
+			if err != nil {
+				return 1, err
+			}
+			files = packed
+		}
 		c.Root, c.FS = root, files
 	}
 	switch {
@@ -196,7 +203,10 @@ func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []stri
 			return 1, fmt.Errorf("unexpected HTTP argument %q", args[0])
 		}
 		return 0, s.serve(c)
-	case s.Test && !s.Isolate:
+	case s.Test:
+		if s.Isolate {
+			return s.testScript(ctx, c, s.Entry)
+		}
 		return s.runTests(ctx, c)
 	default:
 		return s.executePHP(ctx, c, func(p *php.PHP) error { return p.RunFile(ctx, s.Entry, args) })

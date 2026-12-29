@@ -3,6 +3,7 @@ package phphttp
 import (
 	"bytes"
 	"context"
+	"io"
 	"mime/multipart"
 	"net/http/httptest"
 	"strings"
@@ -171,5 +172,37 @@ func TestWorkerLimit(t *testing.T) {
 	request(t.Context())
 	if body := <-done; body != "ok" {
 		t.Fatal(body)
+	}
+}
+
+func TestQueueOverflow(t *testing.T) {
+	h := (Options{Workers: 1}).Handler(php.Config{FS: fstest.MapFS{"index.php": {Data: []byte("ok")}}}, "index.php")
+	done := make(chan int, 2)
+	writers := make([]*io.PipeWriter, 2)
+	for i := range writers {
+		reader, w := io.Pipe()
+		writers[i] = w
+		go func() {
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, httptest.NewRequest("POST", "/", reader))
+			done <- rec.Code
+		}()
+		// A successful write proves admission before the next upload starts.
+		if _, err := w.Write([]byte("x")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
+	if rec.Code != 503 {
+		t.Error(rec.Code)
+	}
+	for _, w := range writers {
+		w.Close()
+	}
+	for range writers {
+		if code := <-done; code != 200 {
+			t.Fatal(code)
+		}
 	}
 }

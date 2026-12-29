@@ -23,7 +23,7 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
   gphp run [-ext SOURCE] [-f file | -r code | -] [args...]
   gphp run [-ext SOURCE] -l file.php | -m | -v
   gphp build [-ext SOURCE] [-root dir] [-o output] script.php
-  gphp test [-ext SOURCE] [-root dir] [-v] [-j N] [-run regex] [-isolate] [-readonly] [-timeout duration] [-c -o output] [paths...]
+  gphp test [-ext SOURCE] [-root dir] [-v] [-j N] [-phpunit] [-json] [-run regex] [-isolate] [-readonly] [-timeout duration] [-c -o output] [paths...]
   gphp http run [-workers N] [-ext SOURCE] [-readonly] [-root dir] [-addr localhost:8080] public/index.php
   gphp http build [-workers N] [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
   gphp fpm [run|build] [-y pool.conf] [-addr address] public/index.php

@@ -70,7 +70,7 @@ func (c Config) Serve(ctx context.Context, l net.Listener, reload <-chan os.Sign
 	jobs := make(chan job)
 	events := make(chan event)
 	stopped := make(chan error, 1)
-	go func() { stopped <- fcgi.Serve(l, responder(ctx, jobs)) }()
+	go func() { stopped <- fcgi.Serve(l, responder(ctx, jobs, c.MaxChildren)) }()
 	workers := map[*child]*state{}
 	var failure error
 	var deadline <-chan time.Time

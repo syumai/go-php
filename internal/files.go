@@ -30,6 +30,9 @@ func (o RequestOptions) mount(ctx context.Context) (base.FS, error) {
 	if o.Root != "" {
 		return base.HostFS(o.Root)
 	}
+	if p, ok := o.FS.(*Packed); ok {
+		return p.mount(ctx)
+	}
 	mem := base.NewMemFS()
 	if o.FS == nil {
 		return mem, nil

@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"io/fs"
@@ -20,6 +21,8 @@ func (s *Spec) TestFlags(f *flag.FlagSet) {
 	if s.Jobs == 0 {
 		s.Jobs = 1
 	}
+	f.BoolVar(&s.JSON, "json", s.JSON, "emit one JSON result per test")
+	f.BoolVar(&s.PHPUnit, "phpunit", s.PHPUnit, "execute each selected path with vendor/bin/phpunit")
 	f.BoolVar(&s.Isolate, "isolate", s.Isolate, "run each test in a separate process")
 	f.BoolVar(&s.ReadOnly, "readonly", s.ReadOnly, "share one read-only application snapshot")
 	f.StringVar(&s.TestPattern, "run", s.TestPattern, "run tests whose relative paths match the regular expression")
@@ -138,7 +141,36 @@ func (w *testOutput) String() string {
 	return w.buf.String()
 }
 
+func (s Spec) testScript(ctx context.Context, c php.Config, name string) (int, error) {
+	return s.executePHP(ctx, c, func(p *php.PHP) error {
+		if s.PHPUnit {
+			return p.RunFile(ctx, "vendor/bin/phpunit", []string{name})
+		}
+		if err := p.RunFile(ctx, name, nil); err != nil {
+			return err
+		}
+		// Inspect actual inheritance, including imported aliases and indirect subclasses.
+		result, err := p.Eval(ctx, `(static function(){
+ if (!class_exists('PHPUnit\Framework\TestCase',false)) return;
+ foreach(get_declared_classes() as $class){
+ if(is_subclass_of($class,'PHPUnit\Framework\TestCase') && (new ReflectionClass($class))->getFileName() === realpath($_SERVER['SCRIPT_FILENAME'])) {echo $class;break;}
+ }
+ })();`)
+		if err != nil {
+			return err
+		}
+		if result.Error != nil {
+			return result.Error
+		}
+		if result.Stdout != "" {
+			return fmt.Errorf("%s declares PHPUnit class %s, use gphp test -phpunit or gphp run vendor/bin/phpunit", name, result.Stdout)
+		}
+		return nil
+	})
+}
+
 type outcome struct {
+	elapsed        time.Duration
 	stdout, stderr testOutput
 	code           int
 	err            error
@@ -151,12 +183,17 @@ func (s Spec) runTest(ctx context.Context, c php.Config, name string) *outcome {
 		defer cancel()
 	}
 	out := new(outcome)
+	start := time.Now()
+	defer func() { out.elapsed = time.Since(start) }()
 	if s.Isolate {
 		out.err = runTestProcess(ctx, name, out)
+		if e, ok := out.err.(*exec.ExitError); ok {
+			out.code = e.ExitCode()
+		}
 		return out
 	}
 	c.Stdout, c.Stderr = &out.stdout, &out.stderr
-	out.code, out.err = s.executePHP(ctx, c, func(p *php.PHP) error { return p.RunFile(ctx, name, nil) })
+	out.code, out.err = s.testScript(ctx, c, name)
 	return out
 }
 
@@ -184,6 +221,20 @@ func (s Spec) runTests(ctx context.Context, cfg php.Config) (int, error) {
 			failed++
 			status = "FAIL"
 		}
+		if s.JSON {
+			record := map[string]any{"path": name, "status": status, "elapsed_ns": v.elapsed, "exit_code": v.code}
+			if v.err != nil {
+				record["error"] = v.err.Error()
+			}
+			if s.Verbose || status == "FAIL" {
+				record["stdout"] = v.stdout.String()
+				record["stderr"] = v.stderr.String()
+			}
+			if err := json.NewEncoder(os.Stdout).Encode(record); err != nil {
+				return 1, err
+			}
+			continue
+		}
 		fmt.Println(status, name)
 		if v.err != nil {
 			fmt.Fprintln(os.Stderr, v.err)
@@ -193,7 +244,9 @@ func (s Spec) runTests(ctx context.Context, cfg php.Config) (int, error) {
 			fmt.Fprint(os.Stderr, v.stderr.String())
 		}
 	}
-	fmt.Printf("%d tests, %d failed\n", len(tests), failed)
+	if !s.JSON {
+		fmt.Printf("%d tests, %d failed\n", len(tests), failed)
+	}
 	if failed != 0 {
 		return 1, nil
 	}

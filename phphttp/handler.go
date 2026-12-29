@@ -51,9 +51,10 @@ func (o Options) Handler(cfg php.Config, entry string) http.Handler {
 	if timeout <= 0 {
 		timeout = 30 * time.Second
 	}
-	var slots chan struct{}
+	var slots, admission chan struct{}
 	if o.Workers > 0 {
 		slots = make(chan struct{}, o.Workers)
+		admission = make(chan struct{}, o.Workers*2)
 	}
 	script := path.Join("/", entry)
 	root := path.Dir(script)
@@ -62,6 +63,15 @@ func (o Options) Handler(cfg php.Config, entry string) http.Handler {
 	}
 	name := strings.TrimPrefix(script, strings.TrimSuffix(root, "/"))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if admission != nil {
+			select {
+			case admission <- struct{}{}:
+				defer func() { <-admission }()
+			default:
+				http.Error(w, "PHP queue full", 503)
+				return
+			}
+		}
 		env := fpm.Env(w, r)
 		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 2<<20))
 		if err != nil {
@@ -161,10 +171,18 @@ func (o Options) Handler(cfg php.Config, entry string) http.Handler {
 			}
 		}
 		data, _ := json.Marshal([]any{server, cookies, form, fields})
+		bodyExpr := "''"
+		if len(body) > 0 {
+			if cfg.Stdin == nil {
+				bodyExpr = "file_get_contents('php://stdin')"
+			} else {
+				bodyExpr = "base64_decode('" + base64.StdEncoding.EncodeToString(body) + "')"
+			}
+		}
 		src := fmt.Sprintf(`
 [$_SERVER,$_COOKIE,$form,$fields]=json_decode(base64_decode('%s'),true);
 $_COOKIE=(array)$_COOKIE;
-$body=base64_decode('%s');
+$body=%s;
 if (!gphp_request_body($body)) throw new RuntimeException('Cannot initialize request body');
 parse_str($_SERVER['QUERY_STRING'],$_GET);
 $_POST=[];
@@ -172,7 +190,7 @@ if ($form || $fields !== "") parse_str($form ? $body : $fields,$_POST);
 unset($body,$form,$fields);
 $_REQUEST=array_merge($_GET,$_POST);
 register_shutdown_function(static function(){gphp_response(http_response_code()?:200,headers_list());});
-require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), base64.StdEncoding.EncodeToString(body))
+require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), bodyExpr)
 		if env != nil {
 			src = finishPrelude + src
 		}
@@ -185,6 +203,9 @@ require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), 
 			headers := []string{}
 			var out, diagnostics strings.Builder
 			c := cfg
+			if c.Stdin == nil && len(body) > 0 {
+				c.Stdin = bytes.NewReader(body)
+			}
 			c.Stdout, c.Stderr = &out, &diagnostics
 			p, err := php.New(c)
 			if err != nil {

@@ -191,3 +191,48 @@ done
 ```
 
 The time command above uses macOS flags and reports maximum RSS in bytes.
+
+## FPM and packaging
+
+These development measurements used an Apple M2 Pro, macOS arm64,
+Go 1.27.5 and PHP 8.6.1. Each row is one local run with other work
+on the host. Run `make gphp`, then `python3 scripts/bench-fpm.py`
+with and without `-pool-image`. Install cgi-fcgi first.
+
+| Static workers | Pool image | First batch ms | Second ms | Warm median ms | Warm p95 ms | Summed RSS MiB |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | off | 193.95 | 46.91 | 33.42 | 41.15 | 117.4 |
+| 1 | on | 38.31 | 27.39 | 28.48 | 29.64 | 188.9 |
+| 4 | off | 168.42 | 95.49 | 34.01 | 67.41 | 339.0 |
+| 4 | on | 37.09 | 35.41 | 33.28 | 34.48 | 287.7 |
+| 8 | off | 373.70 | 288.26 | 49.55 | 81.37 | 411.0 |
+| 8 | on | 47.51 | 43.57 | 42.80 | 44.72 | 414.9 |
+
+Timing starts after the children appear. Parent image creation is excluded.
+Each batch launches one client per worker and waits for all replies.
+PHP sleeps for 10 ms. Scheduling can reuse workers. Warm statistics cover
+the last 30 of 32 batches. RSS sums the parent and children after the run
+and can count shared pages multiple times.
+
+The pool option writes one 74,448,896-byte temporary file per master
+and reads it into private memory per request. Default workers can each
+create a private backing file on their second start and use copy-on-write
+mappings thereafter. Actual disk blocks depend on the filesystem.
+The first batch was faster with the pool option. RSS varied by worker
+count, so the option remains off by default.
+
+Run `python3 scripts/bench-package.py` to package examples/shop twice
+using an initially empty Go build cache. The module cache stays populated.
+The script checks the executable's response and records the child process
+RSS high-water mark. Concurrent compiler memory can exceed this number.
+
+| Go build cache | Wall seconds | Max RSS bytes | ZIP bytes | Binary bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Cold | 17.902 | 670908416 | 1085 | 76130754 |
+| Warm | 0.172 | 40108032 | 1085 | 76130754 |
+
+In a separate Laravel project, `gphp build -no-sync -list` took 2.69 s
+with a cold vendor archive and 0.77 s and 0.76 s after entry script edits.
+This includes reading and hashing dependencies and assembling the ZIP.
+It excludes the Go compiler and linker. The full compatibility job records
+the shop measurements so later revisions can be compared independently.

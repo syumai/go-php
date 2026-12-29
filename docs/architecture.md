@@ -71,7 +71,7 @@ scripts. Review the archive inputs before distributing a binary.
 pins the runtime, embeds the ZIP, and invokes Go with workspace discovery
 disabled. [Image builds](../internal/gphp/image.go) send a Linux binary,
 distribution notices and a scratch Dockerfile to Docker. The target is
-one architecture per invocation.
+selected per binary. Docker can combine both Linux architectures in one tag.
 
 ## Interpreter lifetime and isolation
 
@@ -85,8 +85,9 @@ each creation. No application variables, request randomness, streams or
 native handles are restored. The caller must close each interpreter.
 
 The [application snapshot](../internal/image.go) is independent of this
-optimization. It freezes files. A writable FS instead imports the entire
-tree during each mount. A disk Root exposes persistent host writes.
+optimization. It freezes files. Repeated writable ZIP mounts use a
+[private overlay](../internal/overlay.go) with shared initial bytes.
+Each mount owns its directory metadata and copies files on write. A disk Root exposes persistent host writes.
 The CLI inherits environment variables and streams. Review the
 [host capabilities](library.md#status-and-limits) before running code.
 
@@ -95,7 +96,7 @@ The CLI inherits environment variables and streams. Review the
 [Selection](../internal/gphp/builtin.go) separates guest modules from
 trusted native inputs. The [builder](../internal/gphp/extension.go) emits
 an explicit list of factories in the generated program. A disk run with
-extensions builds a temporary executable with a disk root. A packaged
+extensions reuses a cached runner with per-launch configuration. A packaged
 build embeds the application. Native artifacts carry an ABI and target.
 The [SDK](../ext/README.md) translates guest offsets for the duration of
 a call. Both link and load execute C with host privileges. A shared
@@ -110,11 +111,12 @@ library can hold process-global state even across fresh PHP requests.
   PHPUnit suites should use their runner to execute assertions.
 - [HTTP](../phphttp/handler.go) reads the bounded body, waits for a slot,
   runs PHP and releases the slot before writing a normal buffered response.
-  The limit applies to interpreters. Queued requests still hold their bodies.
+  Admission also bounds queued bodies. Streaming retains a slot during writes.
 - [FPM](../internal/fpm/pool.go) owns the listener and supervises OS
   processes. A [child](../internal/fpm/worker.go) runs one job at a time.
   Early response completion and availability for another job are separate
-  events. Each process owns its own static data image and application mount.
+  events. Workers own their application mounts. The optional
+  [pool image](../internal/poolimage.go) shares one read-only file.
 
 Reproduce the command and transport checks with `make test test-gphp test-fcgi`.
 See the [compatibility suite](../compatibility/README.md) for package,

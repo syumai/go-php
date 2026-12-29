@@ -54,7 +54,7 @@ Builds use the Go toolchain and the installed gphp module version. From a
 checkout, use `make gphp` or set GPHP_MODULE_DIR to the checkout's absolute path.
 The executable embeds a compressed project tree including vendor/, templates
 and assets. It needs no PHP, Composer, Go or source directory at runtime.
-Each request expands the archive into a fresh writable memory filesystem.
+Repeated requests share decompressed content with private writable file trees.
 Use disk mode for persistent writes.
 For a read-only HTTP application, use `gphp http build -readonly` or
 `gphp http run -readonly`. This snapshots files once at server startup.
@@ -80,6 +80,32 @@ in source form and in a standalone test binary. Run `make packagist` to
 check both with the current gphp source. `make compatibility` also compares
 selected upstream suites and CLI tools with native PHP.
 See [test scope and regression checks](../compatibility/README.md).
+
+## Inspect and package a project
+
+```sh
+gphp run -plan public/index.php
+gphp build -no-dev -list public/index.php
+gphp build -no-dev -o app public/index.php
+gphp toolchain
+```
+
+Use `-plan` with run, test, build or image build to read the locked
+dependency and extension inventory without installing. Use `build -list`
+to inspect entries, sizes and exclusions after dependency preparation.
+Both build and image build support `-no-dev` in a temporary staging tree
+with a production vendor directory. Keep composer.lock in the project.
+The packer hashes the selected vendor files to reuse compressed entries.
+
+Concurrent automatic installs lock the project directory. A managed
+install records Composer inputs. After changing them, review local edits
+and run `gphp mod download --locked` or use `-no-sync` to keep the tree.
+Older or unmanaged trees lack this check.
+
+Use GOTOOLCHAIN and CC to select the Go toolchain and C compiler.
+Native builds probe the host ABI even on cache hits. Pinned recipes
+cache compiled objects. Local C sources always compile again. Clear
+the cache after system header changes.
 
 ## Composer and tests
 
@@ -117,8 +143,9 @@ pinned PHAR with scripts and plugins disabled. The same ZIP restrictions apply.
 SHA-256-pinned Composer 2.11.4 PHAR under gphp to update the manifest and
 lockfile, then use the locked installer. Only the resolver has a Go binding
 for public Packagist metadata. Private repositories and VCS checkouts
-require a separate package manager. `gphp clean -modcache` removes only
-gphp's Composer and extension source caches. PECL and PIE downloads are
+require a separate package manager. `gphp clean -modcache` clears
+downloads, extracted distributions, compressed vendor entries, native
+artifacts and generated runners. PECL and PIE downloads are
 checked against their pinned SHA-256 on every use. Both `name@version` and Composer-style `name:version` are accepted.
 
 ```sh
@@ -130,7 +157,7 @@ gphp test -root examples/shop -c -o shop.test
 ```
 
 Test paths are relative to -root (default current directory). Pass scripts
-explicitly or discover `*Test.php`, `*.test.php` and `test_*.php` in tests/.
+explicitly or discover `*Test.php`, `*.test.php` `test_*.php` and `*.phpt` in tests/.
 Use `-run` with a Go regular expression on relative paths. An empty selection
 fails. A compiled suite accepts a new filter at launch. Use `-timeout` for
 a cooperative deadline per script (default unlimited). With `-readonly`,
@@ -146,9 +173,16 @@ you use `-readonly`. This mode does not restrict native code permissions.
 Both modes retain up to 8 MiB per output stream per test and mark truncated
 output when displayed.
 
-Each file runs as a standalone script. A nonzero exit fails the test.
-For a framework runner, use its PHP entry point, e.g. `gphp run vendor/bin/phpunit`
-if its required extensions are available.
+A nonzero script exit fails the test. Use `gphp test -phpunit tests` to
+invoke vendor/bin/phpunit per selected PHP file or `gphp run vendor/bin/phpunit`
+for one suite. Standalone mode checks for PHPUnit subclasses on normal
+return. A script that exits early can bypass this check.
+
+Self-contained PHPT files require TEST, FILE and EXPECT. EXTENSIONS and
+SKIPIF can mark skips. Other sections fail explicitly. FILE runs through
+eval, so fixtures relying on the original file path can behave differently.
+Use `-json` for one JSON record per file. Failed tests include captured
+output. Add `-v` to include output for passing tests too.
 
 ## HTTP and container builds
 
@@ -170,17 +204,41 @@ Use `-workers N` on `http run`, `http build`, the resulting server, or
 `image build -http` to limit simultaneous interpreters. Zero uses the
 server's GOMAXPROCS. Each request still starts fresh. The handler reads
 the upload before taking a slot and releases it before sending a buffered
-response. Queued uploads can consume additional memory. Use `-readonly`
+response. Admission covers twice the worker count including active
+requests and uploads. Excess requests receive HTTP 503. Use `-readonly`
 with HTTP and FastCGI images to share files within each process.
 
 The experimental HTTP server routes every request to the front controller.
 It maps query strings, URL-encoded forms (up to 2 MiB), cookies and request
 headers to PHP and returns status, headers and output. Serve static files
-separately. Multipart file parsing and response streaming are unsupported.
-Image builds use Docker and a non-root scratch image for Linux amd64 or arm64.
-Use -push to publish to a registry.
+separately. Multipart requests accept up to 20 files within the same
+2 MiB body limit. Use scalar or flat array fields such as `photos[]`.
+Read the guest temporary path from `$_FILES` during the request. Nested
+fields and SAPI registration for is_uploaded_file and move_uploaded_file
+are unavailable.
+
+Use `http run -stream` or `http build -stream` for synchronous HTTP output
+in 16 KiB chunks or on ob_flush(). Slow clients hold a worker. Late
+failures are logged once headers have been sent. With `http run -readonly`,
+SIGHUP reloads a snapshot after checking entry script syntax. A failed
+reload leaves the old application active. Includes are checked at execution.
+
+Docker builds use non-root scratch images. The builder checks each Linux
+executable for dynamic dependencies. A multi-platform tag needs a Docker
+builder and image store with multi-platform support. Add `-push` to publish.
+
+```sh
+gphp image build -platform linux/amd64,linux/arm64 -t shop:local examples/shop/public/index.php
+gphp image build -tarball shop.tar -t shop:single examples/shop/public/index.php
+docker load -i shop.tar
+```
 
 ## FastCGI
+
+Use `gphp fpm -pool-image -pm static -max-children 4 public/index.php`
+to create one read-only data file before starting children. Workers copy
+it into private memory on each request. This shifts work to the master
+at startup and may increase RSS. See [measurements](benchmarks.md#fpm-and-packaging).
 
 Run a fixed PHP front controller behind Nginx. Both `fcgi` and
 `fastcgi` select the FastCGI responder. The default listener is
@@ -399,7 +457,7 @@ some incremental decoding and large integer inputs.
 
 Redis server connections, network commands and Redis-backed session
 storage are unavailable. The profile uses an igbinary release candidate.
-The bundled profile is limited to the pinned modules. For UUID and LZF
+The bundled profile is limited to the pinned modules. For Base58, UUID and LZF
 use the [native PECL and PIE build](../ext#pecl-and-pie-packages).
 Use the build machine's Go module cache for notices. The default release
 attestation does not cover this prerelease.

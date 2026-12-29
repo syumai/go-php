@@ -179,7 +179,7 @@ Use `gphp ext list` to see available versions and where the code runs.
 Select individual extensions with `-ext` and repeat the flag to combine
 them. The [built-in modules](docs/gphp.md#pecl-extensions) run inside the
 WASI interpreter. The [native SDK](ext#pecl-and-pie-packages) builds
-UUID and LZF for the host with `link` or `load`. Both native modes run
+Base58, UUID and LZF for the host with `link` or `load`. Both native modes run
 with host privileges.
 
 ```sh

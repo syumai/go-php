@@ -103,7 +103,9 @@ The script sees `/wp-admin/index.php` as SCRIPT_NAME. Use Options.Setup
 to bind request-local Go functions before execution.
 
 The handler forwards query strings, URL-encoded forms, multipart text
-fields, cookies and headers. Multipart files return HTTP 415.
+fields, cookies and headers. Scalar and flat array uploads are available in `$_FILES`.
+Set `Options.Workers` to bound concurrent execution and admission. Set
+`Options.Stream` for synchronous HTTP output. A slow reader holds its worker.
 Read raw payloads including JSON from `php://input`. Bodies larger than 2 MiB
 receive HTTP 413. See [HTTP limitations](gphp.md#http-and-container-builds).
 

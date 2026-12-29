@@ -4,7 +4,7 @@
 
 Reference revision [goccy/go-perl 9846956](https://github.com/goccy/go-perl/tree/98469560e8d967bddbb5c710f672078a6c3ad5ed).
 The starting point for this review was [go-php 59c6749](https://github.com/syumai/go-php/tree/59c6749).
-The right column gives a test for each proposed change. Priorities reflect
+The comparison table describes the starting point. The P1 and P2 tables track implementation and remaining limits. Priorities reflect
 cost per request, isolation, reproducibility and developer effort. Some
 items address PHP-specific risks discovered while comparing the two systems.
 
@@ -17,7 +17,7 @@ items address PHP-specific risks discovered while comparing the two systems.
 | Native code | [XS](https://github.com/goccy/go-perl/tree/9846956/xs) handles ABI, target, symbol visibility and per-instance state | gphp checks ABI and target, scopes symbols and borrows PHP memory. Source recipes and build reuse are limited. |
 | Tests | [Harness](https://github.com/goccy/go-perl/blob/9846956/internal/gperl/test.go) supports subprocesses, in-process execution and TAP | gphp judges standalone script exits. A PHPUnit class declaration alone can succeed without running any tests. |
 | Services | [PSGI](https://github.com/goccy/go-perl/blob/9846956/internal/psgi/server.go) leases preloaded workers | PHP needs fresh requests. Bound execution and share immutable data. FPM separately provides process supervision. |
-| Containers | [OCI](https://github.com/goccy/go-perl/blob/9846956/internal/gperl/image.go) supports several targets, base selection and tarballs | gphp currently invokes Docker for one scratch image and excludes host C modules. |
+| Containers | [OCI](https://github.com/goccy/go-perl/blob/9846956/internal/gperl/image.go) supports several targets, base selection and tarballs | gphp invoked Docker for one scratch image and excludes host C modules. |
 
 ## Completed in this review
 
@@ -43,41 +43,41 @@ items address PHP-specific risks discovered while comparing the two systems.
 
 ## P1 · Isolation and repeated work
 
-| Task | Acceptance check |
+| Task | Implementation and limits |
 | --- | --- |
-| Distinguish PHPUnit class files from standalone test scripts | A fixture with a failing test method cannot silently report success |
-| Cap aggregate HTTP queue bytes or reject overflow | Parallel uploads beyond the budget receive a defined response and free slots |
-| Reduce body encoding through PHP source | Binary payload, repeated php://input reads and request limits still pass with fewer allocations |
-| Reuse writable embedded files via a private overlay | Mutations, renames, open handles and deletions cannot affect a sibling request |
-| Measure the second-start image cost and FPM process count | Report startup tail latency, temporary storage and total RSS at 1, 4 and 8 workers |
-| Avoid duplicate static image files across FPM siblings | Replacements and graceful reload keep isolated writes and release stale mappings |
-| Cache native build artifacts by ABI, target, compiler, headers, recipe and archive | A warm build skips cc, a header edit invalidates it, and concurrent writers publish one complete artifact |
-| Reuse generated extension runners without baking in a project path | Two projects share a runner while receiving distinct roots, arguments, config and extension sets |
-| Detect stale vendor trees without overwriting local edits | A lockfile change yields an actionable diagnostic and preserves modified files |
-| Coordinate concurrent first installs | Two clean invocations see complete autoload data, including after one process is killed |
+| Distinguish PHPUnit class files from standalone test scripts | Use `test -phpunit` for the project runner. Standalone scripts are checked for TestCase subclasses on normal return. |
+| Cap aggregate HTTP queue bytes or reject overflow | HTTP and FPM admit twice the configured workers including uploads. Overflow returns 503. Library users must set Workers. |
+| Reduce body encoding through PHP source | Default requests pass bytes through stdin. An explicit stdin retains the encoded fallback. Binary and repeated reads are tested. |
+| Reuse writable embedded files via a private overlay | A private file tree detaches modified bytes. Tests cover handles, rename, deletion and sibling isolation. |
+| Measure the second-start image cost and FPM process count | [Batch latency and RSS](benchmarks.md#fpm-and-packaging) cover 1, 4 and 8 workers. File sizes follow the runtime image size. |
+| Avoid duplicate static image files across FPM siblings | `-pool-image` uses one inherited file and a private copy per request. Respawn and graceful reload are tested. |
+| Cache native build artifacts by ABI, target, compiler, headers, recipe and archive | Pinned recipes cache objects by tool and SDK inputs. An ABI probe still runs. System header changes may need manual cleanup. |
+| Reuse generated extension runners without baking in a project path | Generated runners reuse Go build outputs. Paths, arguments and configuration travel separately per invocation. |
+| Detect stale vendor trees without overwriting local edits | Managed installs fingerprint manifest and lock. Unmanaged vendor trees are preserved without freshness checks. |
+| Coordinate concurrent first installs | A directory lock serializes first installs. Two simultaneous runs succeeded. A subprocess test verifies lock recovery after killing the holder. |
 
 ## P2 · Compatibility and packaging
 
-| Task | Acceptance check |
+| Task | Implementation and limits |
 | --- | --- |
-| Cache unpacked immutable distributions | Two projects share downloads without sharing writable source files |
-| Expose a project dependency plan for build and run | The same lock, dev selection and extension set produce the same inventory |
-| Support explicit production dependency selection on clean builds | Dev packages stay out of both archive and notices without modifying an existing vendor tree |
-| Separate unchanged vendor content from application compilation | An app-only edit leaves the dependency artifact untouched and reduces rebuild time |
-| Add a package inventory or dry run | Report inclusions, exclusions, bytes and reserved names before compilation |
-| Detect target and libc incompatibilities earlier | Reject incompatible prebuilds before invoking the linker |
-| Expand native recipes beyond UUID and LZF | Validate upstream unmodified source, licenses and PHPT fixtures in link and load |
-| Check callback lifetime and native teardown under repeated requests | A native fixture with per-instance state survives cancellation and subsequent reuse |
-| Integrate PHPT cases with skip and expected-output accounting | Wrong output with exit zero fails and unsupported sections are visible |
-| Add machine-readable per-test results | CI can identify failing paths, durations, signals and skipped cases |
-| Support streamed responses with explicit backpressure | Disconnects interrupt the producer and a late error cannot overwrite sent headers |
-| Support multipart file uploads with bounded guest storage | Names and error codes match PHP and temporary files expire with the request |
-| Reload read-only applications transactionally | A failed replacement leaves the old handler serving traffic |
-| Add a single-platform image tarball | Load in an empty daemon and compare entry point, user and notices |
-| Publish multi-platform indexes | Resolve and run amd64 and arm64 variants of the same tag |
-| Inspect dynamic loader and library requirements before choosing a base | A missing shared library is diagnosed before publishing |
-| Support repeatable toolchain selection | Report Go and C versions and reject a mismatched target in a fixture |
-| Compare cold and warm build costs in CI | Record wall time, peak memory, archive bytes and executable size separately |
+| Cache unpacked immutable distributions | Extracted distributions are copied into each destination. Edits stay local to that project. |
+| Expose a project dependency plan for build and run | `-plan` prints locked dependencies and extensions before installation. Run and build produced identical plans for league/csv. |
+| Support explicit production dependency selection on clean builds | `-no-dev` stages a production tree. A Laravel build omitted Testbench and preserved the original vendor directory. |
+| Separate unchanged vendor content from application compilation | Compressed vendor entries are reused by path and content digest. The packer still reads every input. |
+| Add a package inventory or dry run | `build -list` reports archive entries, bytes and exclusions before Go compilation. Dependency preparation can write to disk. |
+| Detect target and libc incompatibilities earlier | The C preprocessor checks platform and distinguishes libSystem, glibc and other Linux targets. The last group is coarse. |
+| Expand native recipes beyond UUID and LZF | PECL Base58 1.0.2 builds from original sources. Both upstream encode and decode PHPT cases pass in both modes. |
+| Check callback lifetime and native teardown under repeated requests | A cancelled interpreter is followed by a fresh by-reference call in link and load. Native globals still belong to the host process. |
+| Integrate PHPT cases with skip and expected-output accounting | 44 selected php-src cases passed from source and a binary. The self-contained EXPECT subset rejects unknown sections. |
+| Add machine-readable per-test results | `test -json` emits one record per file with status, duration, exit code and child signal when available. |
+| Support streamed responses with explicit backpressure | HTTP streaming blocks on the client writer. Headers commit once. FastCGI retains its separate completion path. |
+| Support multipart file uploads with bounded guest storage | Scalar and array uploads use guest temporary files. Nested fields and SAPI upload registration remain open. |
+| Reload read-only applications transactionally | SIGHUP validates the entry script and swaps read-only HTTP snapshots. Included files can still fail at runtime. |
+| Add a single-platform image tarball | A saved Docker archive loaded and ran after removing the local tag. |
+| Publish multi-platform indexes | Docker built and ran both variants locally. Registry publication with `-push` requires a destination and credentials. |
+| Inspect dynamic loader and library requirements before choosing a base | The scratch builder rejects ELF interpreters and dynamic dependencies. Native extensions remain excluded. |
+| Support repeatable toolchain selection | `toolchain` reports Go, CC, target and ABI. A test rejects foreign GOARCH before probing CC. |
+| Compare cold and warm build costs in CI | The full compatibility job runs the cold and warm packaging benchmark. Peak RSS is a child high-water mark. |
 
 ## Design decisions before further work
 

@@ -1,4 +1,4 @@
-/* Only for the supported scalar API of the pinned LZF and UUID releases.
+/* Only for the supported scalar API of the pinned Base58, LZF and UUID releases.
  * UUID registers integer constants through MINIT. Stream filters and
  * phpinfo rows are outside the native SDK. */
 #ifdef HAVE_UUID
@@ -41,4 +41,33 @@ typedef struct gphp_unused_factory php_stream_filter_factory;
     if (!buf) { free(old); return; } \
     buf; \
 })
+#endif
+
+#ifdef HAVE_BASE58
+#include <math.h>
+/* libbase58 takes a writable size_t*. A guest string stores its length
+ * in 32 bits. Lend the input bytes but keep the native size on the stack. */
+typedef struct { size_t len; char *val; } gphp_native_string;
+typedef zend_string gphp_guest_string;
+#define zend_string gphp_native_string
+#undef ZSTR_LEN
+#define ZSTR_LEN(s) ((s)->len)
+#undef Z_PARAM_STR
+#define Z_PARAM_STR(s) gphp_native_string input_##s; GPHP_PARAM( \
+    gphp_guest_string *guest = Z_TYPE_P(arg_)==IS_STRING ? Z_STR_P(arg_) : NULL; \
+    if (!guest || guest->len > 4096) return; \
+    if (!guest->len) RETURN_STRING(""); \
+    input_##s.len = guest->len; input_##s.val = guest->val; s = &input_##s; )
+static inline gphp_native_string *gphp_alloc_string(size_t n) {
+    gphp_native_string *s = calloc(1,sizeof(*s)+n+1);
+    if (s) { s->len=n; s->val=(char *)(s+1); }
+    return s;
+}
+#define zend_string_alloc(n,p) ({gphp_native_string *s_=gphp_alloc_string(n); if (!s_) return; s_;})
+#define zend_string_init(data,n,p) ({gphp_native_string *s_=gphp_alloc_string(n); if (s_) memcpy(s_->val,data,n); s_;})
+#define zend_string_free free
+#define RETURN_STR(s) do { if (s) {RETVAL_STRINGL((s)->val,(s)->len); free(s);} return; } while(0)
+#undef emalloc
+#define emalloc(n) ({void *p_=malloc(n); if(!p_) return; p_;})
+#define php_error_docref(...)
 #endif

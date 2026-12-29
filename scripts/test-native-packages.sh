@@ -54,6 +54,7 @@ for mode in link load; do
         grep -q "\"Mode\":\"$mode\"" uuid/gphp-extension.json
         grep -q "\"Mode\":\"$mode\"" lzf/gphp-extension.json
         if [ "$mode-$channel" = link-pecl ]; then
+            "$gphp" ext build -o base58 pecl:base58
             python3 "$fixtures" app
         fi
         "$gphp" build -ext uuid -ext lzf -o run app/check.php
@@ -64,4 +65,12 @@ for mode in link load; do
         grep -qx 'lzf 1.7.1' notices
         grep -q '===== lib/LICENSE =====' notices
     done
+done
+for mode in link load; do
+    GPHPNATIVE=$mode "$gphp" test -ext pecl:base58 -root base-tests -c -o b58 .
+    ./b58 -v > base-results
+    grep -q '^2 tests, 0 failed' base-results
+    test "$(grep -c '^ok ' base-results)" = 2
+    "$gphp" licenses -binary ./b58 > notices
+    grep -q 'Luke Dashjr' notices
 done

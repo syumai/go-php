@@ -238,9 +238,19 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 			archives = append(archives, name+".o")
 		}
 	}
+	if pkg.name == "base58" {
+		args = append(args, "-DHAVE_BASE58=1")
+		if err := runTool(ctx, work, cc, "-O2", "-fPIC", "-fvisibility=hidden", "-c", "lib/libbase58.c", "-o", "libbase58.o"); err != nil {
+			return err
+		}
+		archives = append(archives, "libbase58.o")
+	}
 	libuuid := pkg.name == "uuid" && runtime.GOOS == "linux"
 	if mode == "load" {
 		args = append(args, archives...)
+		if pkg.name == "base58" && runtime.GOOS == "linux" {
+			args = append(args, "-lm")
+		}
 		if libuuid {
 			args = append(args, "-luuid")
 		}
@@ -268,6 +278,9 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 	adapter, err := adapters.ReadFile("adapters/" + mode + ".txt")
 	if err != nil {
 		return err
+	}
+	if pkg.name == "base58" && mode == "link" && runtime.GOOS == "linux" {
+		adapter = []byte(strings.Replace(string(adapter), "${SRCDIR}/module.o", "${SRCDIR}/module.o -lm", 1))
 	}
 	if libuuid && mode == "link" {
 		adapter = []byte(strings.Replace(string(adapter), "${SRCDIR}/module.o", "${SRCDIR}/module.o -luuid", 1))

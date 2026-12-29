@@ -26,6 +26,7 @@ type nativeRelease struct {
 }
 
 var nativeReleases = map[string]nativeRelease{
+	"pecl:base58":   {"base58", "1.0.2", "https://pecl.php.net/get/base58-1.0.2.tgz", "287790ff603f4e5d75a9104e263e29b476b85906d04ae8b7220d637b051c7393"},
 	"pecl:lzf":      {"lzf", "1.7.1", "https://pecl.php.net/get/LZF-1.7.1.tgz", "ec84ffdf47c19f334452e7c420a8e316ca9d93a31c489d1f4ba6953c331a4f4e"},
 	"pecl:uuid":     {"uuid", "1.3.0", "https://pecl.php.net/get/uuid-1.3.0.tgz", "b7af055e2c409622f8c5e6242d1c526c00e011a93c39b10ca28040b908da3f37"},
 	"pie:pecl/lzf":  {"lzf", "1.7.1", "https://api.github.com/repos/php/pecl-file_formats-lzf/zipball/a5969d1b791598ff154e3a3700e7003b626ec4f5", "552b3ecab258e061e33b543ec06264a5f94c7ec9ce8416dc2c727480c22bfcae"},
@@ -68,6 +69,11 @@ func (r nativeRelease) extract(data []byte, dir string) error {
 		return err
 	}
 	files := map[string]bool{r.name + ".c": true, "php_" + r.name + ".h": true, r.name + "_arginfo.h": true, "LICENSE": true, "CREDITS": true}
+	if r.name == "base58" {
+		delete(files, "base58_arginfo.h")
+		files["lib/libbase58.c"] = true
+		files["lib/libbase58.h"] = true
+	}
 	if r.name == "lzf" {
 		for _, name := range []string{"lzf.h", "lzfP.h", "lzf_c.c", "lzf_d.c", "LICENSE"} {
 			files["lib/"+name] = true
@@ -176,7 +182,7 @@ func (r nativeRelease) prepare(ctx context.Context, work, dst string) error {
 	if err = os.WriteFile(filepath.Join(work, "package.h"), header, 0600); err != nil {
 		return err
 	}
-	for _, name := range []string{"php_ini.h", "ext/standard/info.h", "Zend/zend_extensions.h", "SAPI.h"} {
+	for _, name := range []string{"zend_exceptions.h", "php_ini.h", "ext/standard/info.h", "Zend/zend_extensions.h", "SAPI.h"} {
 		file := filepath.Join(work, "include", name)
 		if err = os.MkdirAll(filepath.Dir(file), 0700); err != nil {
 			return err
@@ -186,6 +192,9 @@ func (r nativeRelease) prepare(ctx context.Context, work, dst string) error {
 		}
 	}
 	notices := []byte(fmt.Sprintf("%s %s\n%s\nSHA256 %s\n", r.name, r.version, r.url, r.digest))
+	if r.name == "base58" {
+		notices = append(notices, []byte("libbase58 copyright 2012-2014 Luke Dashjr, MIT License (terms below)\n")...)
+	}
 	names := []string{"LICENSE", "CREDITS"}
 	if r.name == "lzf" {
 		names = append(names, "lib/LICENSE")

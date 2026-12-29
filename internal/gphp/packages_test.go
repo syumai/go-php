@@ -8,7 +8,7 @@ import (
 )
 
 func TestNativePackages(t *testing.T) {
-	for _, key := range []string{"pecl:LZF", "pecl:uuid@1.3.0", "pie:pecl/lzf@1.7.1", "pie:pecl/uuid"} {
+	for _, key := range []string{"pecl:base58", "pecl:LZF", "pecl:uuid@1.3.0", "pie:pecl/lzf@1.7.1", "pie:pecl/uuid"} {
 		r, err := lookupRelease(key)
 		if err != nil {
 			t.Fatal(err)

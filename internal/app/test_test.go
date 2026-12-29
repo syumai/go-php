@@ -72,6 +72,11 @@ func TestPHPT(t *testing.T) {
 		{"--EXTENSIONS--\njson\n--FILE--\n<?= 42 ?>\n--EXPECT--\n42", false, false},
 		{"--FILE--\n<?= 41 ?>\n--EXPECT--\n42", false, true},
 		{"--SKIPIF--\n<?php die('skip unavailable'); ?>\n--FILE--\n<?= 42 ?>\n--EXPECT--\n41", true, false},
+		{"--FILE--\n<?= 'n=42 (x)' ?>\n--EXPECTF--\nn=%d (%r[x-z]%r)", false, false},
+		{"--FILE--\n<?php echo 'foofoo';exit(0); ?>\n--EXPECTREGEX--\n(foo)\\1", false, false},
+		{"--FILE--\n<?= 'x42' ?>\n--EXPECTF--\n%d", false, true},
+		{"--FILE--\n<?= 42 ?>\n--EXPECTREGEX--\n[", false, true},
+		{"--FILE--\n<?= 42 ?>\n--EXPECT--\n42\n--EXPECTF--\n%d", false, true},
 		{"--INI--\nfoo=1\n--FILE--\n<?= 42 ?>\n--EXPECT--\n42", false, true},
 	} {
 		files := fstest.MapFS{"case.phpt": {Data: []byte("--TEST--\nfixture\n" + tc.body)}}

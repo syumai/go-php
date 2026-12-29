@@ -22,7 +22,7 @@ func sections(data string) (map[string]string, error) {
 	for i, m := range matches {
 		key := data[m[2]:m[3]]
 		switch key {
-		case "TEST", "EXTENSIONS", "SKIPIF", "FILE", "EXPECT":
+		case "TEST", "EXTENSIONS", "SKIPIF", "FILE", "EXPECT", "EXPECTF", "EXPECTREGEX":
 		default:
 			return nil, fmt.Errorf("unsupported PHPT section %s", key)
 		}
@@ -35,10 +35,19 @@ func sections(data string) (map[string]string, error) {
 		}
 		fields[key] = data[m[1]:end]
 	}
-	for _, key := range []string{"TEST", "FILE", "EXPECT"} {
+	for _, key := range []string{"TEST", "FILE"} {
 		if _, ok := fields[key]; !ok {
 			return nil, fmt.Errorf("missing PHPT section %s", key)
 		}
+	}
+	n := 0
+	for _, key := range []string{"EXPECT", "EXPECTF", "EXPECTREGEX"} {
+		if _, ok := fields[key]; ok {
+			n++
+		}
+	}
+	if n != 1 {
+		return nil, errors.New("PHPT requires exactly one expectation")
 	}
 	return fields, nil
 }
@@ -99,8 +108,92 @@ func runPHPT(ctx context.Context, p *php.PHP, name string) error {
 		return err
 	}
 	want := strings.TrimSpace(fields["EXPECT"])
-	if got != want {
+	matched := got == want
+	if _, literal := fields["EXPECT"]; !literal {
+		pattern := ""
+		if format, ok := fields["EXPECTF"]; ok {
+			want = strings.TrimSpace(format)
+			pattern, err = formatPattern(want)
+			if err != nil {
+				return err
+			}
+		} else {
+			want = strings.TrimSpace(fields["EXPECTREGEX"])
+			pattern = want
+		}
+		matched, err = matchPattern(ctx, p, pattern, got)
+		if err != nil {
+			return err
+		}
+	}
+	if !matched {
 		return fmt.Errorf("PHPT output mismatch: got %.512q, want %.512q", got, want)
 	}
 	return nil
+}
+
+// PHPT format tokens follow php-src/run-tests.php. Keep %r regions in
+// PCRE syntax, including lookarounds and backreferences.
+var formatTokens = map[byte]string{
+	'e': "/", 's': `[^\r\n]+`, 'S': `[^\r\n]*`, 'a': ".+?", 'A': ".*?", 'w': `\s*`,
+	'i': `[+-]?\d+`, 'd': `\d+`, 'x': "[0-9a-fA-F]+", 'c': ".", '0': `\x00`,
+	'f': `[+-]?(?:\d+|(?=\.\d))(?:\.\d+)?(?:[Ee][+-]?\d+)?`,
+}
+
+func formatPattern(s string) (string, error) {
+	var b strings.Builder
+	for len(s) > 0 {
+		before, after, found := strings.Cut(s, "%")
+		b.WriteString(regexp.QuoteMeta(before))
+		if !found {
+			break
+		}
+		if strings.HasPrefix(after, "r") {
+			raw, tail, ok := strings.Cut(after[1:], "%r")
+			if !ok {
+				return "", errors.New("unclosed PHPT %r")
+			}
+			b.WriteString("(" + raw + ")")
+			s = tail
+		} else if len(after) > 0 && formatTokens[after[0]] != "" {
+			b.WriteString(formatTokens[after[0]])
+			s = after[1:]
+		} else {
+			b.WriteByte('%')
+			s = after
+		}
+	}
+	return b.String(), nil
+}
+
+func matchPattern(ctx context.Context, p *php.PHP, pattern, got string) (bool, error) {
+	delim := ""
+	for _, r := range "~#!@;=\x01\x02\x03" {
+		if !strings.ContainsRune(pattern, r) {
+			delim = string(r)
+			break
+		}
+	}
+	if delim == "" {
+		return false, errors.New("no free PHPT regex delimiter")
+	}
+	encode := func(s string) string { return "base64_decode('" + base64.StdEncoding.EncodeToString([]byte(s)) + "')" }
+	src := "echo @preg_match(" + encode(delim+`\A(?:`+pattern+`)\z`+delim+"s") + "," + encode(got) + ");"
+	r, err := p.Eval(ctx, src)
+	if errors.Is(err, php.ErrClosed) {
+		// exit(0) ends the test interpreter even when the output is valid.
+		fresh, e := php.New(php.Config{})
+		if e != nil {
+			return false, e
+		}
+		defer fresh.Close()
+		r, err = fresh.Eval(ctx, src)
+	}
+	if err != nil {
+		return false, fmt.Errorf("PHPT regex: %v", err)
+	}
+	if r.Error != nil || r.Stdout != "0" && r.Stdout != "1" {
+		return false, errors.New("invalid PHPT expression or PCRE execution error")
+	}
+	return r.Stdout == "1", nil
 }

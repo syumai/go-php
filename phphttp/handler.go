@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"math"
 	"mime"
 	"net"
 	"net/http"
@@ -55,7 +56,7 @@ func (o Options) Handler(cfg php.Config, entry string) http.Handler {
 	var slots, admission chan struct{}
 	if o.Workers > 0 {
 		slots = make(chan struct{}, o.Workers)
-		admission = make(chan struct{}, o.Workers*2)
+		admission = make(chan struct{}, min(o.Workers, math.MaxInt/2)*2)
 	}
 	script := path.Join("/", entry)
 	root := path.Dir(script)

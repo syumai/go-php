@@ -26,9 +26,9 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
   gphp run [-ext SOURCE] -l file.php | -m | -v
   gphp build [-ext SOURCE] [-root dir] [-no-dev] [-list] [-o output] script.php
   gphp test [-ext SOURCE] [-root dir] [-v] [-j N] [-phpunit] [-json] [-run regex] [-isolate] [-readonly] [-timeout duration] [-c -o output] [paths...]
-  gphp http run [-workers N] [-ext SOURCE] [-readonly] [-root dir] [-addr localhost:8080] public/index.php
-  gphp http build [-workers N] [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
-  gphp fpm [run|build] [-y pool.conf] [-addr address] public/index.php
+  gphp http run [-stream] [-workers N] [-ext SOURCE] [-readonly] [-root dir] [-addr localhost:8080] public/index.php
+  gphp http build [-stream] [-workers N] [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
+  gphp fpm [run|build] [-pool-image] [-y pool.conf] [-addr address] public/index.php
   gphp fcgi run [-pm static|dynamic|ondemand] [-max-children N] [-max-requests N] [-ext SOURCE] [-readonly] [-root dir] [-addr 127.0.0.1:9000] public/index.php
   gphp fcgi build [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
   gphp image build [-ext pecl:name] [-http | -fcgi] [-no-dev] [-platform list] [-tarball file] [-push] -t tag script.php
@@ -192,6 +192,9 @@ func Run(ctx context.Context, args []string) (int, error) {
 		}
 		if php.file != "" {
 			args = append([]string{php.file}, args...)
+		}
+		if *plan && (php.inline || php.lint || php.modules || php.version || len(args) == 0 || args[0] == "-") {
+			return 2, fmt.Errorf("-plan requires a project script")
 		}
 		if *root == "" && (php.inline || php.modules || php.version || len(args) == 0 || args[0] == "-") {
 			*root = "."

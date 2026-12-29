@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -13,6 +14,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"syscall"
 	"time"
 
 	php "github.com/syumai/go-php"
@@ -112,6 +114,12 @@ func runTestProcess(ctx context.Context, name string, out *outcome) error {
 	cmd.Stdout, cmd.Stderr = &out.stdout, &out.stderr
 	cmd.WaitDelay = time.Second
 	err = cmd.Run()
+	if cmd.ProcessState != nil {
+		if st, ok := cmd.ProcessState.Sys().(syscall.WaitStatus); ok && st.Signaled() {
+			out.signal = st.Signal().String()
+			out.code = -1
+		}
+	}
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
@@ -157,7 +165,7 @@ func (s Spec) testScript(ctx context.Context, c php.Config, name string) (int, e
 		result, err := p.Eval(ctx, `(static function(){
  if (!class_exists('PHPUnit\Framework\TestCase',false)) return;
  foreach(get_declared_classes() as $class){
- if(is_subclass_of($class,'PHPUnit\Framework\TestCase') && (new ReflectionClass($class))->getFileName() === realpath($_SERVER['SCRIPT_FILENAME'])) {echo $class;break;}
+ if(is_subclass_of($class,'PHPUnit\Framework\TestCase') && (new ReflectionClass($class))->getFileName() === realpath(base64_decode('`+base64.StdEncoding.EncodeToString([]byte("/"+name))+`'))) {echo $class;break;}
  }
  })();`)
 		if err != nil {
@@ -176,6 +184,7 @@ func (s Spec) testScript(ctx context.Context, c php.Config, name string) (int, e
 type outcome struct {
 	elapsed        time.Duration
 	stdout, stderr testOutput
+	signal         string
 	code           int
 	err            error
 }
@@ -235,6 +244,9 @@ func (s Spec) runTests(ctx context.Context, cfg php.Config) (int, error) {
 		}
 		if s.JSON {
 			record := map[string]any{"path": name, "status": status, "elapsed_ns": v.elapsed, "exit_code": v.code}
+			if v.signal != "" {
+				record["signal"] = v.signal
+			}
 			if v.err != nil {
 				record["error"] = v.err.Error()
 			}

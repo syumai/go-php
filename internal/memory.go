@@ -52,10 +52,12 @@ func (t *dataTemplate) newModule(wasi *base.WasiStubs, owned *mapping, limit int
 		if err != nil {
 			return wasm2go.NewWithWASI(wasi)
 		}
-		owned.memory = mem
 		if _, err = t.pool.ReadAt(mem[:wasm2go.InitialMemoryBytes], 0); err != nil {
-			panic(err)
+			// A short read can leave arbitrary bytes in zero-filled regions.
+			unmap(mem)
+			return wasm2go.NewWithWASI(wasi)
 		}
+		owned.memory = mem
 		return owned.adopt(wasi)
 	}
 	if os.Getenv("GO_PHP_NO_SHARED_IMAGE") != "" || !t.used.Swap(true) {

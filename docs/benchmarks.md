@@ -221,6 +221,27 @@ mappings thereafter. Actual disk blocks depend on the filesystem.
 The first batch was faster with the pool option. RSS varied by worker
 count, so the option remains off by default.
 
+Set `GPHP_BENCH_PRIVATE=1` for a second measurement. On macOS the
+script estimates private memory from vmmap resident private regions plus
+dirty copy-on-write pages. On Linux it sums private clean and dirty pages
+from smaps_rollup. The launch interval includes child discovery and the
+first batch. Memory samples are sequential after 32 batches, so they miss
+startup peaks and reflect when the OS reclaims unused pages.
+
+| macOS arm64 workers | Pool image | Launch to first batch (ms) | Master private (MiB) | Master + workers private (MiB) |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | off | 160.54 | 9.9 | 19.8 |
+| 1 | on | 127.27 | 131.8 | 136.9 |
+| 4 | off | 213.58 | 8.2 | 41.7 |
+| 4 | on | 123.85 | 133.8 | 154.6 |
+| 8 | off | 330.57 | 11.9 | 53.3 |
+| 8 | on | 148.25 | 16.8 | 45.2 |
+
+In this run the pool image reduced startup latency at all three sizes.
+The master retained much more memory in the one and four worker samples.
+A failed pool read discards the partial mapping and initializes the
+request from the built-in data segments.
+
 Run `python3 scripts/bench-package.py` to package examples/shop twice
 using an initially empty Go build cache. The module cache stays populated.
 The script checks the executable's response and records the child process

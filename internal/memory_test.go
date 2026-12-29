@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"os"
 	"testing"
 
 	"github.com/syumai/phpwasm2go/base"
@@ -66,6 +67,27 @@ func TestMemoryLimit(t *testing.T) {
 		m := r.module.g
 		if m.MaxMem != want || base.MemoryGrow(m, int32(want>>16)) != -1 {
 			t.Errorf("limit %d got %d", limit, m.MaxMem)
+		}
+		r.Release()
+	}
+}
+
+func TestPoolImageShortRead(t *testing.T) {
+	f, err := os.CreateTemp(t.TempDir(), "pool")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	if _, err = f.Write([]byte("poison")); err != nil {
+		t.Fatal(err)
+	}
+	template := dataTemplate{pool: f}
+	for i := 0; i < 2; i++ {
+		r := &Reactor{wasi: base.NewWASI(base.WASIConfig{})}
+		r.module = &Module{g: template.newModule(r.wasi, &r.mapping, defaultMemoryLimit)}
+		defer r.Release()
+		if r.mapping.memory != nil || string(r.module.g.Memory[:6]) == "poison" || r.module.g.DataEnd == 0 {
+			t.Fatal("partial pool image retained")
 		}
 		r.Release()
 	}

@@ -14,7 +14,8 @@ Running your program requires neither PHP nor a Wasm runtime.
 [go-perl](https://github.com/goccy/go-perl) inspired the Go API and the
 design of `gphp`. Like [gperl](https://github.com/goccy/go-perl/tree/main/cmd/gperl),
 `gphp` can run scripts, manage dependencies, run tests and build standalone
-executables.
+executables. See the [architecture walkthrough](docs/architecture.md) and
+[comparison with gperl](docs/roadmap.md) for implementation details.
 
 Add the library with `go get github.com/syumai/go-php` (Go 1.25+).
 

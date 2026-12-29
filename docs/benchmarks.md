@@ -122,3 +122,72 @@ checkout, alternating order. Each cold build uses a new GOCACHE and
 `go build -buildvcs=false`, including the standard library. PHP compilation
 and code generation are excluded. Both Python scripts accept two checkout
 paths for side-by-side runs. Build the stripped CLI in each before timing startup.
+
+## Interpreter startup and test fixtures
+
+These measurements isolate two changes on an Apple M2 Pro, macOS arm64,
+Go 1.27.5 and PHP 8.6.1. Compare columns within this table. Earlier
+tables use other revisions and harnesses.
+
+| Fresh interpreter workload | Private static data | Copy-on-write | Samples |
+| --- | ---: | ---: | ---: |
+| Echo | 7.835 ms | 2.909 ms | 5 × 400 ms |
+| WordPress article, immutable files | 142.92 ms | 138.98 ms | 5 × 6 requests |
+| Same article, two concurrent workers | 68.74 ms/op | 74.31 ms/op | 5 × 6 requests |
+| Same parallel workload, longer run | 70.93 ms/op | 69.68 ms/op | 3 × 50 requests |
+
+Medians of [raw results](../bench/results/startup). The first three rows
+used the same test executables from 2858ceb with alternating mode order.
+The longer run included the configurable limit at its default value.
+Parallel ms/op measures elapsed time divided by total operations. The
+short parallel test slowed down by 8% and the longer test showed a small
+gain. These samples do not establish a parallel throughput improvement.
+The largest gain was for repeated short scripts. Both modes check the PHP
+output. Neither measures cold CLI startup. The mapping also uses temporary
+storage as described in [interpreter memory](library.md#interpreter-memory).
+
+After preparing WordPress with `make bench-wordpress`, run each mode in
+a separate test process. Alternate the order between samples.
+
+```sh
+export CGO_ENABLED=0
+for mode in 1 ''; do
+    export GO_PHP_NO_SHARED_IMAGE="$mode"
+    go test -run '^$' -bench '^BenchmarkRun$/Echo' -benchtime=400ms .
+    go test -run '^$' -bench '^BenchmarkWordPress$/^Image(Parallel)?$' -cpu=2 -benchtime=6x ./bench
+    go test -run '^$' -bench '^BenchmarkWordPress$/^ImageParallel$' -cpu=2 -benchtime=50x ./bench
+done
+unset GO_PHP_NO_SHARED_IMAGE
+```
+
+### Packaged test suite
+
+At 194a1ab, before the static data optimization, one synthetic binary
+contained 1,000 files of 8 KiB each and 20 trivial scripts. With one job
+and five alternating runs per mode, median wall time fell from 0.29 s to
+0.20 s and median peak RSS from 205.58 MiB to 155.39 MiB. This measures
+file preparation for a read-only workload. Tests writing to the application
+tree need the writable mode.
+
+```sh
+make gphp
+work=$(mktemp -d)
+mkdir -p "$work/app/tests"
+python3 - "$work/app" <<'PY'
+from pathlib import Path
+import sys
+root = Path(sys.argv[1])
+for i in range(1000):
+    (root / f"{i}.php").write_text("a" * 8192)
+for i in range(20):
+    (root / "tests" / f"{i}Test.php").write_text("<?php echo 1;")
+PY
+bin/gphp test -root "$work/app" -c -o "$work/suite"
+"$work/suite" -readonly >/dev/null
+for i in 1 2 3 4 5; do
+    GO_PHP_NO_SHARED_IMAGE=1 /usr/bin/time -l "$work/suite" >/dev/null
+    GO_PHP_NO_SHARED_IMAGE=1 /usr/bin/time -l "$work/suite" -readonly >/dev/null
+done
+```
+
+The time command above uses macOS flags and reports maximum RSS in bytes.

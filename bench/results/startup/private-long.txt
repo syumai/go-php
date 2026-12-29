@@ -1,0 +1,3 @@
+BenchmarkWordPress/ImageParallel-2         	      50	  70931737 ns/op
+BenchmarkWordPress/ImageParallel-2         	      50	  70928286 ns/op
+BenchmarkWordPress/ImageParallel-2         	      50	  68431716 ns/op

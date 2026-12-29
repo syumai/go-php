@@ -1,0 +1,15 @@
+BenchmarkRun/Echo-12         	     134	   3160338 ns/op	    7997 B/op	     109 allocs/op
+BenchmarkWordPress/Image-2         	       6	 141451882 ns/op
+BenchmarkWordPress/ImageParallel-2 	       6	  70512222 ns/op
+BenchmarkRun/Echo-12         	     133	   3164760 ns/op	    7997 B/op	     109 allocs/op
+BenchmarkWordPress/Image-2         	       6	 140594757 ns/op
+BenchmarkWordPress/ImageParallel-2 	       6	  74306847 ns/op
+BenchmarkRun/Echo-12         	     166	   2908750 ns/op	    7996 B/op	     109 allocs/op
+BenchmarkWordPress/Image-2         	       6	 138984264 ns/op
+BenchmarkWordPress/ImageParallel-2 	       6	  75788424 ns/op
+BenchmarkRun/Echo-12         	     141	   2859188 ns/op	    7998 B/op	     109 allocs/op
+BenchmarkWordPress/Image-2         	       6	 137576875 ns/op
+BenchmarkWordPress/ImageParallel-2 	       6	  75895993 ns/op
+BenchmarkRun/Echo-12         	     145	   2798566 ns/op	    7997 B/op	     109 allocs/op
+BenchmarkWordPress/Image-2         	       6	 133299298 ns/op
+BenchmarkWordPress/ImageParallel-2 	       6	  69323104 ns/op

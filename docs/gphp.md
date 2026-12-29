@@ -178,9 +178,12 @@ invoke vendor/bin/phpunit per selected PHP file or `gphp run vendor/bin/phpunit`
 for one suite. Standalone mode checks for PHPUnit subclasses on normal
 return. A script that exits early can bypass this check.
 
-Self-contained PHPT files require TEST, FILE and EXPECT. EXTENSIONS and
-SKIPIF can mark skips. Other sections fail explicitly. FILE runs through
-eval, so fixtures relying on the original file path can behave differently.
+PHPT files require TEST, FILE and exactly one of EXPECT, EXPECTF or
+EXPECTREGEX. The latter two use the embedded PHP PCRE engine. EXTENSIONS
+and SKIPIF can mark skips. INI accepts runtime settings supported by
+ini_set. Other sections fail explicitly. FILE runs through eval with
+`__DIR__` and `__FILE__` tokens resolved to the expected guest script path.
+The runner never writes this synthetic script to disk.
 Use `-json` for one JSON record per file. Failed tests include captured
 output. Add `-v` to include output for passing tests too.
 
@@ -212,10 +215,10 @@ The experimental HTTP server routes every request to the front controller.
 It maps query strings, URL-encoded forms (up to 2 MiB), cookies and request
 headers to PHP and returns status, headers and output. Serve static files
 separately. Multipart requests accept up to 20 files within the same
-2 MiB body limit. Use scalar or flat array fields such as `photos[]`.
-Read the guest temporary path from `$_FILES` during the request. Nested
-fields and SAPI registration for is_uploaded_file and move_uploaded_file
-are unavailable.
+2 MiB body limit. Use scalar, array or nested fields such as
+`photos[team][]` up to 64 levels deep. Read the guest temporary path from
+`$_FILES` during the request. SAPI registration for is_uploaded_file and
+move_uploaded_file is unavailable.
 
 Use `http run -stream` or `http build -stream` for synchronous HTTP output
 in 16 KiB chunks or on ob_flush(). Slow clients hold a worker. Late

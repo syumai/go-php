@@ -1,5 +1,6 @@
 """Run self-contained PHP 8.6.1 FILE sections against their exact EXPECT text."""
 from pathlib import Path
+import json
 import re
 import subprocess
 import sys
@@ -50,3 +51,33 @@ with tempfile.TemporaryDirectory() as tmp:
 if failures:
     sys.exit(f"Unexpected results: {failures}")
 print(sum(len(v.split()) for v in tests.values()), "PHPT files passed on PHP CLI and gphp")
+
+# Exercise complete fixtures through the actual runner, including nonliteral
+# expectations and runtime INI settings. Reject a silent skip in either mode.
+tests["standard"] = """
+    strings/004 strings/dirname_basic strings/pack_A strings/str_shuffle
+    strings/strncasecmp_variation8 strings/strncmp_variation3
+    strings/chunk_split_variation7 strings/strcspn_variation9
+    strings/addcslashes_001 strings/addcslashes_002 strings/addcslashes_003
+"""
+with tempfile.TemporaryDirectory() as tmp:
+    suite = Path(tmp, "suite")
+    paths = []
+    for ext, names in tests.items():
+        for name in names.split():
+            path = Path("tests", ext, name + ".phpt")
+            dest = Path(tmp, path)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes((root / ext / "tests" / (name + ".phpt")).read_bytes())
+            paths.append(path.as_posix())
+    run = [gphp, "test", "-root", tmp]
+    for mode in ("source", "compiled"):
+        if mode == "compiled":
+            subprocess.run([*run, "-c", "-o", suite], check=True, timeout=300)
+            run = [suite]
+        result = subprocess.run([*run, "-json"], stdout=subprocess.PIPE, timeout=180)
+        records = [json.loads(line) for line in result.stdout.splitlines()]
+        failed = [r for r in records if r["status"] != "ok"]
+        if result.returncode or failed or [r["path"] for r in records] != sorted(paths):
+            sys.exit(f"Unexpected {mode} PHPT results {failed}")
+        print(mode, len(records), "complete PHPT files passed")

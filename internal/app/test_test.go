@@ -77,6 +77,8 @@ func TestPHPT(t *testing.T) {
 		{"--FILE--\n<?= 'x42' ?>\n--EXPECTF--\n%d", false, true},
 		{"--FILE--\n<?= 42 ?>\n--EXPECTREGEX--\n[", false, true},
 		{"--FILE--\n<?= 42 ?>\n--EXPECT--\n42\n--EXPECTF--\n%d", false, true},
+		{"--INI--\nprecision=7\n--FILE--\n<?= ini_get('precision') ?>\n--EXPECT--\n7", false, false},
+		{"--FILE--\n<?= __DIR__,':',__FILE__,':__DIR__' ?>\n--EXPECT--\n/:/case.php:__DIR__", false, false},
 		{"--INI--\nfoo=1\n--FILE--\n<?= 42 ?>\n--EXPECT--\n42", false, true},
 	} {
 		files := fstest.MapFS{"case.phpt": {Data: []byte("--TEST--\nfixture\n" + tc.body)}}

@@ -68,16 +68,33 @@ items address PHP-specific risks discovered while comparing the two systems.
 | Detect target and libc incompatibilities earlier | The C preprocessor checks platform and distinguishes libSystem, glibc and other Linux targets. The last group is coarse. |
 | Expand native recipes beyond UUID and LZF | PECL Base58 1.0.2 builds from original sources. Both upstream encode and decode PHPT cases pass in both modes. |
 | Check callback lifetime and native teardown under repeated requests | A cancelled interpreter is followed by a fresh by-reference call in link and load. Native globals still belong to the host process. |
-| Integrate PHPT cases with skip and expected-output accounting | 44 selected php-src cases passed from source and a binary. The self-contained EXPECT subset rejects unknown sections. |
+| Integrate PHPT cases with skip and expected-output accounting | The runner checks EXPECT, EXPECTF and EXPECTREGEX. Unknown sections fail explicitly. |
 | Add machine-readable per-test results | `test -json` emits one record per file with status, duration, exit code and child signal when available. |
 | Support streamed responses with explicit backpressure | HTTP streaming blocks on the client writer. Headers commit once. FastCGI retains its separate completion path. |
-| Support multipart file uploads with bounded guest storage | Scalar and array uploads use guest temporary files. Nested fields and SAPI upload registration remain open. |
+| Support multipart file uploads with bounded guest storage | Scalar and array uploads use guest temporary files. Nested fields are supported. SAPI upload registration remains open. |
 | Reload read-only applications transactionally | SIGHUP validates the entry script and swaps read-only HTTP snapshots. Included files can still fail at runtime. |
 | Add a single-platform image tarball | A saved Docker archive loaded and ran after removing the local tag. |
 | Publish multi-platform indexes | Docker built and ran both variants locally. Registry publication with `-push` requires a destination and credentials. |
 | Inspect dynamic loader and library requirements before choosing a base | The scratch builder rejects ELF interpreters and dynamic dependencies. Native extensions remain excluded. |
 | Support repeatable toolchain selection | `toolchain` reports Go, CC, target and ABI. A test rejects foreign GOARCH before probing CC. |
 | Compare cold and warm build costs in CI | The full compatibility job runs the cold and warm packaging benchmark. Peak RSS is a child high-water mark. |
+
+## Follow-up queue
+
+Work from the first open item. Keep a regression test with each fix and
+record the verification here. Run `make test` and the relevant integration
+suite before marking an item complete. A blocked item stays open.
+
+- [x] Match EXPECTF and EXPECTREGEX with guest PCRE. Cover malformed expressions and exit(0).
+- [x] Handle nested upload keys, mixed named and numeric indices, and depth limits in phphttp.
+- [x] Apply runtime INI values and resolve PHPT magic paths. Exercise 55 complete php-src files in source and compiled modes with `make test-extensions`.
+- [ ] Run PHPT CLEAN on ordinary success and failure. Cover skipped tests, early exit and cleanup errors with writable fixtures.
+- [ ] Separate SKIPIF state from FILE and test fixture environment and standard input sections against php-src.
+- [ ] Register HTTP and FastCGI uploads with PHP's SAPI. Verify is_uploaded_file, move_uploaded_file, repeated moves, normal file rejection and request cleanup. Keep registration inaccessible to guest scripts.
+- [ ] Improve native target checks for Linux libc and SDK header changes. Verify cache invalidation with compiler fixtures.
+- [ ] Extend native coverage with a pinned upstream PECL extension that exercises missing SDK functions. Test original sources, notices, link and load.
+- [ ] Exercise FPM shared image recovery on read failure and compare private memory use including master startup.
+- [ ] Recheck Packagist, tool suites, native extensions, HTTP, FastCGI and public CLI installation. Record the final counts and any remaining limits.
 
 ## Design decisions before further work
 

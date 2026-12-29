@@ -22,7 +22,7 @@ func sections(data string) (map[string]string, error) {
 	for i, m := range matches {
 		key := data[m[2]:m[3]]
 		switch key {
-		case "TEST", "EXTENSIONS", "SKIPIF", "FILE", "EXPECT", "EXPECTF", "EXPECTREGEX":
+		case "TEST", "INI", "EXTENSIONS", "SKIPIF", "FILE", "EXPECT", "EXPECTF", "EXPECTREGEX":
 		default:
 			return nil, fmt.Errorf("unsupported PHPT section %s", key)
 		}
@@ -91,8 +91,49 @@ func runPHPT(ctx context.Context, p *php.PHP, name string) error {
 			return fmt.Errorf("%w: missing %s", skipped, ext)
 		}
 	}
+	if ini, ok := fields["INI"]; ok {
+		encoded := base64.StdEncoding.EncodeToString([]byte(ini))
+		_, err = eval(`(static function(){
+        $ini=parse_ini_string(base64_decode('` + encoded + `'));
+        if ($ini===false) throw new RuntimeException("Invalid PHPT INI");
+        foreach ($ini as $key=>$value) {
+            if (!is_string($value)||ini_set($key,$value)===false) throw new RuntimeException("Unsupported PHPT directive ".$key);
+        }
+        })();`)
+		if err != nil {
+			return err
+		}
+	}
+	// Resolve magic constants only in PHP tokens. Never rewrite quoted
+	// strings, comments or inline HTML and never overwrite a sibling file.
+	fixture := func(src, suffix string) (string, error) {
+		if strings.Contains(strings.ToUpper(src), "__DIR__") || strings.Contains(strings.ToUpper(src), "__FILE__") {
+			encode := func(s string) string { return "base64_decode('" + base64.StdEncoding.EncodeToString([]byte(s)) + "')" }
+			file := "/" + strings.TrimSuffix(name, ".phpt") + suffix
+			result, err := eval(`(static function($src,$file){
+                $out='';
+                foreach(token_get_all($src) as $t){
+                    $out.=is_string($t)?$t:match($t[0]){
+                        T_DIR=>var_export(dirname($file),true),
+                        T_FILE=>var_export($file,true),
+                        default=>$t[1]
+                    };
+                }
+                echo base64_encode($out);
+            })(` + encode(src) + "," + encode(file) + ");")
+			if err != nil {
+				return "", err
+			}
+			b, err := base64.StdEncoding.DecodeString(result)
+			if err != nil {
+				return "", err
+			}
+			src = string(b)
+		}
+		return eval("?>" + src)
+	}
 	if src := fields["SKIPIF"]; src != "" {
-		result, err := eval("?>" + src)
+		result, err := fixture(src, ".skip.php")
 		if err != nil {
 			return err
 		}
@@ -103,7 +144,7 @@ func runPHPT(ctx context.Context, p *php.PHP, name string) error {
 			return fmt.Errorf("unexpected SKIPIF output %q", result)
 		}
 	}
-	got, err := eval("?>" + fields["FILE"])
+	got, err := fixture(fields["FILE"], ".php")
 	if err != nil {
 		return err
 	}

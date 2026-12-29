@@ -245,3 +245,40 @@ func TestStreaming(t *testing.T) {
 		}
 	}
 }
+
+func TestNestedUploads(t *testing.T) {
+	var body bytes.Buffer
+	m := multipart.NewWriter(&body)
+	for _, field := range []string{"my.docs[team][3]", "my.docs[team][]", "my.docs[][avatar]"} {
+		f, err := m.CreateFormFile(field, "one.txt")
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.Write([]byte("hello"))
+	}
+	m.Close()
+	cfg := php.Config{FS: fstest.MapFS{"index.php": {Data: []byte(`<?php
+ $f=$_FILES['my_docs'];
+ echo $f['name']['team'][3],$f['size']['team'][4],$f['error'][0]['avatar'],file_get_contents($f['tmp_name']['team'][4]);`)}}}
+	req := httptest.NewRequest("POST", "/", &body)
+	req.Header.Set("Content-Type", m.FormDataContentType())
+	w := httptest.NewRecorder()
+	Handler(cfg, "index.php").ServeHTTP(w, req)
+	if w.Code != 200 || w.Body.String() != "one.txt50hello" {
+		t.Fatal(w.Code, w.Body.String())
+	}
+}
+
+func TestInvalidUploadPaths(t *testing.T) {
+	for _, field := range []string{"a[b", "a[]suffix", "a[b[c]", "a" + strings.Repeat("[]", 65)} {
+		var body bytes.Buffer
+		m := multipart.NewWriter(&body)
+		if _, err := m.CreateFormFile(field, "x"); err != nil {
+			t.Fatal(err)
+		}
+		m.Close()
+		if _, _, err := multipartFields(body.Bytes(), m.Boundary()); err == nil {
+			t.Fatal(field)
+		}
+	}
+}

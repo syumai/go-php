@@ -47,11 +47,18 @@ func multipartFields(body []byte, boundary string) (string, [][]string, error) {
 			values.Add(key, string(data))
 			continue
 		}
-		base := strings.TrimSuffix(key, "[]")
+		base, rest, nested := strings.Cut(key, "[")
+		for depth := 1; nested; depth++ {
+			index, tail, ok := strings.Cut(rest, "]")
+			if !ok || depth > 64 || strings.Contains(index, "[") || tail != "" && !strings.HasPrefix(tail, "[") {
+				return "", nil, fmt.Errorf("invalid nested file field")
+			}
+			rest, nested = strings.CutPrefix(tail, "[")
+		}
 		if len(rows) >= 20 || strings.ContainsAny(base, "[]") || base == "" {
 			return "", nil, fmt.Errorf("unsupported file field")
 		}
-		norm := strings.NewReplacer(".", " ", "_", " ").Replace(base)
+		norm := strings.NewReplacer(".", "_", " ", "_").Replace(base)
 		if old, ok := array[norm]; ok && old != (base != key) {
 			return "", nil, fmt.Errorf("mixed upload fields")
 		}
@@ -67,8 +74,8 @@ func multipartFields(body []byte, boundary string) (string, [][]string, error) {
 const uploadPrelude = `
 $_FILES=[];
 foreach ($uploads as [$field,$file,$full,$type,$encoded]) {
-    $array=str_ends_with($field,'[]');
-    $key=str_replace([' ','.'],'_', $array?substr($field,0,-2):$field);
+    $indices=explode('[',$field);
+    $key=str_replace([' ','.'],'_',array_shift($indices));
     $bytes=base64_decode($encoded);
     $handle=$file===''?false:tmpfile();
     $valid=$handle && fwrite($handle,$bytes)===strlen($bytes);
@@ -77,8 +84,17 @@ foreach ($uploads as [$field,$file,$full,$type,$encoded]) {
        'error'=>$valid?UPLOAD_ERR_OK:($file===''?UPLOAD_ERR_NO_FILE:($handle?UPLOAD_ERR_CANT_WRITE:UPLOAD_ERR_NO_TMP_DIR)),
        'size'=>$valid?strlen($bytes):0];
     if ($handle) $GLOBALS['__gphp_uploads'][]=$handle;
-    if (!$array) $_FILES[$key]=$info;
-    else foreach ($info as $k=>$v) $_FILES[$key][$k][]=$v;
+    foreach ($info as $k=>$v) {
+        $slot=&$_FILES[$key][$k];
+        foreach ($indices as $index) {
+            if (!is_array($slot)) $slot=[];
+            $index=substr($index,0,-1);
+            if ($index==='') $slot=&$slot[];
+            else $slot=&$slot[$index];
+        }
+        $slot=$v;
+        unset($slot);
+    }
 }
-unset($uploads,$array,$field,$file,$full,$type,$key,$encoded,$bytes,$handle,$valid,$info,$k,$v);
+unset($uploads,$indices,$index,$field,$file,$full,$type,$key,$encoded,$bytes,$handle,$valid,$info,$k,$v);
 `

@@ -221,7 +221,10 @@ headers to PHP and returns status, headers and output. Serve static files
 separately. Multipart requests accept up to 20 files within the same
 2 MiB body limit. Use scalar, array or nested fields such as
 `photos[team][]` up to 64 levels deep. Read the guest temporary path from
-`$_FILES` during the request. SAPI registration for is_uploaded_file and
+`$_FILES` during the request. HTTP and FastCGI servers discard the host
+`TMPDIR`. The runtime provides a private guest `/tmp` when the application
+does not already supply that path. Library callers retain control over the
+environment supplied through `php.Config`. SAPI registration for is_uploaded_file and
 move_uploaded_file is unavailable.
 
 Use `http run -stream` or `http build -stream` for synchronous HTTP output

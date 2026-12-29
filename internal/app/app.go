@@ -181,7 +181,15 @@ func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []stri
 	}
 	c := cliConfig()
 	if s.HTTP {
-		c = php.Config{Env: os.Environ()}
+		// The server inherits the host temporary directory, which usually
+		// has no corresponding path inside the application mount. Let the
+		// runtime provision its per-request /tmp for multipart uploads.
+		c = php.Config{}
+		for _, entry := range os.Environ() {
+			if !strings.HasPrefix(entry, "TMPDIR=") {
+				c.Env = append(c.Env, entry)
+			}
+		}
 	}
 	c.MaxMemory = s.MaxMemory
 	c.Extensions = s.Extensions

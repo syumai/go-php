@@ -22,3 +22,8 @@ if "$gphp" licenses -strict -binary ./hello > strict.txt 2> strict.err; then
     exit 1
 fi
 cmp notices.txt strict.txt
+./suite -readonly -run Greeting -timeout 10s | grep -q '1 tests, 0 failed'
+if ./suite -run Missing; then
+    echo 'Empty test selection succeeded' >&2
+    exit 1
+fi

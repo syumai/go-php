@@ -7,9 +7,9 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
-	"sync"
 
 	php "github.com/syumai/go-php"
 )
@@ -18,6 +18,9 @@ func (s *Spec) TestFlags(f *flag.FlagSet) {
 	if s.Jobs == 0 {
 		s.Jobs = 1
 	}
+	f.BoolVar(&s.ReadOnly, "readonly", s.ReadOnly, "share one read-only application snapshot")
+	f.StringVar(&s.TestPattern, "run", s.TestPattern, "run tests whose relative paths match the regular expression")
+	f.DurationVar(&s.TestTimeout, "timeout", s.TestTimeout, "time limit per test (zero disables)")
 	f.BoolVar(&s.Verbose, "v", s.Verbose, "print successful test output")
 	f.IntVar(&s.Jobs, "j", s.Jobs, "parallel tests")
 }
@@ -49,42 +52,76 @@ func Discover(files fs.FS, paths []string) ([]string, error) {
 	return slices.Compact(tests), nil
 }
 
-func (s Spec) runTests(ctx context.Context, cfg php.Config) (int, error) {
+// SelectedTests keeps the compiled suite intact so filters can be overridden at launch.
+func (s Spec) SelectedTests() ([]string, error) {
 	if s.Jobs < 1 {
-		return 2, fmt.Errorf("-j must be positive")
+		return nil, fmt.Errorf("-j must be positive")
 	}
-	type outcome struct {
-		stdout, stderr strings.Builder
-		code           int
-		err            error
+	if s.TestTimeout < 0 {
+		return nil, fmt.Errorf("-timeout cannot be negative")
 	}
-	results := make([]outcome, len(s.Tests))
-	work := make(chan int)
-	var wg sync.WaitGroup
-	for range min(s.Jobs, len(s.Tests)) {
-		wg.Go(func() {
-			for i := range work {
-				out := &results[i]
-				c := cfg
-				c.Stdout, c.Stderr = &out.stdout, &out.stderr
-				out.code, out.err = s.executePHP(ctx, c, func(p *php.PHP) error { return p.RunFile(ctx, s.Tests[i], nil) })
-			}
-		})
+	if s.TestPattern == "" {
+		return s.Tests, nil
 	}
-	for i := range s.Tests {
-		work <- i
+	re, err := regexp.Compile(s.TestPattern)
+	if err != nil {
+		return nil, fmt.Errorf("-run: %w", err)
 	}
-	close(work)
-	wg.Wait()
+	var tests []string
+	for _, name := range s.Tests {
+		if re.MatchString(name) {
+			tests = append(tests, name)
+		}
+	}
+	if len(tests) == 0 {
+		return nil, fmt.Errorf("no test paths match %q", s.TestPattern)
+	}
+	return tests, nil
+}
+
+type outcome struct {
+	stdout, stderr strings.Builder
+	code           int
+	err            error
+}
+
+func (s Spec) runTest(ctx context.Context, c php.Config, name string) *outcome {
+	if s.TestTimeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, s.TestTimeout)
+		defer cancel()
+	}
+	out := new(outcome)
+	c.Stdout, c.Stderr = &out.stdout, &out.stderr
+	out.code, out.err = s.executePHP(ctx, c, func(p *php.PHP) error { return p.RunFile(ctx, name, nil) })
+	return out
+}
+
+func (s Spec) runTests(ctx context.Context, cfg php.Config) (int, error) {
+	tests, err := s.SelectedTests()
+	if err != nil {
+		return 2, err
+	}
+	// A sliding window bounds retained output while preserving discovery order.
+	slots := make([]chan *outcome, min(s.Jobs, len(tests)))
+	launch := func(slot chan *outcome, name string) { go func() { slot <- s.runTest(ctx, cfg, name) }() }
+	for i := range slots {
+		slots[i] = make(chan *outcome, 1)
+		launch(slots[i], tests[i])
+	}
 	failed := 0
-	for i := range results {
-		v := &results[i]
+	for i, name := range tests {
+		slot := slots[i%len(slots)]
+		v := <-slot
+		if next := i + len(slots); next < len(tests) {
+			launch(slot, tests[next])
+		}
 		status := "ok"
 		if v.err != nil || v.code != 0 {
 			failed++
 			status = "FAIL"
 		}
-		fmt.Println(status, s.Tests[i])
+		fmt.Println(status, name)
 		if v.err != nil {
 			fmt.Fprintln(os.Stderr, v.err)
 		}
@@ -93,7 +130,7 @@ func (s Spec) runTests(ctx context.Context, cfg php.Config) (int, error) {
 			fmt.Fprint(os.Stderr, v.stderr.String())
 		}
 	}
-	fmt.Printf("%d tests, %d failed\n", len(results), failed)
+	fmt.Printf("%d tests, %d failed\n", len(tests), failed)
 	if failed != 0 {
 		return 1, nil
 	}

@@ -12,6 +12,7 @@ import (
 	"io/fs"
 	"os"
 	"strings"
+	"time"
 
 	php "github.com/syumai/go-php"
 	"github.com/syumai/go-php/ext"
@@ -31,7 +32,9 @@ type Spec struct {
 	Entry                                             string
 	HTTP, FastCGI, Test, Verbose, ReadOnly, Collation bool
 	Addr                                              string
-	Jobs                                              int
+	Jobs, Workers                                     int
+	TestPattern                                       string
+	TestTimeout                                       time.Duration
 	Tests                                             []string
 }
 
@@ -137,7 +140,7 @@ func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []stri
 		c = php.Config{Env: os.Environ()}
 	}
 	c.Extensions = Extensions
-	if s.HTTP && s.ReadOnly {
+	if (s.HTTP || s.Test) && s.ReadOnly {
 		if files == nil {
 			files = os.DirFS(root)
 		}

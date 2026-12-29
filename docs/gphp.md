@@ -119,10 +119,18 @@ gphp’s Composer and extension source caches. PECL and PIE downloads are checke
 gphp test -root examples/shop -v -j 2
 gphp test -root examples/shop -c -o shop.test
 ./shop.test -v
+./shop.test -readonly -run Greeting -timeout 10s
 ```
 
 Test paths are relative to -root (default current directory). Pass scripts
 explicitly or discover `*Test.php`, `*.test.php` and `test_*.php` in tests/.
+Use `-run` with a Go regular expression on relative paths. An empty selection
+fails. A compiled suite accepts a new filter at launch. Use `-timeout` for
+a cooperative deadline per script (default unlimited). With `-readonly`,
+the suite shares one immutable application snapshot across fresh interpreters.
+Leave it off for tests that write into the application tree. Output is reported
+in discovery order with up to `-j` scripts in flight (default one).
+
 Each file runs as a standalone script. A nonzero exit fails the test.
 For a framework runner, use its PHP entry point, e.g. `gphp run vendor/bin/phpunit`
 if its required extensions are available.

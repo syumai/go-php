@@ -23,7 +23,7 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
   gphp run [-ext SOURCE] [-f file | -r code | -] [args...]
   gphp run [-ext SOURCE] -l file.php | -m | -v
   gphp build [-ext SOURCE] [-root dir] [-o output] script.php
-  gphp test [-ext SOURCE] [-root dir] [-v] [-j N] [-c -o output] [paths...]
+  gphp test [-ext SOURCE] [-root dir] [-v] [-j N] [-run regex] [-readonly] [-timeout duration] [-c -o output] [paths...]
   gphp http run [-ext SOURCE] [-readonly] [-root dir] [-addr localhost:8080] public/index.php
   gphp http build [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
   gphp fpm [run|build] [-y pool.conf] [-addr address] public/index.php
@@ -203,6 +203,11 @@ func Run(ctx context.Context, args []string) (int, error) {
 	}
 	if (command == "build" || compile) && len(args) > 0 {
 		return 2, fmt.Errorf("pass arguments to the built program")
+	}
+	if spec.Test {
+		if _, err := spec.SelectedTests(); err != nil {
+			return 2, err
+		}
 	}
 	if spec.Test && out != "" && !compile {
 		return 2, fmt.Errorf("-o requires -c")

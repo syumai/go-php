@@ -28,6 +28,7 @@ var adapters embed.FS
 type extensionInfo struct {
 	ABI          int
 	Mode, Target string
+	Libc         string `json:",omitempty"`
 	Package      string `json:",omitempty"`
 }
 
@@ -144,6 +145,10 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 	if err != nil {
 		return err
 	}
+	libc, err := nativeABI(ctx)
+	if err != nil {
+		return err
+	}
 	work, err := os.MkdirTemp("", "gphp-sdk-")
 	if err != nil {
 		return err
@@ -162,7 +167,7 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 		if err != nil {
 			return err
 		}
-		cache, _ = packageCache(work, mode, pkg.digest)
+		cache, _ = packageCache(work, mode, pkg.digest+libc)
 		if cache != "" {
 			if fi, err := os.Stat(cache); err == nil && fi.IsDir() {
 				return os.CopyFS(dst, os.DirFS(cache))
@@ -214,7 +219,7 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 	if err != nil {
 		return err
 	}
-	info := extensionInfo{ABI: 3, Mode: mode}
+	info := extensionInfo{ABI: 3, Mode: mode, Libc: libc}
 	if pkg.name != "" {
 		info.Package = pkg.name + "@" + pkg.version
 	}
@@ -222,10 +227,7 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 	if runtime.GOOS != "darwin" && runtime.GOOS != "linux" {
 		return fmt.Errorf("unsupported native extension target %s", info.Target)
 	}
-	cc := os.Getenv("CC")
-	if cc == "" {
-		cc = "cc"
-	}
+	cc := compiler()
 	args = append(args, "-fPIC", "-fvisibility=hidden")
 	if pkg.name == "lzf" {
 		args = append(args, "-Ilib")
@@ -348,15 +350,17 @@ func attachExtensions(ctx context.Context, temp string, spec app.Spec, mod []byt
 		if info.ABI != 3 {
 			return nil, "", fmt.Errorf("rebuild %s with gphp ext build (SDK v3)", source)
 		}
-		osname, arch := os.Getenv("GOOS"), os.Getenv("GOARCH")
-		if osname == "" {
-			osname = runtime.GOOS
-		}
-		if arch == "" {
-			arch = runtime.GOARCH
-		}
-		if info.Target != osname+"/"+arch {
+		if info.Target != nativeTarget() {
 			return nil, "", fmt.Errorf("%s requires %s", source, info.Target)
+		}
+		if info.Libc != "" && runtime.GOOS == "linux" {
+			libc, err := nativeABI(ctx)
+			if err != nil {
+				return nil, "", err
+			}
+			if libc != info.Libc {
+				return nil, "", fmt.Errorf("%s requires %s, got %s", source, info.Libc, libc)
+			}
 		}
 		fmt.Fprintf(&imports, "%s %q\n", name, module+"/gphpbuild/"+name)
 		fmt.Fprintf(&factories, "%s.Open,\n", name)

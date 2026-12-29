@@ -36,6 +36,7 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
   gphp mod tidy | download [--locked] [--no-dev] [--composer]
   gphp clean -modcache
   gphp licenses [-strict] [-binary executable]
+  gphp toolchain
   gphp version
 
 SOURCE is a C file, a prebuilt directory or a package shown by gphp ext list.
@@ -61,6 +62,8 @@ func Run(ctx context.Context, args []string) (int, error) {
 		return 0, extensionCmd(ctx, args)
 	case "licenses":
 		return 0, licenses(args, os.Stdout)
+	case "toolchain":
+		return 0, toolchain(ctx)
 	case "version", "-v":
 		return spec.Eval(ctx, ".", "<?= 'PHP ', PHP_VERSION, PHP_EOL ?>", nil)
 	case "get", "mod", "clean":

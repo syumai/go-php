@@ -19,7 +19,8 @@ func Run(ctx context.Context, command string, args []string) (int, error) {
 		if err != nil {
 			return 1, err
 		}
-		for _, cache := range []string{dir, filepath.Join(filepath.Dir(dir), "extensions"), filepath.Join(filepath.Dir(dir), "native"), filepath.Join(filepath.Dir(dir), "runners")} {
+		for _, name := range []string{"composer", "extensions", "native", "runners", "vendor"} {
+			cache := filepath.Join(filepath.Dir(dir), name)
 			if err := os.RemoveAll(cache); err != nil {
 				return 1, err
 			}

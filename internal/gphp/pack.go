@@ -3,6 +3,7 @@ package gphp
 import (
 	"archive/zip"
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"io"
 	"io/fs"
@@ -76,6 +77,7 @@ func pack(ctx context.Context, dir, exclude, target string, spec app.Spec, inven
 			return err
 		}
 	}
+	var vendor []vendorEntry
 	missing := map[string]bool{}
 	if spec.Entry != "" {
 		missing[spec.Entry] = true
@@ -126,6 +128,15 @@ func pack(ctx context.Context, dir, exclude, target string, spec app.Spec, inven
 			return fmt.Errorf("build directory inside application root: use a narrower -root or move TMPDIR")
 		}
 		report("file", name, info.Size())
+		if strings.HasPrefix(name, "vendor/") {
+			h := sha256.New()
+			if _, err = io.Copy(h, src); err != nil {
+				return err
+			}
+			vendor = append(vendor, vendorEntry{name, [32]byte(h.Sum(nil))})
+			delete(missing, name)
+			return nil
+		}
 		dst, err := z.Create(name)
 		if err != nil {
 			return err
@@ -139,6 +150,9 @@ func pack(ctx context.Context, dir, exclude, target string, spec app.Spec, inven
 	}
 	for name := range missing {
 		return fmt.Errorf("missing or excluded script %s", name)
+	}
+	if err := packVendor(ctx, root, z, vendor); err != nil {
+		return err
 	}
 	return z.Close()
 }

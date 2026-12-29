@@ -21,24 +21,29 @@ import (
 	"github.com/syumai/go-php/internal/fpm"
 )
 
-// Extensions is filled by the generated main package before execution.
-var Extensions []ext.Factory
-
+// Spec is the execution plan shared by gphp and the generated program.
+// Build inputs and executable Go factories never enter the JSON payload.
 type Spec struct {
-	Pool           fpm.Config
-	Builtins       []string `json:"-"`
-	EvalSource     *string  `json:",omitempty"`
-	ExtensionPaths []string `json:"-"`
-	DiskRoot       string   `json:",omitempty"`
+	Entry     string
+	MaxMemory uint64
+	ReadOnly  bool
 
-	MaxMemory                                         uint64
-	Entry                                             string
-	HTTP, FastCGI, Test, Verbose, ReadOnly, Collation bool
-	Addr                                              string
-	Jobs, Workers                                     int
-	TestPattern                                       string
-	TestTimeout                                       time.Duration
-	Tests                                             []string
+	// Extension runners reference the source tree instead of packaging it.
+	Builtins, ExtensionPaths []string      `json:"-"`
+	Extensions               []ext.Factory `json:"-"`
+	EvalSource               *string       `json:",omitempty"`
+	DiskRoot                 string        `json:",omitempty"`
+
+	HTTP, FastCGI bool
+	Addr          string
+	Workers       int
+	Pool          fpm.Config
+
+	Test, Verbose bool
+	Jobs          int
+	TestPattern   string
+	TestTimeout   time.Duration
+	Tests         []string
 }
 
 func (s *Spec) MemoryFlag(f *flag.FlagSet) {
@@ -57,8 +62,8 @@ func (s *Spec) MemoryFlag(f *flag.FlagSet) {
 
 func (s Spec) HasExtensions() bool { return len(s.ExtensionPaths)+len(s.Builtins) > 0 }
 
-func Main(data, config string) {
-	code, err := embedded(data, config)
+func Main(data, config string, extensions []ext.Factory) {
+	code, err := embedded(data, config, extensions)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		code = 1
@@ -66,8 +71,8 @@ func Main(data, config string) {
 	os.Exit(code)
 }
 
-func embedded(data, config string) (int, error) {
-	var s Spec
+func embedded(data, config string, extensions []ext.Factory) (int, error) {
+	s := Spec{Extensions: extensions}
 	if err := json.Unmarshal([]byte(config), &s); err != nil {
 		return 1, err
 	}
@@ -104,7 +109,7 @@ func (s Spec) Eval(ctx context.Context, root, code string, args []string) (int, 
 	c := cliConfig()
 	c.Root = root
 	c.MaxMemory = s.MaxMemory
-	c.Extensions = Extensions
+	c.Extensions = s.Extensions
 	var b strings.Builder
 	b.WriteString("$argv=['-',")
 	for _, v := range args {
@@ -159,7 +164,7 @@ func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []stri
 		c = php.Config{Env: os.Environ()}
 	}
 	c.MaxMemory = s.MaxMemory
-	c.Extensions = Extensions
+	c.Extensions = s.Extensions
 	if (s.HTTP || s.Test) && s.ReadOnly {
 		if files == nil {
 			files = os.DirFS(root)

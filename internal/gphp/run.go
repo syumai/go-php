@@ -115,7 +115,7 @@ func Run(ctx context.Context, args []string) (int, error) {
 		f.BoolVar(&spec.FastCGI, "fcgi", false, "package a FastCGI responder")
 	}
 	if !spec.HTTP && command != "image" {
-		f.BoolVar(&spec.Collation, "collation", false, "deprecated, ICU collation is always available")
+		f.Bool("collation", false, "deprecated, ICU collation is always available")
 	}
 	var timeout time.Duration
 	var compile bool

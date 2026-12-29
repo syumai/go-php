@@ -280,20 +280,14 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 // Only explicitly selected, trusted build inputs become Go imports.
 func attachExtensions(ctx context.Context, temp string, spec app.Spec, mod []byte, env []string) ([]byte, string, error) {
 	cgo := "0"
-	if !spec.HasExtensions() {
-		return mod, cgo, nil
-	}
 	if len(env) > 0 && len(spec.ExtensionPaths) > 0 {
 		return nil, "", fmt.Errorf("scratch images do not support native extensions")
 	}
-	var imports, init strings.Builder
-	imports.WriteString("package main\nimport (\n\"github.com/syumai/go-php/internal/app\"\n")
-	init.WriteString("func init(){\n")
-	if len(spec.Builtins) > 0 {
-		imports.WriteString("\"github.com/syumai/go-php/ext\"\n")
-		for _, name := range spec.Builtins {
-			fmt.Fprintf(&init, "app.Extensions=append(app.Extensions,ext.Builtin(%q))\n", name)
-		}
+	var imports, factories strings.Builder
+	imports.WriteString("package main\nimport (\n\"github.com/syumai/go-php/ext\"\n")
+	factories.WriteString("var extensions=[]ext.Factory{\n")
+	for _, name := range spec.Builtins {
+		fmt.Fprintf(&factories, "ext.Builtin(%q),\n", name)
 	}
 	load := false
 	packages := map[string]bool{}
@@ -354,12 +348,12 @@ func attachExtensions(ctx context.Context, temp string, spec app.Spec, mod []byt
 			return nil, "", fmt.Errorf("%s requires %s", source, info.Target)
 		}
 		fmt.Fprintf(&imports, "%s %q\n", name, module+"/gphpbuild/"+name)
-		fmt.Fprintf(&init, "app.Extensions=append(app.Extensions,%s.Open)\n", name)
+		fmt.Fprintf(&factories, "%s.Open,\n", name)
 	}
 	if load {
 		mod = append(mod, []byte("\nrequire github.com/ebitengine/purego v0.11.3\n")...)
 	}
-	return mod, cgo, os.WriteFile(filepath.Join(temp, "extensions.go"), []byte(imports.String()+")\n"+init.String()+"}\n"), 0600)
+	return mod, cgo, os.WriteFile(filepath.Join(temp, "extensions.go"), []byte(imports.String()+")\n"+factories.String()+"}\n"), 0600)
 }
 
 func runExtensions(ctx context.Context, root string, spec app.Spec, args []string) (int, error) {

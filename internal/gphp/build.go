@@ -102,7 +102,7 @@ import (
 )
 //go:embed app.zip
 var data string
-func main(){ app.Main(data,%q) }
+func main(){ app.Main(data,%q,extensions) }
 `, config)
 	if err := os.WriteFile(filepath.Join(temp, "main.go"), []byte(main), 0600); err != nil {
 		return err

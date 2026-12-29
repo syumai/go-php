@@ -60,7 +60,7 @@ addr=127.0.0.1:${PORT:-18417}
 server=$!
 sleep 1
 kill -0 "$server"
-for i in 1 2; do
+for i in 1 2 3 4; do
     test "$(curl -fsS --max-time 20 "http://$addr/")" = 'ok' || { cat server.log >&2; exit 1; }
 done
 echo 'PECL checks passed'

@@ -180,8 +180,12 @@ return. A script that exits early can bypass this check.
 
 PHPT files require TEST, FILE and exactly one of EXPECT, EXPECTF or
 EXPECTREGEX. The latter two use the embedded PHP PCRE engine. EXTENSIONS
-and SKIPIF can mark skips. INI accepts runtime settings supported by
-ini_set. Other sections fail explicitly. FILE runs through eval with
+and SKIPIF can mark skips. SKIPIF runs in a separate interpreter.
+INI accepts runtime settings supported by ini_set. ENV supplies guest
+variables and STDIN preserves the fixture bytes. CLEAN runs after a FILE
+attempt, including mismatches and ordinary exits. A terminated interpreter
+requires a fresh mount for cleanup, so only disk writes persist across
+that boundary. Other sections fail explicitly. FILE runs through eval with
 `__DIR__` and `__FILE__` tokens resolved to the expected guest script path.
 The runner never writes this synthetic script to disk.
 Use `-json` for one JSON record per file. Failed tests include captured

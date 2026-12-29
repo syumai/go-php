@@ -22,7 +22,7 @@ func sections(data string) (map[string]string, error) {
 	for i, m := range matches {
 		key := data[m[2]:m[3]]
 		switch key {
-		case "TEST", "INI", "EXTENSIONS", "SKIPIF", "FILE", "EXPECT", "EXPECTF", "EXPECTREGEX":
+		case "TEST", "ENV", "STDIN", "CLEAN", "INI", "EXTENSIONS", "SKIPIF", "FILE", "EXPECT", "EXPECTF", "EXPECTREGEX":
 		default:
 			return nil, fmt.Errorf("unsupported PHPT section %s", key)
 		}
@@ -52,9 +52,12 @@ func sections(data string) (map[string]string, error) {
 	return fields, nil
 }
 
-func runPHPT(ctx context.Context, p *php.PHP, name string) error {
-	eval := func(source string) (string, error) {
+func runPHPT(ctx context.Context, p *php.PHP, cfg php.Config, name string) (outErr error) {
+	eval := func(p *php.PHP, source string) (string, error) {
 		r, err := p.Eval(ctx, source)
+		if errors.Is(err, php.ErrClosed) {
+			return "", err
+		}
 		if code, ok := php.ExitCode(err); ok && code == 0 {
 			err = nil
 		}
@@ -70,13 +73,55 @@ func runPHPT(ctx context.Context, p *php.PHP, name string) error {
 		return strings.TrimSpace(strings.ReplaceAll(r.Stdout, "\r\n", "\n")), nil
 	}
 	path := base64.StdEncoding.EncodeToString([]byte("/" + name))
-	data, err := eval("echo file_get_contents(base64_decode('" + path + "'));")
+	data, err := eval(p, "echo base64_encode(file_get_contents(base64_decode('"+path+"')));")
 	if err != nil {
 		return err
 	}
-	fields, err := sections(data + "\n")
+	raw, err := base64.StdEncoding.DecodeString(data)
 	if err != nil {
 		return err
+	}
+	fields, err := sections(string(raw))
+	if err != nil {
+		return err
+	}
+	_, stdin := fields["STDIN"]
+	if stdin || fields["ENV"] != "" {
+		if stdin {
+			cfg.Stdin = strings.NewReader(fields["STDIN"])
+		}
+		env := append([]string(nil), cfg.Env...)
+		for _, line := range strings.Split(strings.TrimSpace(fields["ENV"]), "\n") {
+			line = strings.TrimSuffix(line, "\r")
+			if line == "" {
+				continue
+			}
+			key, _, ok := strings.Cut(line, "=")
+			if !ok || key == "" || strings.ContainsRune(line, 0) {
+				return errors.New("invalid PHPT ENV setting")
+			}
+			keep := env[:0]
+			for _, entry := range env {
+				if !strings.HasPrefix(entry, key+"=") {
+					keep = append(keep, entry)
+				}
+			}
+			env = append(keep, line)
+		}
+		cfg.Env = env
+		if err := p.Close(); err != nil {
+			return err
+		}
+		p, err = php.New(cfg)
+		if err != nil {
+			return err
+		}
+		defer func() { outErr = errors.Join(outErr, p.Close()) }()
+		if stdin {
+			if _, err := eval(p, `if (!defined('STDIN')) define('STDIN',fopen('php://stdin','rb'));`); err != nil {
+				return err
+			}
+		}
 	}
 	for _, ext := range strings.Fields(fields["EXTENSIONS"]) {
 		v, err := p.Call(ctx, "extension_loaded", php.ValueOf(ext))
@@ -93,8 +138,8 @@ func runPHPT(ctx context.Context, p *php.PHP, name string) error {
 	}
 	if ini, ok := fields["INI"]; ok {
 		encoded := base64.StdEncoding.EncodeToString([]byte(ini))
-		_, err = eval(`(static function(){
-        $ini=parse_ini_string(base64_decode('` + encoded + `'));
+		_, err = eval(p, `(static function(){
+        $ini=parse_ini_string(base64_decode('`+encoded+`'));
         if ($ini===false) throw new RuntimeException("Invalid PHPT INI");
         foreach ($ini as $key=>$value) {
             if (!is_string($value)||ini_set($key,$value)===false) throw new RuntimeException("Unsupported PHPT directive ".$key);
@@ -106,11 +151,11 @@ func runPHPT(ctx context.Context, p *php.PHP, name string) error {
 	}
 	// Resolve magic constants only in PHP tokens. Never rewrite quoted
 	// strings, comments or inline HTML and never overwrite a sibling file.
-	fixture := func(src, suffix string) (string, error) {
+	fixture := func(p *php.PHP, src, suffix string) (string, error) {
 		if strings.Contains(strings.ToUpper(src), "__DIR__") || strings.Contains(strings.ToUpper(src), "__FILE__") {
 			encode := func(s string) string { return "base64_decode('" + base64.StdEncoding.EncodeToString([]byte(s)) + "')" }
 			file := "/" + strings.TrimSuffix(name, ".phpt") + suffix
-			result, err := eval(`(static function($src,$file){
+			result, err := eval(p, `(static function($src,$file){
                 $out='';
                 foreach(token_get_all($src) as $t){
                     $out.=is_string($t)?$t:match($t[0]){
@@ -120,7 +165,7 @@ func runPHPT(ctx context.Context, p *php.PHP, name string) error {
                     };
                 }
                 echo base64_encode($out);
-            })(` + encode(src) + "," + encode(file) + ");")
+            })(`+encode(src)+","+encode(file)+");")
 			if err != nil {
 				return "", err
 			}
@@ -130,10 +175,19 @@ func runPHPT(ctx context.Context, p *php.PHP, name string) error {
 			}
 			src = string(b)
 		}
-		return eval("?>" + src)
+		return eval(p, "?>"+src)
 	}
 	if src := fields["SKIPIF"]; src != "" {
-		result, err := fixture(src, ".skip.php")
+		probeCfg := cfg
+		probeCfg.Stdin = strings.NewReader("")
+		probe, err := php.New(probeCfg)
+		if err != nil {
+			return err
+		}
+		result, err := fixture(probe, src, ".skip.php")
+		if closeErr := probe.Close(); err == nil {
+			err = closeErr
+		}
 		if err != nil {
 			return err
 		}
@@ -144,22 +198,44 @@ func runPHPT(ctx context.Context, p *php.PHP, name string) error {
 			return fmt.Errorf("unexpected SKIPIF output %q", result)
 		}
 	}
-	got, err := fixture(fields["FILE"], ".php")
+	if src := fields["CLEAN"]; src != "" {
+		defer func() {
+			// Preserve private mount changes while the interpreter is live.
+			// After exit the mount is gone, but disk writes still need cleanup.
+			result, err := fixture(p, src, ".clean.php")
+			if errors.Is(err, php.ErrClosed) {
+				fresh, e := php.New(cfg)
+				err = e
+				if e == nil {
+					result, err = fixture(fresh, src, ".clean.php")
+					if closeErr := fresh.Close(); err == nil {
+						err = closeErr
+					}
+				}
+			}
+			if err != nil {
+				outErr = errors.Join(outErr, fmt.Errorf("PHPT CLEAN: %v", err))
+			} else if result != "" {
+				outErr = errors.Join(outErr, fmt.Errorf("unexpected CLEAN output %.512q", result))
+			}
+		}()
+	}
+	got, err := fixture(p, fields["FILE"], ".php")
 	if err != nil {
 		return err
 	}
-	want := strings.TrimSpace(fields["EXPECT"])
+	want := strings.TrimSpace(strings.ReplaceAll(fields["EXPECT"], "\r\n", "\n"))
 	matched := got == want
 	if _, literal := fields["EXPECT"]; !literal {
 		pattern := ""
 		if format, ok := fields["EXPECTF"]; ok {
-			want = strings.TrimSpace(format)
+			want = strings.TrimSpace(strings.ReplaceAll(format, "\r\n", "\n"))
 			pattern, err = formatPattern(want)
 			if err != nil {
 				return err
 			}
 		} else {
-			want = strings.TrimSpace(fields["EXPECTREGEX"])
+			want = strings.TrimSpace(strings.ReplaceAll(fields["EXPECTREGEX"], "\r\n", "\n"))
 			pattern = want
 		}
 		matched, err = matchPattern(ctx, p, pattern, got)

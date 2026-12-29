@@ -3,6 +3,8 @@ package app
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -77,6 +79,7 @@ func TestPHPT(t *testing.T) {
 		{"--FILE--\n<?= 'x42' ?>\n--EXPECTF--\n%d", false, true},
 		{"--FILE--\n<?= 42 ?>\n--EXPECTREGEX--\n[", false, true},
 		{"--FILE--\n<?= 42 ?>\n--EXPECT--\n42\n--EXPECTF--\n%d", false, true},
+		{"--ENV--\nFOO=a=b\n--STDIN--\nx\r\ny\n--FILE--\n<?= getenv('FOO'),bin2hex(stream_get_contents(STDIN)) ?>\n--EXPECT--\na=b780d0a790a", false, false},
 		{"--INI--\nprecision=7\n--FILE--\n<?= ini_get('precision') ?>\n--EXPECT--\n7", false, false},
 		{"--FILE--\n<?= __DIR__,':',__FILE__,':__DIR__' ?>\n--EXPECT--\n/:/case.php:__DIR__", false, false},
 		{"--INI--\nfoo=1\n--FILE--\n<?= 42 ?>\n--EXPECT--\n42", false, true},
@@ -85,6 +88,36 @@ func TestPHPT(t *testing.T) {
 		_, err := (Spec{}).testScript(t.Context(), php.Config{FS: files}, "case.phpt")
 		if errors.Is(err, skipped) != tc.skipped || (err != nil) != (tc.fail || tc.skipped) {
 			t.Fatal(tc.body, err)
+		}
+	}
+}
+
+func TestPHPTCleanup(t *testing.T) {
+	for _, tc := range []struct {
+		skip, body, clean string
+		fail, skipped     bool
+	}{
+		{"define('FROM_SKIP',1);", "echo defined('FROM_SKIP')?'leak':'ok';", "", false, false},
+		{"", "echo 'wrong';", "", true, false},
+		{"", "echo 'ok';exit(0);", "", false, false},
+		{"", "exit(1);", "", true, false},
+		{"", "echo 'ok';", "echo 'unexpected';", true, false},
+		{"echo 'skip fixture';", "", "", false, true},
+	} {
+		dir := t.TempDir()
+		source := "--TEST--\ncleanup\n--SKIPIF--\n<?php " + tc.skip + " ?>\n--FILE--\n<?php file_put_contents('/marker','1');" + tc.body + " ?>\n--CLEAN--\n<?php unlink('/marker');file_put_contents('/clean','1');" + tc.clean + " ?>\n--EXPECT--\nok\n"
+		if err := os.WriteFile(filepath.Join(dir, "test.phpt"), []byte(source), 0600); err != nil {
+			t.Fatal(err)
+		}
+		code, err := (Spec{}).testScript(t.Context(), php.Config{Root: dir}, "test.phpt")
+		if errors.Is(err, skipped) != tc.skipped || ((err != nil || code != 0) && !tc.skipped) != tc.fail {
+			t.Fatalf("%+v: %d %v", tc, code, err)
+		}
+		if _, err := os.Stat(filepath.Join(dir, "marker")); !os.IsNotExist(err) {
+			t.Fatalf("%+v marker remains", tc)
+		}
+		if _, err := os.Stat(filepath.Join(dir, "clean")); (err == nil) == tc.skipped {
+			t.Fatalf("%+v CLEAN: %v", tc, err)
 		}
 	}
 }

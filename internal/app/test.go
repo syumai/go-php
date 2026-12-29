@@ -153,7 +153,7 @@ func (w *testOutput) String() string {
 func (s Spec) testScript(ctx context.Context, c php.Config, name string) (int, error) {
 	return s.executePHP(ctx, c, func(p *php.PHP) error {
 		if strings.HasSuffix(name, ".phpt") {
-			return runPHPT(ctx, p, name)
+			return runPHPT(ctx, p, c, name)
 		}
 		if s.PHPUnit {
 			return p.RunFile(ctx, "vendor/bin/phpunit", []string{name})

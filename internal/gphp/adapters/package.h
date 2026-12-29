@@ -1,6 +1,9 @@
 /* Only for the supported scalar API of the pinned LZF and UUID releases.
  * UUID registers integer constants through MINIT. Stream filters and
  * phpinfo rows are outside the native SDK. */
+#ifdef HAVE_UUID
+#define GPHP_CONST_STRING_ARGS
+#endif
 #include "php.h"
 #include <limits.h>
 #define PHP_VERSION_ID 80601
@@ -14,42 +17,6 @@
 #define php_info_print_table_header(...)
 #define php_info_print_table_row(...)
 #define php_info_print_table_end()
-#define ZEND_NUM_ARGS() call
-#define zend_parse_parameters_none() (call->argc == 0 ? SUCCESS : FAILURE)
-#define zend_parse_parameters(c,fmt,...) gphp_parse_impl(c,fmt,__VA_ARGS__)
-#include <stdarg.h>
-static int gphp_parse_impl(gphp_call *c, const char *fmt, ...) {
-    va_list ap;
-    va_start(ap, fmt);
-    int i = 0, optional = 0, result = FAILURE;
-    for (; *fmt; fmt++) {
-        if (*fmt == '|') { optional = 1; continue; }
-        if (i == c->argc) {
-            if (optional) result = SUCCESS;
-            goto done;
-        }
-        if (*fmt == 's') {
-#ifdef HAVE_UUID
-            *va_arg(ap, const char **) = c->argv[i];
-#else
-            *va_arg(ap, char **) = c->argv[i];
-#endif
-            *va_arg(ap, size_t *) = c->lengths[i];
-        } else if (*fmt == 'l') {
-            char *end;
-            errno = 0;
-            zend_long value = strtoll(c->argv[i], &end, 10);
-            if (errno || !c->lengths[i] || end != c->argv[i]+c->lengths[i]) goto done;
-            *va_arg(ap, zend_long *) = value;
-        } else goto done;
-        i++;
-    }
-    if (i == c->argc) result = SUCCESS;
-done:
-    va_end(ap);
-    return result;
-}
-
 #ifdef HAVE_UUID
 #include <uuid/uuid.h>
 #ifndef UUID_TYPE_DCE_TIME
@@ -63,7 +30,6 @@ typedef struct gphp_unused_factory php_stream_filter_factory;
 #define php_error(...)
 #define MAX(a,b) ((a)>(b)?(a):(b))
 #define MIN(a,b) ((a)<(b)?(a):(b))
-#define RETVAL_STRINGL(s,n) gphp_return(call,'s',s,n)
 #define efree free
 #define emalloc(n) malloc((n)+1)
 /* Zend allocation helpers bail out on failure. Return from the PHP

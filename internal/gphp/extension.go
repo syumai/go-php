@@ -34,8 +34,8 @@ func extensionCmd(ctx context.Context, args []string) error {
 		for _, key := range slices.Sorted(maps.Keys(nativeReleases)) {
 			fmt.Printf("%s@%s\tnative (link/load)\n", key, nativeReleases[key].version)
 		}
-		for _, key := range slices.Sorted(maps.Keys(zendPackages)) {
-			fmt.Printf("pecl:%s@%s\tZend (guest)\n", key, zendPackages[key])
+		for _, key := range slices.Sorted(maps.Keys(builtinPackages)) {
+			fmt.Printf("pecl:%s@%s\tbuilt-in (guest)\n", key, builtinPackages[key])
 		}
 		return nil
 	}
@@ -72,7 +72,7 @@ func extensionCmd(ctx context.Context, args []string) error {
 			sources[0] = path
 		}
 	}
-	guest, err := zendPackage(sources[0])
+	guest, err := builtinPackage(sources[0])
 	if err != nil {
 		return err
 	}
@@ -99,9 +99,9 @@ func extensionCmd(ctx context.Context, args []string) error {
 	defer os.RemoveAll(dir)
 	if guest != "" {
 		if len(sources) != 1 || len(include) != 0 {
-			return fmt.Errorf("Zend modules do not accept extra archives or headers")
+			return fmt.Errorf("built-in modules do not accept extra archives or headers")
 		}
-		info := extensionInfo{ABI: 2, Mode: "zend", Package: guest + "@" + zendPackages[guest]}
+		info := extensionInfo{ABI: 3, Mode: "builtin", Package: guest + "@" + builtinPackages[guest]}
 		data, err := json.Marshal(info)
 		if err != nil {
 			return err
@@ -109,7 +109,7 @@ func extensionCmd(ctx context.Context, args []string) error {
 		if err = os.WriteFile(filepath.Join(dir, "gphp-extension.json"), data, 0644); err != nil {
 			return err
 		}
-		fmt.Fprintf(os.Stderr, "gphp: selected %s (Zend guest module)\n", info.Package)
+		fmt.Fprintf(os.Stderr, "gphp: selected %s (built-in module)\n", info.Package)
 	} else if err := compileExtension(ctx, sources, dir, include...); err != nil {
 		return err
 	}
@@ -205,7 +205,7 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 	if err != nil {
 		return err
 	}
-	info := extensionInfo{ABI: 2, Mode: mode}
+	info := extensionInfo{ABI: 3, Mode: mode}
 	if pkg.name != "" {
 		info.Package = pkg.name + "@" + pkg.version
 	}
@@ -278,15 +278,21 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 // Only explicitly selected, trusted build inputs become Go imports.
 func attachExtensions(temp string, spec app.Spec, mod []byte, env []string) ([]byte, string, error) {
 	cgo := "0"
-	if len(spec.ExtensionPaths) == 0 {
+	if !spec.HasExtensions() {
 		return mod, cgo, nil
 	}
-	if len(env) > 0 {
+	if len(env) > 0 && len(spec.ExtensionPaths) > 0 {
 		return nil, "", fmt.Errorf("scratch images do not support native extensions")
 	}
 	var imports, init strings.Builder
 	imports.WriteString("package main\nimport (\n\"github.com/syumai/go-php/internal/app\"\n")
 	init.WriteString("func init(){\n")
+	if len(spec.Builtins) > 0 {
+		imports.WriteString("\"github.com/syumai/go-php/ext\"\n")
+		for _, name := range spec.Builtins {
+			fmt.Fprintf(&init, "app.Extensions=append(app.Extensions,ext.Builtin(%q))\n", name)
+		}
+	}
 	load := false
 	packages := map[string]bool{}
 	for i, source := range spec.ExtensionPaths {
@@ -312,7 +318,7 @@ func attachExtensions(temp string, spec app.Spec, mod []byte, env []string) ([]b
 			return nil, "", err
 		}
 		var info extensionInfo
-		if json.Unmarshal(data, &info) != nil || (info.ABI != 1 && info.ABI != 2) {
+		if json.Unmarshal(data, &info) != nil {
 			return nil, "", fmt.Errorf("invalid gphp extension %s", source)
 		}
 		if info.Package != "" {
@@ -331,6 +337,9 @@ func attachExtensions(temp string, spec app.Spec, mod []byte, env []string) ([]b
 			load = true
 		default:
 			return nil, "", fmt.Errorf("unsupported extension backend %q, expected link or load", info.Mode)
+		}
+		if info.ABI != 3 {
+			return nil, "", fmt.Errorf("rebuild %s with gphp ext build (SDK v3)", source)
 		}
 		osname, arch := os.Getenv("GOOS"), os.Getenv("GOARCH")
 		if osname == "" {

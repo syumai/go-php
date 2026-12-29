@@ -89,6 +89,15 @@ func (r *Reactor) Open(ctx context.Context, opts RequestOptions, call func(conte
 	r.wasi = base.NewWASI(cfg)
 	r.module = &Module{g: wasm2go.NewWithWASI(r.wasi)}
 	wasm2go.SetMaxMemory(r.module.g, 256<<20)
+	if opts.Native != nil {
+		sdk, ok := any(r.module.g).(interface {
+			SetNativeHandler(func([]byte, uint32) int32)
+		})
+		if !ok {
+			return errors.New("extensions require the SDK v3 runtime")
+		}
+		sdk.SetNativeHandler(opts.Native)
+	}
 	_, err = r.guarded(ctx, func() (string, error) {
 		wasm2go.Initialize(r.module.g)
 		_ = wasm2go.WasmInit(r.module.g)
@@ -156,10 +165,4 @@ func frame(resp []byte, err error) (string, error) {
 		return "", err
 	}
 	return readScalarAtField(resp, 1, (*pbReader).readString), nil
-}
-
-// ZendSDK reports whether the linked reactor can register native modules.
-func ZendSDK() bool {
-	sdk, ok := any((*base.Module)(nil)).(interface{ ZendSDKVersion() int })
-	return ok && sdk.ZendSDKVersion() == 2
 }

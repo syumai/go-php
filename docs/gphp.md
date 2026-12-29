@@ -226,7 +226,7 @@ implementations and registers only the selected modules at startup.
 `GPHPNATIVE` applies to native SDK packages only.
 
 With any extension selected, the first invocation downloads and compiles
-the [SDK runtime](https://github.com/syumai/phpwasm2go/tree/v0.2.1-sdk.1).
+the [SDK runtime](https://github.com/syumai/phpwasm2go/tree/v0.2.1-sdk.2).
 Run commands build a temporary launcher. Without extensions the default
 runtime stays unchanged. A local SDK build can override the module
 through `GPHP_RUNTIME_DIR`. See the [build instructions](https://github.com/syumai/php-wasm/tree/main/pecl).
@@ -268,7 +268,7 @@ Scratch images support the six guest modules only.
 - The SDK no longer accepts `-wasm`, `GPHPNATIVE=wasm` or prebuilt Wasm
   extension packages. Only rebuild trusted extensions for the host.
   Native code shares the host process and its privileges. The PHP runtime
-  and the selected Zend guest modules continue to use the WASI translation.
+  and the selected guest modules continue to use the WASI translation.
 - The former `-purego` option and its limited PHP function replacements
   have been removed. Ordinary builds and guest modules use a translated
   WASI interpreter with cgo disabled when no native extensions are linked.

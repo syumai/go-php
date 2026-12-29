@@ -84,9 +84,6 @@ func (r *PHP) bindingsForEval() string {
 }
 `, name, name)
 	}
-	if len(r.active) == 0 && r.extensions != nil {
-		prelude.WriteString(r.extensions.Prelude())
-	}
 	r.active = maps.Clone(r.bindings)
 	r.bindingsChanged = false
 	return prelude.String()

@@ -16,11 +16,20 @@ cp -R examples/ext "$work/app"
 cd "$work"
 "$gphp" ext sdk sdk
 test -s sdk/include/php.h
+test -s sdk/include/gphp_memory.h
 cat > app/demo.test.php <<'PHP'
 <?php
 require __DIR__.'/index.php';
 try { demo_join('one'); throw new Exception('arity not checked'); } catch (RuntimeException $e) {}
-try { demo_join(str_repeat('a',65536),''); throw new Exception('size not checked'); } catch (RuntimeException $e) {}
+if (demo_join(str_repeat('a',65536),'') !== false) throw new Exception('size not checked');
+if (function_exists('__gphp_native') || function_exists('__gphp_extension')) throw new Exception('unexpected dispatcher');
+$bad = 'unchanged';
+try { demo_total([1], $bad); throw new Exception('type not checked'); } catch (ValueError $e) {}
+$big = str_repeat("x\0", 8 << 20);
+if (demo_length($big) !== (16 << 20)) throw new Exception('memory growth');
+$again = 1;
+if (demo_total([2], $again) !== 1 || $again !== 3) throw new Exception('stale memory');
+if ($bad !== 'unchanged') throw new Exception('unexpected mutation');
 PHP
 unset GPHPNATIVE
 if GPHPNATIVE=wasm "$gphp" ext build -o invalid app/demo.c 2>error; then exit 1; fi
@@ -31,6 +40,9 @@ mkdir legacy
 echo '{"ABI":1,"Mode":"wasm"}' >legacy/gphp-extension.json
 if "$gphp" build -ext legacy -o invalid app/index.php 2>error; then exit 1; fi
 grep -q 'unsupported extension backend' error
+echo '{"ABI":2,"Mode":"link"}' >legacy/gphp-extension.json
+if "$gphp" build -ext legacy -o invalid app/index.php 2>error; then exit 1; fi
+grep -q 'rebuild legacy' error
 test ! -e invalid
 "$gphp" ext build -o default app/demo.c
 test -s default/module.o

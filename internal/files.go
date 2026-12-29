@@ -10,6 +10,7 @@ import (
 )
 
 type RequestOptions struct {
+	Native         func([]byte, uint32) int32
 	Image          *Image
 	Root           string
 	FS             fs.FS

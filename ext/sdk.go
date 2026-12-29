@@ -7,12 +7,12 @@ import (
 	"path/filepath"
 )
 
-//go:embed sdk/include/php.h sdk/entry.c
+//go:embed sdk/include/*.h sdk/entry.c
 var sdk embed.FS
 
 // WriteSDK writes the header and entry adapter used by gphp ext build.
 func WriteSDK(dir string) error {
-	for _, file := range []string{"include/php.h", "entry.c"} {
+	for _, file := range []string{"include/php.h", "include/gphp_memory.h", "entry.c"} {
 		b, err := sdk.ReadFile("sdk/" + file)
 		if err != nil {
 			return err

@@ -3,7 +3,6 @@ package ext
 import (
 	"fmt"
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
 )
@@ -33,7 +32,14 @@ func (s *Set) register(m Module, header string, symbols []string) error {
 	}
 	var functions, classes []string
 	methods := map[string][]string{}
-	for i, symbol := range symbols {
+	for i, raw := range symbols {
+		symbol, refs, annotated := strings.Cut(raw, "~")
+		if annotated {
+			mask, err := strconv.ParseUint(refs, 16, 32)
+			if err != nil || mask == 0 || strconv.FormatUint(mask, 16) != refs {
+				return fmt.Errorf("invalid reference mask %q", refs)
+			}
+		}
 		class, method, scoped := strings.Cut(symbol, "::")
 		if !identifier.MatchString(class) || (scoped && !identifier.MatchString(method)) {
 			return fmt.Errorf("invalid SDK symbol %q", symbol)
@@ -47,11 +53,11 @@ func (s *Set) register(m Module, header string, symbols []string) error {
 				s.classes[key] = true
 				classes = append(classes, class)
 			}
-			methods[class] = append(methods[class], method)
+			methods[class] = append(methods[class], strings.TrimPrefix(raw, class+"::"))
 		} else {
-			functions = append(functions, symbol)
+			functions = append(functions, raw)
 		}
-		if err := s.add(m, i, symbol, true); err != nil {
+		if err := s.add(m, i, symbol); err != nil {
 			return err
 		}
 	}
@@ -62,7 +68,7 @@ func (s *Set) register(m Module, header string, symbols []string) error {
 	return nil
 }
 
-func (s *Set) add(m Module, i int, symbol string, internal bool) error {
+func (s *Set) add(m Module, i int, symbol string) error {
 	key := strings.ToLower(symbol)
 	if key == "go_call" || strings.HasPrefix(key, "__gphp") {
 		return fmt.Errorf("invalid extension function %s", symbol)
@@ -70,20 +76,9 @@ func (s *Set) add(m Module, i int, symbol string, internal bool) error {
 	if _, ok := s.entries[key]; ok {
 		return fmt.Errorf("duplicate extension function %s", symbol)
 	}
-	s.entries[key] = entry{m, int32(i), internal}
+	s.entries[key] = entry{m, int32(i)}
 	return nil
 }
 
-// Manifest describes only native modules registered by the Zend-aware runtime.
+// Manifest describes only native modules registered by the extension runtime.
 func (s *Set) Manifest() string { return strings.Join(s.manifest, "\n") }
-
-func (s *Set) wrappers() []string {
-	var names []string
-	for name, item := range s.entries {
-		if !item.internal {
-			names = append(names, name)
-		}
-	}
-	slices.Sort(names)
-	return names
-}

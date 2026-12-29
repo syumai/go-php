@@ -17,7 +17,7 @@ func TestSelectExtensions(t *testing.T) {
 	if err := selectExtensions(&s); err != nil {
 		t.Fatal(err)
 	}
-	if len(s.ZendModules) != 2 || s.ZendModules[0] != "ds" || s.ZendModules[1] != "msgpack" ||
+	if len(s.Builtins) != 2 || s.Builtins[0] != "ds" || s.Builtins[1] != "msgpack" ||
 		len(s.ExtensionPaths) != 2 || s.ExtensionPaths[0] != "pecl:uuid" || s.ExtensionPaths[1] != "demo.c" {
 		t.Fatalf("%+v", s)
 	}

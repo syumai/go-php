@@ -43,7 +43,54 @@ PHP_MINIT_FUNCTION(demo) {
     return SUCCESS;
 }
 
+ZEND_BEGIN_ARG_INFO_EX(arginfo_demo_total, 0, 0, 2)
+    ZEND_ARG_INFO(0, values)
+    ZEND_ARG_INFO(1, total)
+ZEND_END_ARG_INFO()
+
+PHP_FUNCTION(demo_total) {
+    HashTable *values;
+    zval *total, *item;
+    ZEND_PARSE_PARAMETERS_START(2, 2)
+        Z_PARAM_ARRAY_HT(values)
+        Z_PARAM_ZVAL(total)
+    ZEND_PARSE_PARAMETERS_END();
+    if (Z_TYPE_P(total) != IS_LONG) {
+        zend_argument_value_error(2, "must be an integer");
+        RETURN_THROWS();
+    }
+    int64_t sum = Z_LVAL_P(total);
+    ZEND_HASH_FOREACH_VAL(values, item) {
+        ZVAL_DEREF(item);
+        if (!item || Z_TYPE_P(item) != IS_LONG) RETURN_FALSE;
+        sum += Z_LVAL_P(item);
+    } ZEND_HASH_FOREACH_END();
+    if (sum < INT32_MIN || sum > INT32_MAX) RETURN_FALSE;
+    ZVAL_LONG(total, sum);
+    RETURN_LONG(zend_hash_num_elements(values));
+}
+
+PHP_FUNCTION(demo_length) {
+    zend_string *text;
+    ZEND_PARSE_PARAMETERS_START(1, 1)
+        Z_PARAM_STR(text)
+    ZEND_PARSE_PARAMETERS_END();
+    RETURN_LONG(ZSTR_LEN(text));
+}
+
+PHP_FUNCTION(demo_lookup) {
+    HashTable *map;
+    zend_string *key;
+    if (zend_parse_parameters(ZEND_NUM_ARGS(), "hS", &map, &key) != SUCCESS) return;
+    zval *value = zend_hash_str_find(map, ZSTR_VAL(key), ZSTR_LEN(key));
+    if (!value || Z_TYPE_P(value) != IS_STRING) RETURN_NULL();
+    RETURN_STR_COPY(Z_STR_P(value));
+}
+
 static const zend_function_entry functions[] = {
+    PHP_FE(demo_lookup, NULL)
+    PHP_FE(demo_total, arginfo_demo_total)
+    PHP_FE(demo_length, NULL)
     PHP_FE(demo_join, NULL)
     PHP_FE(demo_answer, NULL)
     PHP_FE_END

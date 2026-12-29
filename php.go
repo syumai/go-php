@@ -68,9 +68,7 @@ func ExitCode(err error) (int, bool) {
 // Env contains KEY=value strings. Streams serve WASI descriptors, RunFile output and shutdown output.
 // Synchronize shared streams when running concurrent requests.
 type Config struct {
-	Extensions []ext.Factory
-	// ZendModules selects built-in guest modules of the extension SDK runtime.
-	ZendModules    []string
+	Extensions     []ext.Factory
 	Image          *Image
 	Root           string
 	FS             fs.FS
@@ -82,14 +80,6 @@ type Config struct {
 func (c Config) validate() error {
 	if (c.Root != "" && c.FS != nil) || (c.Image != nil && (c.Root != "" || c.FS != nil)) {
 		return errors.New("set only one of Root, FS or Image")
-	}
-	if len(c.ZendModules) > 0 && !internal.ZendSDK() {
-		return errors.New("Zend modules require the extension SDK runtime")
-	}
-	for _, name := range c.ZendModules {
-		if name == "" || strings.ContainsAny(name, ",\x00") {
-			return fmt.Errorf("invalid Zend module %q", name)
-		}
 	}
 	return nil
 }
@@ -106,48 +96,24 @@ func New(cfg Config) (*PHP, error) {
 		mounted:  cfg.FS != nil || cfg.Root != "" || cfg.Image != nil,
 		bindings: make(map[string]GoFunc),
 	}
-	if len(cfg.Extensions) > 0 {
-		open := ext.Open
-		if internal.ZendSDK() {
-			open = ext.OpenZend
+	opts := internal.RequestOptions{Image: cfg.Image, Root: cfg.Root, FS: cfg.FS, Stdin: cfg.Stdin, Stdout: cfg.Stdout, Stderr: cfg.Stderr}
+	// Only the builder may select optional modules, never inherited variables.
+	opts.Env = make([]string, 0, len(cfg.Env)+2)
+	for _, v := range cfg.Env {
+		if !strings.HasPrefix(v, "GPHP_SDK_MODULES=") && !strings.HasPrefix(v, "GPHP_BUILTINS=") {
+			opts.Env = append(opts.Env, v)
 		}
-		set, err := open(cfg.Extensions)
+	}
+	if len(cfg.Extensions) > 0 {
+		set, err := ext.Open(cfg.Extensions)
 		if err != nil {
 			cancel()
 			return nil, err
 		}
 		p.extensions = set
-		p.bindings["__gphp_extension"] = func(ctx context.Context, a []Value) (Value, error) {
-			if len(a) != 2 {
-				return Value{}, errors.New("invalid extension request")
-			}
-			name, err := As[string](a[0])
-			if err != nil {
-				return Value{}, err
-			}
-			args, err := As[[]string](a[1])
-			if err != nil {
-				return Value{}, err
-			}
-			v, err := set.Call(name, args)
-			return ValueOf(v), err
-		}
-		p.bindingsChanged = true
+		opts.Native = set.Invoke
+		opts.Env = append(opts.Env, "GPHP_SDK_MODULES="+set.Manifest(), "GPHP_BUILTINS="+set.Builtins())
 	}
-	if internal.ZendSDK() {
-		// Registration is controlled by the builder, never by inherited host variables.
-		env := make([]string, 0, len(cfg.Env)+2)
-		for _, v := range cfg.Env {
-			if !strings.HasPrefix(v, "GPHP_SDK_MODULES=") && !strings.HasPrefix(v, "GPHP_ZEND_MODULES=") {
-				env = append(env, v)
-			}
-		}
-		if p.extensions != nil {
-			env = append(env, "GPHP_SDK_MODULES="+p.extensions.Manifest())
-		}
-		cfg.Env = append(env, "GPHP_ZEND_MODULES="+strings.Join(cfg.ZendModules, ","))
-	}
-	opts := internal.RequestOptions{Image: cfg.Image, Root: cfg.Root, FS: cfg.FS, Env: cfg.Env, Stdin: cfg.Stdin, Stdout: cfg.Stdout, Stderr: cfg.Stderr}
 	if err := p.reactor.Open(ctx, opts, func(ctx context.Context, input []byte) []byte {
 		// Bind requests are JSON arrays. Call returns a separate, NUL-prefixed
 		// JSON message so PHP output never becomes part of a return value.

@@ -108,13 +108,13 @@ For your own trusted SDK-compatible source directory, use
 falls back to PECL `package.xml` when the JSON file is absent. Supply a
 single `<extension-name>.c` file at the package root. This path uses
 the standard SDK and does not run install scripts or apply release
-recipes. Other Zend extensions require additional build and ABI support.
+recipes. Other PHP extensions require additional build and ABI support.
 
 Run `make gphp && sh scripts/test-native-packages.sh` with Python 3.9+
 and network access to test both channels and modes. It checks SKIPIF, FILE
 and EXPECT for eight upstream fixtures.
 
-## SDK v2
+## SDK v3
 
 Run `gphp ext sdk DIR` to inspect the [header](sdk/include/php.h)
 and [entry adapter](sdk/entry.c) shipped with the CLI. Each translation
@@ -128,30 +128,42 @@ A native MINIT function may register integer constants and classes
 with public static methods using `REGISTER_LONG_CONSTANT`,
 `INIT_CLASS_ENTRY`, `PHP_ME` and `zend_register_internal_class`.
 The native adapter initializes once per process. Each PHP interpreter
-gets its own Zend registrations. Native calls use a common dispatch
-function in the guest. Zend pointers never cross the bridge.
+gets its own Zend registrations. The interpreter suspends PHP execution
+during the `gphp.invoke` import. The adapter borrows the current linear
+memory for that call. The [memory header](sdk/include/gphp_memory.h) resolves
+wasm32 offsets against this view, including the PHP call arguments and
+return zval. Never retain a pointer across calls or reenter PHP.
+Both native modes can access host memory and system resources. The
+Wasm sandbox does not isolate native code.
 
-The SDK copies scalar arguments as length-prefixed strings. It supports
-up to 32 positional arguments and 64 KiB per request and response,
-including framing. Return values can be strings, integers, doubles,
-booleans or null. The native bridge exposes variadic signatures. Native
-object instances, arbitrary zvals, by-reference parameters, request and
-shutdown hooks and arbitrary phpize-built shared libraries are unsupported.
-Use unique module, class, constant and function names. Rebuild old v1
-packages to use internal functions and module metadata. Existing v1
-entry tables still use wrappers.
+- Use `Z_PARAM_STR` and `ZSTR_VAL` to read a guest string without copying it.
+- Use `Z_PARAM_ARRAY_HT`, `ZEND_HASH_FOREACH_VAL`,
+  `ZEND_HASH_FOREACH_KEY_VAL`, `zend_hash_str_find` and `zend_hash_index_find`
+  to inspect packed and mixed arrays. Treat strings and arrays as read-only.
+- Use `ZEND_ARG_INFO(1, name)` and `Z_PARAM_ZVAL` for a reference. Only
+  update uncounted scalar values of the same type. The SDK does not
+  perform reference counting, copy-on-write or typed property checks.
+- Scalar return macros write directly into PHP's return slot. For strings
+  the guest allocates the final PHP value from a 64 KiB scratch buffer
+  (65,535 payload bytes). Input strings have no such limit.
+
+The SDK accepts up to 32 positional arguments. Signatures are variadic
+with fixed positions through the last reference. Object instances,
+request and shutdown hooks and arbitrary phpize-built shared libraries
+remain unsupported. Rebuild precompiled v1 and v2 native packages with
+`gphp ext build` before using this ABI.
 
 To embed the SDK from Go, select its runtime in the application's main
 module and import your generated native package.
 
 ```sh
-go mod edit -replace=github.com/syumai/phpwasm2go=github.com/syumai/phpwasm2go@v0.2.1-sdk.1
+go mod edit -replace=github.com/syumai/phpwasm2go=github.com/syumai/phpwasm2go@v0.2.1-sdk.2
 go mod tidy
 ```
 
-Pass `php.Config{Extensions: []ext.Factory{demo.Open}, ZendModules: []string{"ds"}}`.
+Pass `php.Config{Extensions: []ext.Factory{demo.Open, ext.Builtin("ds")}}`.
 Use the module name without a channel prefix. The default runtime has
-no registration bridge and supports legacy function wrappers only.
+no extension registration bridge. The CLI selects the SDK automatically.
 
 Run `make gphp && sh scripts/test-ext.sh` from the repository root.
 Set `ZLIB_PREFIX` to a native zlib installation with a static archive

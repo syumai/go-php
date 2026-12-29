@@ -22,8 +22,8 @@ import (
 const module = "github.com/syumai/go-php"
 const runtimeModule = "github.com/syumai/phpwasm2go"
 
-const sdkVersion = "v0.2.1-sdk.1"
-const sdkSum = "h1:a8/gZRCk5HYq5iU4FhNXHBi4LAo/WXcjj+0h5Exi/B8="
+const sdkVersion = "v0.2.1-sdk.2"
+const sdkSum = "h1:rwSUFNjPBABu5eWkhkGoKTEap9sWOaAX1Ax/Y498ThI="
 
 func moduleFile() ([]byte, error) {
 	prefix := "module " + module + "/gphpbuild\n\ngo 1.25.0\n\nrequire " + module + " "

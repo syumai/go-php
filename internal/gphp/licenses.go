@@ -32,7 +32,8 @@ var coreProfile = runtimeProfile{coreVersion, coreSum, "Pure Go extensions"}
 var profiles = map[string]runtimeProfile{
 	coreVersion:     coreProfile,
 	"v0.2.1-pecl.1": {"v0.2.1-pecl.1", "h1:/XyOW8FTZIB1Lcp3UuzK+XKxmPjQT2M5u2RtcVFehEg=", "PECL extensions"},
-	sdkVersion:      {sdkVersion, sdkSum, "Zend extension SDK"},
+	"v0.2.1-sdk.1":  {"v0.2.1-sdk.1", "h1:a8/gZRCk5HYq5iU4FhNXHBi4LAo/WXcjj+0h5Exi/B8=", "Zend extension SDK"},
+	sdkVersion:      {sdkVersion, sdkSum, "Native extension SDK"},
 }
 
 const archiveMarker = "gphp-app-v1"

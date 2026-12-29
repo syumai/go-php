@@ -1,8 +1,6 @@
-/* Included after the extension. Negative indices enumerate the entry table.
- * Arguments are length-prefixed, NUL-terminated byte strings. */
 static int dispatch(int index, unsigned char *in, int n, unsigned char *out, int cap) {
     const zend_module_entry *module=gphp_module();
-    if (module->abi!=2 || module->mshutdown || module->rinit ||
+    if (module->abi!=3 || module->mshutdown || module->rinit ||
         module->rshutdown || module->info || n<0 || cap<1) return -1;
     if (!gphp_registration.initialized) {
         gphp_registration.initialized=1;
@@ -11,7 +9,7 @@ static int dispatch(int index, unsigned char *in, int n, unsigned char *out, int
     if (gphp_registration.failed) return -1;
     int used=0;
     if (index<0) {
-        used=snprintf((char *)out,cap,"@%s|%s|%s",module->name,
+        used=snprintf((char *)out,cap,"!%s|%s|%s",module->name,
                       module->version ? module->version : "0",gphp_registration.constants);
         if (used<0 || used>=cap) return -1;
         used++;
@@ -24,8 +22,17 @@ static int dispatch(int index, unsigned char *in, int n, unsigned char *out, int
         for (;f->name;f++) {
             if (!f->handler) return -1;
             if (index<0) {
-                int len=snprintf((char *)out+used,cap-used,"%s%s%s",
-                                 ce ? ce->name : "",ce ? "::" : "",f->name);
+                uint32_t refs=0;
+                if (f->refs) {
+                    for (unsigned j=0; f->refs[j]!=255; ++j) {
+                        if (j>=32) return -1;
+                        if (f->refs[j]) refs|=1u<<j;
+                    }
+                }
+                char suffix[10]="";
+                if(refs) snprintf(suffix,sizeof suffix,"~%x",refs);
+                int len=snprintf((char *)out+used,cap-used,"%s%s%s%s",
+                                 ce ? ce->name : "",ce ? "::" : "",f->name,suffix);
                 if (len<=0 || len>=cap-used) return -1;
                 used+=len+1;
             } else if (index==0) { selected=f; break; }
@@ -35,18 +42,19 @@ static int dispatch(int index, unsigned char *in, int n, unsigned char *out, int
     }
     if (index<0) return used;
     if (!selected || !selected->handler) return -1;
-    gphp_call c={.result=-1,.out=out,.capacity=cap};
-    while(n) {
-        if(n<5 || c.argc==32) return -1;
-        uint32_t len;
-        memcpy(&len,in,4);
-        if(len>(uint32_t)(n-5) || in[4+len]) return -1;
-        c.argv[c.argc]=(char *)in+4;
-        c.lengths[c.argc++]=len;
-        in+=5+len;
-        n-=5+len;
-    }
-    selected->handler(&c);
+    /* The Go adapter supplies the guest frame as out, and the current
+     * linear memory as in. Check offsets before forming any C pointer. */
+    uint32_t frame[7];
+    if (cap!=sizeof frame || !in || !out || gphp_current) return -1;
+    memcpy(frame,out,sizeof frame);
+    if (frame[2]>32 || frame[6]!=65536) return -1;
+    gphp_call c={.result=-1,.memory=in,.size=n,.argc=(int)frame[2],.capacity=frame[6]};
+    gphp_current=&c;
+    c.args=gphp_at(frame[3],c.argc*sizeof(zval),8);
+    c.retval=gphp_at(frame[4],sizeof(zval),8);
+    c.out=gphp_at(frame[5],c.capacity,1);
+    if (c.args && c.retval && c.out) selected->handler(&c);
+    gphp_current=NULL;
     return c.result;
 }
 __attribute__((visibility("default")))

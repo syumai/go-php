@@ -2,6 +2,8 @@ package gphp
 
 import (
 	"archive/zip"
+	"context"
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -24,7 +26,7 @@ func TestPack(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := pack(root, "app", archive, spec); err != nil {
+	if err := pack(t.Context(), root, "app", archive, spec); err != nil {
 		t.Fatal(err)
 	}
 	z, err := zip.OpenReader(archive)
@@ -50,13 +52,21 @@ func TestBuildProtectsFiles(t *testing.T) {
 	if err := os.WriteFile(script, []byte("source"), 0755); err != nil {
 		t.Fatal(err)
 	}
-	if err := build(root, script, app.Spec{Entry: "index.php"}); err == nil {
+	if err := build(t.Context(), root, script, app.Spec{Entry: "index.php"}); err == nil {
 		t.Fatal("overwrote entry script")
 	}
 	if err := os.Symlink(script, filepath.Join(root, "link")); err != nil {
 		t.Skip(err)
 	}
-	if err := pack(root, "", filepath.Join(t.TempDir(), "app.zip"), app.Spec{Entry: "index.php"}); err == nil {
+	if err := pack(t.Context(), root, "", filepath.Join(t.TempDir(), "app.zip"), app.Spec{Entry: "index.php"}); err == nil {
 		t.Fatal("followed symlink")
+	}
+}
+
+func TestPackCanceled(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if err := pack(ctx, t.TempDir(), "", filepath.Join(t.TempDir(), "app.zip"), app.Spec{}); !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
 	}
 }

@@ -188,50 +188,15 @@ func Run(ctx context.Context, args []string) (int, error) {
 			return stdinPHP(ctx, spec, *root, args)
 		}
 	}
-	if spec.Test {
-		if *root == "" {
-			*root = "."
-		}
-		if len(args) == 0 {
-			args = []string{"tests"}
-		}
-		var err error
-		*root, err = filepath.Abs(*root)
-		if err != nil {
-			return 1, err
-		}
-		spec.Tests, err = app.Discover(os.DirFS(*root), args)
-		if err != nil {
-			return 1, err
-		}
-		args = nil
-	} else {
-		if len(args) == 0 {
-			return 2, fmt.Errorf("missing PHP script")
-		}
-		entry, err := filepath.Abs(args[0])
-		if err != nil {
-			return 1, err
-		}
-		if *root == "" {
-			*root = projectDir(entry)
-		}
-		*root, err = filepath.Abs(*root)
-		if err != nil {
-			return 1, err
-		}
-		name, err := filepath.Rel(*root, entry)
-		if err != nil || !filepath.IsLocal(name) {
-			return 1, fmt.Errorf("script outside application root")
-		}
-		if info, err := os.Stat(entry); err != nil || !info.Mode().IsRegular() {
-			return 1, fmt.Errorf("invalid script %s", entry)
-		}
-		spec.Entry = filepath.ToSlash(name)
-		args = args[1:]
+	if !spec.Test && len(args) == 0 {
+		return 2, fmt.Errorf("missing PHP script")
+	}
+	dir, args, err := resolveProject(*root, &spec, args)
+	if err != nil {
+		return 1, err
 	}
 	if php.lint {
-		return lintPHP(ctx, spec, *root, spec.Entry)
+		return lintPHP(ctx, spec, dir, spec.Entry)
 	}
 	if command == "image" && (tag == "" || len(args) != 0) {
 		return 2, fmt.Errorf("expected -t tag and a single entry point")
@@ -243,7 +208,7 @@ func Run(ctx context.Context, args []string) (int, error) {
 		return 2, fmt.Errorf("-o requires -c")
 	}
 	if !*noSync && !(spec.FastCGI && fpm.IsChild()) {
-		if status, err := mod.Sync(ctx, *root); err != nil || status != 0 {
+		if status, err := mod.Sync(ctx, dir); err != nil || status != 0 {
 			return status, err
 		}
 	}
@@ -253,12 +218,12 @@ func Run(ctx context.Context, args []string) (int, error) {
 		} else if spec.HTTP {
 			spec.Addr = ":8080"
 		}
-		return 0, imageBuild(*root, tag, push, spec)
+		return 0, imageBuild(ctx, dir, tag, push, spec)
 	}
 	if command == "build" || compile {
 		if out == "" {
 			if spec.Test {
-				out = filepath.Base(*root) + ".test"
+				out = filepath.Base(dir) + ".test"
 			} else {
 				out = strings.TrimSuffix(filepath.Base(spec.Entry), ".php")
 				if !strings.HasSuffix(spec.Entry, ".php") {
@@ -266,26 +231,10 @@ func Run(ctx context.Context, args []string) (int, error) {
 				}
 			}
 		}
-		return 0, build(*root, out, spec)
+		return 0, build(ctx, dir, out, spec)
 	}
 	if spec.HasExtensions() {
-		return runExtensions(ctx, *root, spec, args)
+		return runExtensions(ctx, dir, spec, args)
 	}
-	return spec.Execute(ctx, *root, nil, args)
-}
-
-func projectDir(entry string) string {
-	start := filepath.Dir(entry)
-	for dir := start; ; dir = filepath.Dir(dir) {
-		if _, err := os.Stat(filepath.Join(dir, "composer.json")); err == nil {
-			return dir
-		}
-		if _, err := os.Stat(filepath.Join(dir, ".git")); err == nil || dir == filepath.Dir(dir) {
-			break
-		}
-	}
-	if filepath.Base(start) == "public" {
-		return filepath.Dir(start)
-	}
-	return start
+	return spec.Execute(ctx, dir, nil, args)
 }

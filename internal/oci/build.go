@@ -2,12 +2,13 @@
 package oci
 
 import (
+	"context"
 	"os"
 	"os/exec"
 	"path/filepath"
 )
 
-func Build(temp, arch, tag string, push bool) error {
+func Build(ctx context.Context, temp, arch, tag string, push bool) error {
 	const recipe = `FROM scratch
 COPY app /app
 COPY THIRD-PARTY-NOTICES.txt /THIRD-PARTY-NOTICES.txt
@@ -18,7 +19,7 @@ ENTRYPOINT ["/app"]
 		return err
 	}
 	docker := func(args ...string) error {
-		cmd := exec.Command("docker", args...)
+		cmd := exec.CommandContext(ctx, "docker", args...)
 		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 		return cmd.Run()
 	}

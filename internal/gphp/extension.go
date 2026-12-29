@@ -278,7 +278,7 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 }
 
 // Only explicitly selected, trusted build inputs become Go imports.
-func attachExtensions(temp string, spec app.Spec, mod []byte, env []string) ([]byte, string, error) {
+func attachExtensions(ctx context.Context, temp string, spec app.Spec, mod []byte, env []string) ([]byte, string, error) {
 	cgo := "0"
 	if !spec.HasExtensions() {
 		return mod, cgo, nil
@@ -304,7 +304,7 @@ func attachExtensions(temp string, spec app.Spec, mod []byte, env []string) ([]b
 			if err := os.Mkdir(dst, 0700); err != nil {
 				return nil, "", err
 			}
-			if err := compileExtension(context.Background(), []string{source}, dst); err != nil {
+			if err := compileExtension(ctx, []string{source}, dst); err != nil {
 				return nil, "", err
 			}
 		} else {
@@ -370,7 +370,7 @@ func runExtensions(ctx context.Context, root string, spec app.Spec, args []strin
 	defer os.RemoveAll(temp)
 	spec.DiskRoot = root
 	exe := filepath.Join(temp, "run")
-	if err = build(root, exe, spec); err != nil {
+	if err = build(ctx, root, exe, spec); err != nil {
 		return 1, err
 	}
 	cmd := exec.CommandContext(ctx, exe, args...)

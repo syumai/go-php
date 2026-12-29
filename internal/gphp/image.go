@@ -2,6 +2,7 @@ package gphp
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -12,7 +13,7 @@ import (
 )
 
 // Only the Linux binary, notices and Dockerfile enter the Docker build context.
-func imageBuild(root, tag string, push bool, spec app.Spec) error {
+func imageBuild(ctx context.Context, root, tag string, push bool, spec app.Spec) error {
 	temp, err := os.MkdirTemp("", "gphp-image-*")
 	if err != nil {
 		return err
@@ -25,7 +26,7 @@ func imageBuild(root, tag string, push bool, spec app.Spec) error {
 	if arch != "amd64" && arch != "arm64" {
 		return fmt.Errorf("unsupported image architecture %s", arch)
 	}
-	if err := build(root, filepath.Join(temp, "app"), spec, "GOOS=linux", "GOARCH="+arch); err != nil {
+	if err := build(ctx, root, filepath.Join(temp, "app"), spec, "GOOS=linux", "GOARCH="+arch); err != nil {
 		return err
 	}
 	var notices bytes.Buffer
@@ -35,5 +36,5 @@ func imageBuild(root, tag string, push bool, spec app.Spec) error {
 	if err := os.WriteFile(filepath.Join(temp, "THIRD-PARTY-NOTICES.txt"), notices.Bytes(), 0644); err != nil {
 		return err
 	}
-	return oci.Build(temp, arch, tag, push)
+	return oci.Build(ctx, temp, arch, tag, push)
 }

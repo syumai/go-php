@@ -33,7 +33,7 @@ func TestLicenseArchive(t *testing.T) {
 		}
 	}
 	target := filepath.Join(t.TempDir(), "app.zip")
-	if err := pack(dir, "", target, app.Spec{}); err != nil {
+	if err := pack(t.Context(), dir, "", target, app.Spec{}); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(target)

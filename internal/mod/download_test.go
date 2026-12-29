@@ -156,3 +156,21 @@ func TestStaleVendor(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestCachedExtractionIsolation(t *testing.T) {
+	cache := t.TempDir()
+	data := distFixture(t, "project/file.php")
+	for range 2 {
+		dest := t.TempDir()
+		if err := unpackCached(cache, data, dest); err != nil {
+			t.Fatal(err)
+		}
+		path := filepath.Join(dest, "file.php")
+		if b, err := os.ReadFile(path); err != nil || string(b) != "<?php" {
+			t.Fatal(string(b), err)
+		}
+		if err := os.WriteFile(path, []byte("changed"), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

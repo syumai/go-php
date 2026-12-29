@@ -3,6 +3,8 @@ package gphp
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"os"
@@ -29,7 +31,7 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
   gphp fpm [run|build] [-y pool.conf] [-addr address] public/index.php
   gphp fcgi run [-pm static|dynamic|ondemand] [-max-children N] [-max-requests N] [-ext SOURCE] [-readonly] [-root dir] [-addr 127.0.0.1:9000] public/index.php
   gphp fcgi build [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
-  gphp image build [-ext pecl:name] [-http | -fcgi] [-no-dev] [-tarball file] [-push] -t tag script.php
+  gphp image build [-ext pecl:name] [-http | -fcgi] [-no-dev] [-platform list] [-tarball file] [-push] -t tag script.php
   gphp get package[@version]...
   gphp mod tidy | download [--locked] [--no-dev] [--composer]
   gphp clean -modcache
@@ -39,6 +41,7 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
 SOURCE is a C file, a prebuilt directory or a package shown by gphp ext list.
 GPHPNATIVE selects link (default) or load for trusted native C extensions.
 Both execute with host privileges.
+Use -plan to inspect the lockfile and extension selection without installing.
 Use -memory-mib N to limit guest linear memory per interpreter (default 256).
 Use -no-sync to skip first-run installation of locked dependencies.`
 
@@ -105,8 +108,9 @@ func Run(ctx context.Context, args []string) (int, error) {
 	var out, tag string
 	var php phpFlags
 	noSync := f.Bool("no-sync", false, "skip installing missing locked dependencies")
+	plan := f.Bool("plan", false, "print the locked dependency and extension selection before installation")
 	var push, noDev, list bool
-	var tarball string
+	var tarball, platform string
 	if command == "build" || command == "image" {
 		f.BoolVar(&noDev, "no-dev", false, "stage production dependencies from composer.lock")
 	}
@@ -114,6 +118,7 @@ func Run(ctx context.Context, args []string) (int, error) {
 		f.BoolVar(&list, "list", false, "print archive inputs and stop before Go compilation")
 	}
 	if command == "image" {
+		f.StringVar(&platform, "platform", "", "comma-separated Linux platforms (linux/amd64,linux/arm64)")
 		f.StringVar(&tarball, "tarball", "", "also save a docker load archive")
 		f.StringVar(&tag, "t", "", "Docker image tag")
 		f.BoolVar(&push, "push", false, "push the built image")
@@ -230,6 +235,13 @@ func Run(ctx context.Context, args []string) (int, error) {
 	if spec.Test && out != "" && !compile {
 		return 2, fmt.Errorf("-o requires -c")
 	}
+	if *plan {
+		lock, err := mod.ReadPlan(dir, noDev)
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return 1, err
+		}
+		return 0, json.NewEncoder(os.Stdout).Encode(map[string]any{"entry": spec.Entry, "tests": spec.Tests, "dependencies": lock, "builtins": spec.Builtins, "native": spec.ExtensionPaths})
+	}
 	if noDev {
 		if *noSync {
 			return 2, fmt.Errorf("-no-dev requires dependency installation")
@@ -260,7 +272,7 @@ func Run(ctx context.Context, args []string) (int, error) {
 		} else if spec.HTTP {
 			spec.Addr = ":8080"
 		}
-		return 0, imageBuild(ctx, dir, tag, tarball, push, spec)
+		return 0, imageBuild(ctx, dir, tag, tarball, platform, push, spec)
 	}
 	if command == "build" || compile {
 		if out == "" {

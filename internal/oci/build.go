@@ -8,10 +8,11 @@ import (
 	"path/filepath"
 )
 
-func Build(ctx context.Context, temp, arch, tag, tarball string, push bool) error {
+func Build(ctx context.Context, temp, platform, tag, tarball string, push bool) error {
 	const recipe = `FROM scratch
-COPY app /app
-COPY THIRD-PARTY-NOTICES.txt /THIRD-PARTY-NOTICES.txt
+ARG TARGETARCH
+COPY ${TARGETARCH}/app /app
+COPY ${TARGETARCH}/THIRD-PARTY-NOTICES.txt /THIRD-PARTY-NOTICES.txt
 USER 65532:65532
 ENTRYPOINT ["/app"]
 `
@@ -23,7 +24,7 @@ ENTRYPOINT ["/app"]
 		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 		return cmd.Run()
 	}
-	if err := docker("build", "--platform", "linux/"+arch, "-t", tag, temp); err != nil {
+	if err := docker("build", "--platform", platform, "-t", tag, temp); err != nil {
 		return err
 	}
 	if tarball != "" {

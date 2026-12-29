@@ -7,7 +7,6 @@ import (
 	"crypto/sha1"
 
 	_ "embed"
-	"encoding/json"
 	"fmt"
 	"io/fs"
 	"os"
@@ -32,8 +31,8 @@ const composerURL = "https://getcomposer.org/download/" + composerVersion + "/co
 const composerDigest = "564e8ef1c09f08d3e3244b652e61379ee5153a8ea014debce0490ac9f81ec8de"
 
 type lockedPackage struct {
-	Name, Type string
-	Dist       struct{ Type, URL, Shasum string }
+	Name, Type, Version string
+	Dist                struct{ Type, URL, Shasum string }
 }
 
 var githubZip = regexp.MustCompile(`^https://api\.github\.com/repos/([a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+)/zipball/([0-9a-f]{40})$`)
@@ -105,7 +104,7 @@ func preparePackages(ctx context.Context, cache, dir string, packages []lockedPa
 				data, err = fetchComposerFile(ctx, cache, key, url, func(b []byte) error { return checkArchive(b, pkg.Dist.Shasum) })
 			}
 			if err == nil && extract {
-				err = unpack(data, filepath.Join(dir, pkg.Name))
+				err = unpackCached(cache, data, filepath.Join(dir, pkg.Name))
 			} else if err == nil {
 				file := filepath.Join(dir, "files", key)
 				if err = os.MkdirAll(filepath.Dir(file), 0700); err == nil {
@@ -135,23 +134,11 @@ func download(ctx context.Context, root string, args []string) (int, error) {
 			return 2, fmt.Errorf("unsupported locked install option %s", arg)
 		}
 	}
-	data, err := os.ReadFile(filepath.Join(root, "composer.lock"))
+	lock, err := ReadPlan(root, slices.Contains(args, "--no-dev"))
 	if err != nil {
-		return 1, fmt.Errorf("run gphp mod tidy to generate a lockfile: %w", err)
-	}
-	var lock struct {
-		Packages []lockedPackage
-		Dev      []lockedPackage `json:"packages-dev"`
-	}
-	if err := json.Unmarshal(data, &lock); err != nil {
 		return 1, err
 	}
-	if lock.Packages == nil {
-		return 1, fmt.Errorf("invalid composer.lock: missing packages")
-	}
-	if !slices.Contains(args, "--no-dev") {
-		lock.Packages = append(lock.Packages, lock.Dev...)
-	}
+	lock.Packages = append(lock.Packages, lock.Dev...)
 	cache, err := composerCache()
 	if err != nil {
 		return 1, err

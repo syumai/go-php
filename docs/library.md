@@ -125,6 +125,18 @@ holds its slot until PHP finishes shutdown.
 Prepare once and share the image across interpreters. Writes to the snapshot
 fail, so use this for applications with immutable code and external storage.
 
+## Interpreter memory
+
+The first interpreter starts privately. On the next construction go-php
+tries to save the generated module's static data in an unlinked temporary
+file. Later interpreters map it copy-on-write. Each still initializes PHP,
+WASI, the environment and extensions independently. The file stays open
+for the process lifetime and can use about 55 MiB per process, including
+each FPM child. This is separate from the application tree in `PrepareFS`.
+If the host cannot create or map the image, startup uses private memory.
+Set `GO_PHP_NO_SHARED_IMAGE=1` in the host process to disable sharing,
+for example when temporary storage is scarce.
+
 ## Temporary files
 
 PHP uses `/tmp` by default. If the application has no entry there, each

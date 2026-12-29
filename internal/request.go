@@ -12,16 +12,23 @@ import (
 // Reactor owns one PHP request. The caller serializes access and releases
 // the instance after a trap, cancellation, terminal result or normal close.
 type Reactor struct {
-	module *Module
-	wasi   *base.WasiStubs
-	files  base.FS
-	host   *hostFS
-	handle uint64
+	mapping mapping
+	module  *Module
+	wasi    *base.WasiStubs
+	files   base.FS
+	host    *hostFS
+	handle  uint64
 }
 
 func (r *Reactor) Release() {
 	if r.module != nil {
+		if r.mapping.memory != nil {
+			r.mapping.cleanup.Stop()
+		}
 		wasm2go.ReleaseMemory(r.module.g)
+	}
+	if r.mapping.memory != nil {
+		unmap(r.mapping.memory)
 	}
 	if r.wasi != nil {
 		r.wasi.CloseAll()
@@ -87,8 +94,8 @@ func (r *Reactor) Open(ctx context.Context, opts RequestOptions, call func(conte
 		cfg.FS = r.host
 	}
 	r.wasi = base.NewWASI(cfg)
-	r.module = &Module{g: wasm2go.NewWithWASI(r.wasi)}
-	wasm2go.SetMaxMemory(r.module.g, 256<<20)
+	r.module = &Module{g: processData.newModule(r.wasi, &r.mapping)}
+	wasm2go.SetMaxMemory(r.module.g, memoryLimit)
 	if opts.Native != nil {
 		sdk, ok := any(r.module.g).(interface {
 			SetNativeHandler(func([]byte, uint32) int32)

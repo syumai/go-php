@@ -1,0 +1,49 @@
+package internal
+
+import (
+	"testing"
+
+	"github.com/syumai/phpwasm2go/base"
+)
+
+func TestPrivateDataMappings(t *testing.T) {
+	t.Setenv("GO_PHP_NO_SHARED_IMAGE", "")
+	var template dataTemplate
+	open := func() *Reactor {
+		r := &Reactor{wasi: base.NewWASI(base.WASIConfig{})}
+		r.module = &Module{g: template.newModule(r.wasi, &r.mapping)}
+		t.Cleanup(r.Release)
+		return r
+	}
+	first := open()
+	if first.mapping.memory != nil || template.image != nil {
+		t.Fatal("one-shot execution initialized the image")
+	}
+	first.Release()
+	seed := open()
+	if err := template.image.Err(); err != nil {
+		t.Skip(err)
+	}
+	// Mutations after publication must never appear in the template.
+	off := seed.module.g.DataEnd - 1
+	initial := seed.module.g.Memory[off]
+	seed.module.g.Memory[off]++
+	seed.Release()
+	a, b := open(), open()
+	if a.mapping.memory == nil || b.mapping.memory == nil {
+		t.Fatal("no mapping")
+	}
+	if a.module.g.Memory[off] != initial {
+		t.Fatal("seed leaked")
+	}
+	a.module.g.Memory[off]++
+	if b.module.g.Memory[off] != initial {
+		t.Fatal("shared writable memory")
+	}
+	a.Release()
+	b.Release()
+	t.Setenv("GO_PHP_NO_SHARED_IMAGE", "1")
+	if open().mapping.memory != nil {
+		t.Fatal("private mode ignored")
+	}
+}

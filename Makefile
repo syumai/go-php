@@ -15,7 +15,7 @@ gphp:
 test:
 	go test $(FLAGS) ./...
 vet:
-	go vet . ./cmd/... ./internal ./internal/app ./internal/fpm ./internal/gphp ./internal/mod ./internal/oci ./phphttp ./phpintl
+	go vet . ./cmd/... ./internal ./internal/app ./internal/download ./internal/fpm ./internal/gphp ./internal/mod ./internal/oci ./phphttp ./phpintl
 	go vet -unreachable=false github.com/syumai/phpwasm2go/...
 generate:
 	$(MAKE) -C "$(PHP_WASM)" generate

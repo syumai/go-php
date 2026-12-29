@@ -19,8 +19,10 @@ func Run(ctx context.Context, command string, args []string) (int, error) {
 		if err != nil {
 			return 1, err
 		}
-		if err := os.RemoveAll(dir); err != nil {
-			return 1, err
+		for _, cache := range []string{dir, filepath.Join(filepath.Dir(dir), "extensions")} {
+			if err := os.RemoveAll(cache); err != nil {
+				return 1, err
+			}
 		}
 		return 0, nil
 	case "get":

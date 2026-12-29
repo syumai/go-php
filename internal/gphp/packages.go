@@ -11,12 +11,12 @@ import (
 	"encoding/xml"
 	"fmt"
 	"io"
-	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
-	"time"
+
+	"github.com/syumai/go-php/internal/download"
 )
 
 // PIE URLs are the Packagist dist archives for these php-ext releases.
@@ -47,26 +47,25 @@ func lookupRelease(s string) (nativeRelease, error) {
 }
 
 func (r nativeRelease) download(ctx context.Context) ([]byte, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, r.url, nil)
+	dir, err := os.UserCacheDir()
 	if err != nil {
 		return nil, err
 	}
-	client := http.Client{Timeout: time.Minute}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
+	// Keep pinned sources alongside the other gphp module downloads.
+	return download.Fetch(ctx, filepath.Join(dir, "gphp", "extensions"), r.digest, r.url, 2<<20, r.verify)
+}
+
+func (r nativeRelease) verify(data []byte) error {
+	if fmt.Sprintf("%x", sha256.Sum256(data)) != r.digest {
+		return fmt.Errorf("archive checksum mismatch for %s", r.url)
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("%s: %s", r.url, resp.Status)
-	}
-	return io.ReadAll(io.LimitReader(resp.Body, 2<<20))
+	return nil
 }
 
 // Only copy the files used by this recipe. Never run a package's install scripts.
 func (r nativeRelease) extract(data []byte, dir string) error {
-	if fmt.Sprintf("%x", sha256.Sum256(data)) != r.digest {
-		return fmt.Errorf("archive checksum mismatch for %s", r.url)
+	if err := r.verify(data); err != nil {
+		return err
 	}
 	files := map[string]bool{r.name + ".c": true, "php_" + r.name + ".h": true, r.name + "_arginfo.h": true, "LICENSE": true, "CREDITS": true}
 	if r.name == "lzf" {

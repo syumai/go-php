@@ -113,7 +113,7 @@ SHA-256-pinned Composer 2.11.4 PHAR under gphp to update the manifest and
 lockfile, then use the locked installer. Only the resolver has a Go binding
 for public Packagist metadata. Private repositories and VCS checkouts
 require a separate package manager. `gphp clean -modcache` removes only
-gphp's package cache. Both `name@version` and Composer-style `name:version` are accepted.
+gphp’s Composer and extension source caches. PECL and PIE downloads are checked against their pinned SHA-256 on every use. Both `name@version` and Composer-style `name:version` are accepted.
 
 ```sh
 gphp test -root examples/shop -v -j 2

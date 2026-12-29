@@ -91,9 +91,9 @@ suite before marking an item complete. A blocked item stays open.
 - [x] Run PHPT CLEAN on ordinary success and failure. Cover skipped tests, early exit and cleanup errors with writable fixtures.
 - [x] Separate SKIPIF state from FILE. Check ENV against php-src getenv.phpt and preserve CRLF in a binary STDIN fixture.
 - [x] Mount FILE bytes privately over the sibling .php path. Source and compiled runs passed 58 complete fixtures including copy_basic.phpt. Directory listings still reflect the backing root.
-- [ ] Register HTTP and FastCGI uploads with PHP's SAPI. Verify is_uploaded_file, move_uploaded_file, repeated moves, normal file rejection and request cleanup. Keep registration inaccessible to guest scripts. Blocked on a host interface in phpwasm2go v0.2.0. PhpNew takes no input, php://input is empty with stdin and request_parse_body reports missing content type even after setting $_SERVER. The guest cannot populate SG(rfc1867_uploaded_files) through $_FILES.
+- [ ] Register HTTP and FastCGI uploads with PHP's SAPI. Verify is_uploaded_file, move_uploaded_file, repeated moves, normal file rejection and request cleanup. Keep registration inaccessible to guest scripts. Blocked on a host interface in phpwasm2go v0.2.0. PhpNew takes no input. Retried with gphp_request_body and verified php://input bytes. The helper sets the stream and length only. request_parse_body still reports missing SAPI content type even after setting $_SERVER. The guest cannot populate SG(rfc1867_uploaded_files) through $_FILES.
 - [x] Check Linux libc and SDK headers with compiler fixtures. make test and scripts/test-native-packages.sh passed on macOS in link and load modes.
-- [ ] Extend native coverage with a pinned upstream PECL extension that exercises missing SDK functions. Test original sources, notices, link and load.
+- [x] Build original PECL stem 1.5.1 and Snowball Porter sources. The package adapter supports PHP 5 string lengths and php_strtolower. make test and scripts/test-native-packages.sh verified both modes and embedded notices.
 - [ ] Exercise FPM shared image recovery on read failure and compare private memory use including master startup.
 - [ ] Recheck Packagist, tool suites, native extensions, HTTP, FastCGI and public CLI installation. Record the final counts and any remaining limits.
 

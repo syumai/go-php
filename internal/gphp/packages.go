@@ -26,6 +26,7 @@ type nativeRelease struct {
 }
 
 var nativeReleases = map[string]nativeRelease{
+	"pecl:stem":     {"stem", "1.5.1", "https://pecl.php.net/get/stem-1.5.1.tgz", "a5760add5300606219c31537fcd43bc858aa89539f1cd635a2e7b7523416f225"},
 	"pecl:base58":   {"base58", "1.0.2", "https://pecl.php.net/get/base58-1.0.2.tgz", "287790ff603f4e5d75a9104e263e29b476b85906d04ae8b7220d637b051c7393"},
 	"pecl:lzf":      {"lzf", "1.7.1", "https://pecl.php.net/get/LZF-1.7.1.tgz", "ec84ffdf47c19f334452e7c420a8e316ca9d93a31c489d1f4ba6953c331a4f4e"},
 	"pecl:uuid":     {"uuid", "1.3.0", "https://pecl.php.net/get/uuid-1.3.0.tgz", "b7af055e2c409622f8c5e6242d1c526c00e011a93c39b10ca28040b908da3f37"},
@@ -69,6 +70,13 @@ func (r nativeRelease) extract(data []byte, dir string) error {
 		return err
 	}
 	files := map[string]bool{r.name + ".c": true, "php_" + r.name + ".h": true, r.name + "_arginfo.h": true, "LICENSE": true, "CREDITS": true}
+	if r.name == "stem" {
+		delete(files, "stem_arginfo.h")
+		delete(files, "LICENSE")
+		for _, name := range []string{"COPYING", "api.c", "api.h", "header.h", "utilities.c", "porter.c", "porter.h"} {
+			files[name] = true
+		}
+	}
 	if r.name == "base58" {
 		delete(files, "base58_arginfo.h")
 		files["lib/libbase58.c"] = true
@@ -196,6 +204,15 @@ func (r nativeRelease) prepare(ctx context.Context, work, dst string) error {
 		notices = append(notices, []byte("libbase58 copyright 2012-2014 Luke Dashjr, MIT License (terms below)\n")...)
 	}
 	names := []string{"LICENSE", "CREDITS"}
+	if r.name == "stem" {
+		names[0] = "COPYING"
+		// COPYING references the Snowball terms by URL.
+		license, err := adapters.ReadFile("adapters/snowball.txt")
+		if err != nil {
+			return err
+		}
+		notices = fmt.Appendf(notices, "\n===== https://snowballstem.org/license.html =====\n%s\n", license)
+	}
 	if r.name == "lzf" {
 		names = append(names, "lib/LICENSE")
 	}

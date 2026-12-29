@@ -1,4 +1,4 @@
-/* Only for the supported scalar API of the pinned Base58, LZF and UUID releases.
+/* Only for the supported scalar API of the pinned Base58, Stem, LZF and UUID releases.
  * UUID registers integer constants through MINIT. Stream filters and
  * phpinfo rows are outside the native SDK. */
 #ifdef HAVE_UUID
@@ -70,4 +70,45 @@ static inline gphp_native_string *gphp_alloc_string(size_t n) {
 #undef emalloc
 #define emalloc(n) ({void *p_=malloc(n); if(!p_) return; p_;})
 #define php_error_docref(...)
+#endif
+
+#ifdef COMPILE_DL_STEM
+// PECL stem uses PHP 5 int lengths and host long language identifiers.
+#define INTERNAL_FUNCTION_PARAMETERS gphp_call *call
+#define INTERNAL_FUNCTION_PARAM_PASSTHRU call
+#define TSRMLS_CC
+#define php_info_print_table_colspan_header(...)
+static inline void php_strtolower(unsigned char *p, int n) {
+    for (int i=0; i<n; i++) if (p[i]>='A' && p[i]<='Z') p[i]+='a'-'A';
+}
+static inline int stem_parse(gphp_call *c, const char *fmt, ...) {
+    va_list ap;
+    va_start(ap,fmt);
+    int rc=FAILURE;
+    zend_long id;
+    if (!strcmp(fmt,"l")) {
+        if (gphp_parse_impl(c,"l",&id)==SUCCESS) {
+            *va_arg(ap,int *)=id;
+            rc=SUCCESS;
+        }
+    } else if (!strcmp(fmt,"s|l")) {
+        char **s=va_arg(ap,char **);
+        int *len=va_arg(ap,int *);
+        long *lang=va_arg(ap,long *);
+        size_t n;
+        if (gphp_parse_impl(c,"s|l",s,&n,&id)==SUCCESS && n<=4096) {
+            *len=(int)n;
+            if (c->argc==2) *lang=id;
+            rc=SUCCESS;
+        }
+    }
+    va_end(ap);
+    return rc;
+}
+#undef zend_parse_parameters
+#define zend_parse_parameters(c,fmt,...) stem_parse(call,fmt,__VA_ARGS__)
+#undef RETVAL_STRINGL
+#define RETVAL_STRINGL(s,n,dup) gphp_return(call,'s',s,n)
+#undef RETURN_STRINGL
+#define RETURN_STRINGL(s,n,dup) do { RETVAL_STRINGL(s,n,dup); return; } while(0)
 #endif

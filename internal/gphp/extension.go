@@ -229,6 +229,14 @@ func compileExtension(ctx context.Context, sources []string, dst string, include
 	}
 	cc := compiler()
 	args = append(args, "-fPIC", "-fvisibility=hidden")
+	if pkg.name == "stem" {
+		for _, name := range []string{"api", "utilities", "porter"} {
+			if err := runTool(ctx, work, cc, "-fPIC", "-fvisibility=hidden", "-O2", "-c", name+".c", "-o", name+".o"); err != nil {
+				return err
+			}
+			archives = append(archives, name+".o")
+		}
+	}
 	if pkg.name == "lzf" {
 		args = append(args, "-Ilib")
 		for _, name := range []string{"lzf_c", "lzf_d"} {

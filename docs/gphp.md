@@ -464,7 +464,7 @@ some incremental decoding and large integer inputs.
 
 Redis server connections, network commands and Redis-backed session
 storage are unavailable. The profile uses an igbinary release candidate.
-The bundled profile is limited to the pinned modules. For Base58, UUID and LZF
+The bundled profile is limited to the pinned modules. For Base58, Stem, UUID and LZF
 use the [native PECL and PIE build](../ext#pecl-and-pie-packages).
 Use the build machine's Go module cache for notices. The default release
 attestation does not cover this prerelease.

@@ -74,3 +74,21 @@ for mode in link load; do
     "$gphp" licenses -binary ./b58 > notices
     grep -q 'Luke Dashjr' notices
 done
+cat >app/stem.php <<'PHP'
+<?php
+if (phpversion('stem') !== '1.5.1' || !stem_enabled(STEM_PORTER) ||
+    stem_enabled(STEM_FRENCH) || stem('RUNNING') !== 'run' ||
+    stem_porter('cats') !== 'cat' || stem('caresses', STEM_PORTER) !== 'caress' ||
+    stem('') !== '' || stem('cats', STEM_FRENCH) !== false) {
+    throw new Exception('Porter stemmer mismatch');
+}
+PHP
+for mode in link load; do
+    GPHPNATIVE=$mode "$gphp" build -ext pecl:stem@1.5.1 -o stem-app app/stem.php
+    ./stem-app
+    "$gphp" licenses -binary ./stem-app > notices
+    grep -qx 'stem 1.5.1' notices
+    grep -q 'Jay Smith' notices
+    grep -q 'Richard Boulton' notices
+    echo "Stem $mode passed"
+done

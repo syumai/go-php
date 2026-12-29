@@ -71,6 +71,7 @@ no system PHP, PECL, PIE, Composer or phpize. See the
 | PECL input | PIE input | Exposed functions |
 | --- | --- | --- |
 | `pecl:base58@1.0.2` | — | base58_encode, base58_decode (up to 4096 input bytes) |
+| `pecl:stem@1.5.1` | — | stem, stem_porter and stem_enabled (original Porter only, up to 4096 input bytes) |
 | `pecl:lzf@1.7.1` | `pie:pecl/lzf@1.7.1` | lzf_compress, lzf_decompress, lzf_optimized_for |
 | `pecl:uuid@1.3.0` | `pie:pecl/uuid@1.3.0` | uuid_create, uuid_is_valid, uuid_compare, uuid_is_null, uuid_parse, uuid_unparse, uuid_mac |
 

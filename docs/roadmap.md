@@ -97,7 +97,11 @@ suite before marking an item complete. A blocked item stays open.
 - [x] Check Linux libc and SDK headers with compiler fixtures. make test and scripts/test-native-packages.sh passed on macOS in link and load modes.
 - [x] Build original PECL stem 1.5.1 and Snowball Porter sources. The package adapter supports PHP 5 string lengths and php_strtolower. make test and scripts/test-native-packages.sh verified both modes and embedded notices.
 - [x] Recover from short pool reads. make test and make test-fcgi passed. See [master startup and private memory](benchmarks.md) for 1, 4 and 8 workers.
-- [ ] Recheck Packagist, tool suites, native extensions, HTTP, FastCGI and public CLI installation. Record the final counts and any remaining limits.
+- [x] Recheck compatibility and public installation on macOS arm64 with Go 1.27.5 and PHP 8.6.1.
+  - `make compatibility` at 641896c passed 75 Packagist operations in source and standalone modes. All 12 Composer and Semver suites matched across 71 files, 3,514 tests and 9,347 assertions per runtime.
+  - The separate upstream comparison matched all 13 packages (10,198 tests and 24,242 assertions per runtime), 75 library operations and 11 command checks. Both runtimes reported 9 skips, 6 risky tests, 27 PHPUnit deprecations and 5 notices. These counts overlap the Packagist checks.
+  - Native link and load passed for Base58, LZF, UUID and Stem. Six bundled PECL modules passed together. The original Stem source emits a pointer signedness warning with Clang.
+  - After the server TMPDIR fix, make test, make test-fcgi and make test-extensions passed. All 14 phphttp tests passed uncached. A default proxy install initially returned bf1d080. A fresh `GOPROXY=direct go install github.com/syumai/go-php/cmd/gphp@latest` resolved dcdd524, printed PHP 8.6.1, evaluated arithmetic and passed all three FastCGI transports. SAPI upload registration remains open above.
 
 ## Design decisions before further work
 

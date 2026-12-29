@@ -51,8 +51,8 @@ func (m *fixtureMount) OpenFile(name string, flag int, perm os.FileMode) (base.F
 }
 func (m *fixtureMount) Stat(name string) (os.FileInfo, error)  { return m.at(name).Stat(name) }
 func (m *fixtureMount) Lstat(name string) (os.FileInfo, error) { return m.at(name).Lstat(name) }
-func (m *fixtureMount) Readlink(name string) (string, error) { return m.at(name).Readlink(name) }
-func (m *fixtureMount) Unlink(name string) error             { return m.at(name).Unlink(name) }
+func (m *fixtureMount) Readlink(name string) (string, error)   { return m.at(name).Readlink(name) }
+func (m *fixtureMount) Unlink(name string) error               { return m.at(name).Unlink(name) }
 func (m *fixtureMount) Chmod(name string, mode os.FileMode) error {
 	return m.at(name).Chmod(name, mode)
 }

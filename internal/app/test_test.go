@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -37,5 +38,20 @@ func TestSuite(t *testing.T) {
 	s.TestTimeout = time.Nanosecond
 	if out := s.runTest(t.Context(), php.Config{FS: files}, "a.php"); !errors.Is(out.err, context.DeadlineExceeded) {
 		t.Fatal(out.err)
+	}
+}
+
+func TestOutputLimit(t *testing.T) {
+	var out testOutput
+	out.Write(make([]byte, testStreamLimit-1))
+	if n, err := out.Write([]byte("overflow")); err != nil || n != 8 || out.buf.Len() != testStreamLimit || !strings.Contains(out.String(), "truncated") {
+		t.Fatal(n, err)
+	}
+}
+
+func TestChildSelection(t *testing.T) {
+	s := Spec{Jobs: 1, Tests: []string{"a.php", "b.php"}, TestPattern: "^b"}
+	if err := s.selectChild("a.php"); err == nil {
+		t.Fatal("ran filtered test")
 	}
 }

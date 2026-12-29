@@ -6,10 +6,12 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	php "github.com/syumai/go-php"
 )
@@ -18,6 +20,7 @@ func (s *Spec) TestFlags(f *flag.FlagSet) {
 	if s.Jobs == 0 {
 		s.Jobs = 1
 	}
+	f.BoolVar(&s.Isolate, "isolate", s.Isolate, "run each test in a separate process")
 	f.BoolVar(&s.ReadOnly, "readonly", s.ReadOnly, "share one read-only application snapshot")
 	f.StringVar(&s.TestPattern, "run", s.TestPattern, "run tests whose relative paths match the regular expression")
 	f.DurationVar(&s.TestTimeout, "timeout", s.TestTimeout, "time limit per test (zero disables)")
@@ -79,8 +82,64 @@ func (s Spec) SelectedTests() ([]string, error) {
 	return tests, nil
 }
 
+const testChildKey = "GPHP_TEST_CHILD"
+
+// Re-exec the same CLI, extension runner or packaged suite. Only an exact
+// member of the selected suite can become the child entry point.
+func (s *Spec) selectChild(name string) error {
+	tests, err := s.SelectedTests()
+	if err != nil {
+		return err
+	}
+	if !slices.Contains(tests, name) {
+		return fmt.Errorf("unknown isolated test %q", name)
+	}
+	s.Entry = name
+	return os.Unsetenv(testChildKey)
+}
+
+func runTestProcess(ctx context.Context, name string, out *outcome) error {
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	cmd := exec.CommandContext(ctx, exe, os.Args[1:]...)
+	cmd.Env = append(os.Environ(), testChildKey+"="+name)
+	cmd.Stdout, cmd.Stderr = &out.stdout, &out.stderr
+	cmd.WaitDelay = time.Second
+	err = cmd.Run()
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	return err
+}
+
+// Keep draining after the cap so an isolated child cannot block on a pipe.
+const testStreamLimit = 8 << 20
+
+type testOutput struct {
+	buf       strings.Builder
+	truncated bool
+}
+
+func (w *testOutput) Write(p []byte) (int, error) {
+	keep := min(len(p), testStreamLimit-w.buf.Len())
+	w.buf.Write(p[:keep])
+	if keep < len(p) {
+		w.truncated = true
+	}
+	return len(p), nil
+}
+
+func (w *testOutput) String() string {
+	if w.truncated {
+		return w.buf.String() + "\n[gphp: test output truncated at 8 MiB]\n"
+	}
+	return w.buf.String()
+}
+
 type outcome struct {
-	stdout, stderr strings.Builder
+	stdout, stderr testOutput
 	code           int
 	err            error
 }
@@ -92,6 +151,10 @@ func (s Spec) runTest(ctx context.Context, c php.Config, name string) *outcome {
 		defer cancel()
 	}
 	out := new(outcome)
+	if s.Isolate {
+		out.err = runTestProcess(ctx, name, out)
+		return out
+	}
 	c.Stdout, c.Stderr = &out.stdout, &out.stderr
 	out.code, out.err = s.executePHP(ctx, c, func(p *php.PHP) error { return p.RunFile(ctx, name, nil) })
 	return out

@@ -75,13 +75,13 @@ fi
 rm -r app default link load
 ./cli-link
 ./cli-load
-./tests
+./tests -isolate -timeout 15s
 addr=127.0.0.1:${PORT:-18412}
 ./server -addr "$addr" >server.log 2>&1 &
 server=$!
 sleep 1
 kill -0 "$server"
-for i in 1 2; do
+for i in 1 2 3 4; do
     test "$(curl -fsS --max-time 20 "http://$addr/")" = 'Hello, PHP!' || { cat server.log >&2; exit 1; }
 done
 echo 'Extension checks passed'

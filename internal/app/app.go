@@ -39,11 +39,11 @@ type Spec struct {
 	Workers       int
 	Pool          fpm.Config
 
-	Test, Verbose bool
-	Jobs          int
-	TestPattern   string
-	TestTimeout   time.Duration
-	Tests         []string
+	Test, Verbose, Isolate bool
+	Jobs                   int
+	TestPattern            string
+	TestTimeout            time.Duration
+	Tests                  []string
 }
 
 func (s *Spec) MemoryFlag(f *flag.FlagSet) {
@@ -159,6 +159,19 @@ func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []stri
 		}
 		return 0, s.serveFastCGI()
 	}
+	if s.Test && len(args) > 0 {
+		return 1, fmt.Errorf("unexpected test argument %q", args[0])
+	}
+	if s.Test && s.Isolate {
+		name := os.Getenv(testChildKey)
+		if name == "" {
+			// Only the child should mount files and initialize PHP.
+			return s.runTests(ctx, php.Config{})
+		}
+		if err := s.selectChild(name); err != nil {
+			return 1, err
+		}
+	}
 	c := cliConfig()
 	if s.HTTP {
 		c = php.Config{Env: os.Environ()}
@@ -183,10 +196,7 @@ func (s Spec) Execute(ctx context.Context, root string, files fs.FS, args []stri
 			return 1, fmt.Errorf("unexpected HTTP argument %q", args[0])
 		}
 		return 0, s.serve(c)
-	case s.Test:
-		if len(args) > 0 {
-			return 1, fmt.Errorf("unexpected test argument %q", args[0])
-		}
+	case s.Test && !s.Isolate:
 		return s.runTests(ctx, c)
 	default:
 		return s.executePHP(ctx, c, func(p *php.PHP) error { return p.RunFile(ctx, s.Entry, args) })

@@ -126,6 +126,7 @@ gphp test -root examples/shop -v -j 2
 gphp test -root examples/shop -c -o shop.test
 ./shop.test -v
 ./shop.test -readonly -run Greeting -timeout 10s
+./shop.test -isolate -timeout 30s
 ```
 
 Test paths are relative to -root (default current directory). Pass scripts
@@ -136,6 +137,14 @@ a cooperative deadline per script (default unlimited). With `-readonly`,
 the suite shares one immutable application snapshot across fresh interpreters.
 Leave it off for tests that write into the application tree. Output is reported
 in discovery order with up to `-j` scripts in flight (default one).
+
+Use `-isolate` for a separate OS process per test, including in compiled
+suites. This costs another startup and mount per file. The parent enforces
+`-timeout` by terminating the test process, then continues with the next
+script. Tests still have access to the same writable project on disk unless
+you use `-readonly`. This mode does not restrict native code permissions.
+Both modes retain up to 8 MiB per output stream per test and mark truncated
+output when displayed.
 
 Each file runs as a standalone script. A nonzero exit fails the test.
 For a framework runner, use its PHP entry point, e.g. `gphp run vendor/bin/phpunit`

@@ -90,7 +90,7 @@ suite before marking an item complete. A blocked item stays open.
 - [x] Apply runtime INI values and resolve PHPT magic paths. Exercise 57 complete php-src files in source and compiled modes with `make test-extensions`.
 - [x] Run PHPT CLEAN on ordinary success and failure. Cover skipped tests, early exit and cleanup errors with writable fixtures.
 - [x] Separate SKIPIF state from FILE. Check ENV against php-src getenv.phpt and preserve CRLF in a binary STDIN fixture.
-- [ ] Expose synthetic FILE contents to reads without touching existing host files. The upstream copy_basic.phpt test calls file_exists and copy on __FILE__, which currently resolves to a missing path. Verify both disk and embedded roots.
+- [x] Mount FILE bytes privately over the sibling .php path. Source and compiled runs passed 58 complete fixtures including copy_basic.phpt. Directory listings still reflect the backing root.
 - [ ] Register HTTP and FastCGI uploads with PHP's SAPI. Verify is_uploaded_file, move_uploaded_file, repeated moves, normal file rejection and request cleanup. Keep registration inaccessible to guest scripts.
 - [ ] Improve native target checks for Linux libc and SDK header changes. Verify cache invalidation with compiler fixtures.
 - [ ] Extend native coverage with a pinned upstream PECL extension that exercises missing SDK functions. Test original sources, notices, link and load.

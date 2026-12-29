@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	php "github.com/syumai/go-php"
+	"github.com/syumai/go-php/internal"
 )
 
 var section = regexp.MustCompile("(?m)^--([A-Z0-9_]+)--\\r?\\n")
@@ -86,7 +87,9 @@ func runPHPT(ctx context.Context, p *php.PHP, cfg php.Config, name string) (outE
 		return err
 	}
 	_, stdin := fields["STDIN"]
-	if stdin || fields["ENV"] != "" {
+	{
+		cfg.FS = &internal.FixtureFS{FS: cfg.FS, Root: cfg.Root, Image: cfg.Image, Name: strings.TrimSuffix(name, ".phpt") + ".php", Source: []byte(fields["FILE"])}
+		cfg.Root, cfg.Image = "", nil
 		if stdin {
 			cfg.Stdin = strings.NewReader(fields["STDIN"])
 		}

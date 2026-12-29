@@ -55,7 +55,7 @@ print(sum(len(v.split()) for v in tests.values()), "PHPT files passed on PHP CLI
 # Exercise complete fixtures through the actual runner, including nonliteral
 # expectations and runtime INI settings. Reject a silent skip in either mode.
 tests["standard"] = """
-    general_functions/getenv file/stream_copy_to_stream_empty
+    general_functions/getenv file/copy_basic file/stream_copy_to_stream_empty
     strings/004 strings/dirname_basic strings/pack_A strings/str_shuffle
     strings/strncasecmp_variation8 strings/strncmp_variation3
     strings/chunk_split_variation7 strings/strcspn_variation9

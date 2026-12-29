@@ -121,3 +121,19 @@ func TestPHPTCleanup(t *testing.T) {
 		}
 	}
 }
+
+func TestPHPTSourceShadow(t *testing.T) {
+	dir := t.TempDir()
+	sibling := filepath.Join(dir, "case.php")
+	for name, data := range map[string]string{"case.php": "original", "case.phpt": "--TEST--\nread\n--FILE--\n<?php echo substr(file_get_contents(__FILE__),0,5);file_put_contents(__FILE__,'changed'); ?>\n--EXPECT--\n<?php\n"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if code, err := (Spec{}).testScript(t.Context(), php.Config{Root: dir}, "case.phpt"); err != nil || code != 0 {
+		t.Fatal(code, err)
+	}
+	if b, err := os.ReadFile(sibling); err != nil || string(b) != "original" {
+		t.Fatal(string(b), err)
+	}
+}

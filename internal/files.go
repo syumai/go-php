@@ -21,6 +21,9 @@ type RequestOptions struct {
 }
 
 func (o RequestOptions) mount(ctx context.Context) (base.FS, error) {
+	if f, ok := o.FS.(*FixtureFS); ok {
+		return f.mount(ctx)
+	}
 	if o.Image != nil {
 		if o.Image.tree == nil {
 			return nil, fs.ErrInvalid

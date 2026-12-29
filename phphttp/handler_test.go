@@ -128,3 +128,48 @@ func TestRequestTimeout(t *testing.T) {
 		t.Fatalf("expired request returned %d %q", w.Code, w.Body.String())
 	}
 }
+
+func TestWorkerLimit(t *testing.T) {
+	entered := make(chan struct{}, 2)
+	resume := make(chan struct{})
+	cfg := php.Config{FS: fstest.MapFS{"index.php": {Data: []byte("<?php echo 'ok';")}}}
+	h := (Options{Workers: 1, Setup: func(*php.PHP) error { entered <- struct{}{}; <-resume; return nil }}).Handler(cfg, "index.php")
+	done := make(chan string, 2)
+	request := func(ctx context.Context) {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequestWithContext(ctx, "GET", "/", nil))
+		done <- w.Body.String()
+	}
+	go request(t.Context())
+	select {
+	case <-entered:
+	case <-time.After(5 * time.Second):
+		t.Fatal("first request did not start")
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	go request(ctx)
+	select {
+	case <-entered:
+		close(resume)
+		t.Fatal("admitted two requests")
+	case <-time.After(30 * time.Millisecond):
+	}
+	cancel()
+	select {
+	case body := <-done:
+		if body != "" {
+			t.Error(body)
+		}
+	case <-time.After(time.Second):
+		close(resume)
+		t.Fatal("queued request did not cancel")
+	}
+	close(resume)
+	if body := <-done; body != "ok" {
+		t.Fatal(body)
+	}
+	request(t.Context())
+	if body := <-done; body != "ok" {
+		t.Fatal(body)
+	}
+}

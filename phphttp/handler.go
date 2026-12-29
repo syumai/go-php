@@ -27,6 +27,8 @@ import (
 
 // Options configures a PHP front controller.
 type Options struct {
+	// Workers limits simultaneous PHP interpreters per handler. Nonpositive values disable the limit.
+	Workers int
 	// Timeout limits each request. Nonpositive values default to 30 seconds.
 	Timeout time.Duration
 	// DocumentRoot is relative to the mount. It defaults to the entry directory.
@@ -49,6 +51,16 @@ func (o Options) Handler(cfg php.Config, entry string) http.Handler {
 	if timeout <= 0 {
 		timeout = 30 * time.Second
 	}
+	var slots chan struct{}
+	if o.Workers > 0 {
+		slots = make(chan struct{}, o.Workers)
+	}
+	script := path.Join("/", entry)
+	root := path.Dir(script)
+	if o.DocumentRoot != "" {
+		root = path.Join("/", o.DocumentRoot)
+	}
+	name := strings.TrimPrefix(script, strings.TrimSuffix(root, "/"))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		env := fpm.Env(w, r)
 		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 2<<20))
@@ -60,6 +72,23 @@ func (o Options) Handler(cfg php.Config, entry string) http.Handler {
 			}
 			return
 		}
+		// Read the bounded upload before reserving an interpreter. The
+		// FastCGI completion goroutine owns its slot until PHP shuts down.
+		done := func() {}
+		if slots != nil {
+			select {
+			case slots <- struct{}{}:
+			case <-r.Context().Done():
+				return
+			}
+			done = sync.OnceFunc(func() { <-slots })
+		}
+		async := false
+		defer func() {
+			if !async {
+				done()
+			}
+		}()
 		contentType, params, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
 		form := r.Method == http.MethodPost && contentType == "application/x-www-form-urlencoded"
 		var fields string
@@ -76,12 +105,6 @@ func (o Options) Handler(cfg php.Config, entry string) http.Handler {
 			}
 			fields = url.Values(parts.Value).Encode()
 		}
-		script := path.Join("/", entry)
-		root := path.Dir(script)
-		if o.DocumentRoot != "" {
-			root = path.Join("/", o.DocumentRoot)
-		}
-		name := strings.TrimPrefix(script, strings.TrimSuffix(root, "/"))
 		if !strings.HasPrefix(script, strings.TrimSuffix(root, "/")+"/") || name == "" {
 			http.Error(w, "entry outside document root", 500)
 			return
@@ -215,6 +238,7 @@ require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), 
 				err = nil
 			}
 			closeErr := p.Close()
+			done()
 			if finished {
 				if err != nil || closeErr != nil || res.Error != nil {
 					log.Printf("PHP after FastCGI response: %v %v %v", err, closeErr, res.Error)
@@ -236,7 +260,8 @@ require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), 
 			parent := context.WithoutCancel(r.Context())
 			ready := make(chan struct{})
 			release := sync.OnceFunc(func() { close(ready) })
-			go func() { defer release(); run(parent, release) }()
+			async = true
+			go func() { defer release(); defer done(); run(parent, release) }()
 			<-ready
 		} else {
 			run(r.Context(), func() { fpm.Finish(w) })

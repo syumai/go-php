@@ -117,6 +117,11 @@ if err != nil {
 handler := phphttp.Handler(php.Config{Image: image}, "index.php")
 ```
 
+Use `phphttp.Options{Workers: 4}.Handler(cfg, "index.php")` to limit
+concurrent interpreters per handler. The library leaves concurrency
+unlimited by default. A FastCGI request that finishes its response early
+holds its slot until PHP finishes shutdown.
+
 Prepare once and share the image across interpreters. Writes to the snapshot
 fail, so use this for applications with immutable code and external storage.
 

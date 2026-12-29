@@ -24,8 +24,8 @@ const usage = `gphp runs PHP applications on the embedded Go interpreter.
   gphp run [-ext SOURCE] -l file.php | -m | -v
   gphp build [-ext SOURCE] [-root dir] [-o output] script.php
   gphp test [-ext SOURCE] [-root dir] [-v] [-j N] [-run regex] [-readonly] [-timeout duration] [-c -o output] [paths...]
-  gphp http run [-ext SOURCE] [-readonly] [-root dir] [-addr localhost:8080] public/index.php
-  gphp http build [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
+  gphp http run [-workers N] [-ext SOURCE] [-readonly] [-root dir] [-addr localhost:8080] public/index.php
+  gphp http build [-workers N] [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
   gphp fpm [run|build] [-y pool.conf] [-addr address] public/index.php
   gphp fcgi run [-pm static|dynamic|ondemand] [-max-children N] [-max-requests N] [-ext SOURCE] [-readonly] [-root dir] [-addr 127.0.0.1:9000] public/index.php
   gphp fcgi build [-ext SOURCE] [-readonly] [-root dir] [-o output] public/index.php
@@ -108,6 +108,8 @@ func Run(ctx context.Context, args []string) (int, error) {
 		f.StringVar(&tag, "t", "", "Docker image tag")
 		f.BoolVar(&push, "push", false, "push the built image")
 		f.BoolVar(&spec.HTTP, "http", false, "package an HTTP server")
+		f.BoolVar(&spec.ReadOnly, "readonly", false, "snapshot the HTTP or FastCGI application once")
+		f.IntVar(&spec.Workers, "workers", 0, "maximum concurrent HTTP interpreters")
 		f.BoolVar(&spec.FastCGI, "fcgi", false, "package a FastCGI responder")
 	}
 	if !spec.HTTP && command != "image" {
@@ -133,6 +135,12 @@ func Run(ctx context.Context, args []string) (int, error) {
 			return 0, nil
 		}
 		return 2, err
+	}
+	if spec.Workers < 0 || spec.Workers != 0 && (!spec.HTTP || spec.FastCGI) {
+		return 2, fmt.Errorf("-workers requires HTTP and a nonnegative value")
+	}
+	if command == "image" && spec.ReadOnly && !spec.HTTP && !spec.FastCGI {
+		return 2, fmt.Errorf("-readonly requires -http or -fcgi")
 	}
 	if command == "image" && spec.FastCGI {
 		if spec.HTTP {

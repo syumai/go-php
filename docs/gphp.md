@@ -113,7 +113,8 @@ SHA-256-pinned Composer 2.11.4 PHAR under gphp to update the manifest and
 lockfile, then use the locked installer. Only the resolver has a Go binding
 for public Packagist metadata. Private repositories and VCS checkouts
 require a separate package manager. `gphp clean -modcache` removes only
-gphp’s Composer and extension source caches. PECL and PIE downloads are checked against their pinned SHA-256 on every use. Both `name@version` and Composer-style `name:version` are accepted.
+gphp's Composer and extension source caches. PECL and PIE downloads are
+checked against their pinned SHA-256 on every use. Both `name@version` and Composer-style `name:version` are accepted.
 
 ```sh
 gphp test -root examples/shop -v -j 2
@@ -150,6 +151,13 @@ docker run --rm hello:local Grace
 gphp image build -http -t hello-web:local examples/shop/public/index.php
 docker run --rm -p 8080:8080 hello-web:local
 ```
+
+Use `-workers N` on `http run`, `http build`, the resulting server, or
+`image build -http` to limit simultaneous interpreters. Zero uses the
+server's GOMAXPROCS. Each request still starts fresh. The handler reads
+the upload before taking a slot and releases it before sending a buffered
+response. Queued uploads can consume additional memory. Use `-readonly`
+with HTTP and FastCGI images to share files within each process.
 
 The experimental HTTP server routes every request to the front controller.
 It maps query strings, URL-encoded forms (up to 2 MiB), cookies and request

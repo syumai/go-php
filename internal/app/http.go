@@ -3,11 +3,13 @@ package app
 import (
 	"context"
 	"flag"
+	"fmt"
 	"log"
 	"net"
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime"
 	"strings"
 	"syscall"
 	"time"
@@ -23,6 +25,8 @@ func (s *Spec) HTTPFlags(f *flag.FlagSet) {
 		s.Pool.Flags(f)
 		f.Func("y", "load a PHP-FPM pool file", func(path string) error { return fpm.ReadPool(f, path) })
 		addr, help = "127.0.0.1:9000", "FastCGI listen address (host:port, unix:/path or stdin)"
+	} else {
+		f.IntVar(&s.Workers, "workers", s.Workers, "maximum concurrent PHP interpreters (zero uses GOMAXPROCS)")
 	}
 	if s.Addr == "" {
 		s.Addr = addr
@@ -32,7 +36,14 @@ func (s *Spec) HTTPFlags(f *flag.FlagSet) {
 }
 
 func (s Spec) serve(cfg php.Config) error {
-	handler := phphttp.Handler(cfg, s.Entry)
+	if s.Workers < 0 {
+		return fmt.Errorf("-workers cannot be negative")
+	}
+	workers := s.Workers
+	if !s.FastCGI && workers == 0 {
+		workers = runtime.GOMAXPROCS(0)
+	}
+	handler := (phphttp.Options{Workers: workers}).Handler(cfg, s.Entry)
 	if s.FastCGI {
 		return fpm.Worker(handler)
 	}

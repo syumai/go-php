@@ -1,6 +1,6 @@
 PHP_WASM ?= ../php-wasm
 export PHP_WASM
-PHP_WASM_VERSION ?= v0.2.0
+PHP_WASM_VERSION ?= v0.3.1
 export CGO_ENABLED := 0
 
 # Avoid slow optimization of two large generated packages in Go 1.25.

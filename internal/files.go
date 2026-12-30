@@ -10,6 +10,7 @@ import (
 )
 
 type RequestOptions struct {
+	Uploads        [][]byte
 	MaxMemory      uint64
 	Native         func([]byte, uint32) int32
 	Image          *Image

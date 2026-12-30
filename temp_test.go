@@ -75,3 +75,34 @@ func TestApplicationTempDir(t *testing.T) {
 		}
 	}
 }
+
+func TestUploadShutdown(t *testing.T) {
+	root := t.TempDir()
+	if err := os.Mkdir(root+"/tmp", 0700); err != nil {
+		t.Fatal(err)
+	}
+	cfg := php.Config{Root: root}
+	if p, err := php.NewWithUploads(cfg, make([][]byte, 21)); err == nil {
+		p.Close()
+		t.Fatal("accepted over 20 uploads")
+	}
+	p, err := php.NewWithUploads(cfg, [][]byte{[]byte("saved"), []byte("discard")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := p.Eval(t.Context(), `
+ [$a,$b]=$__gphp_paths;
+ echo (int)move_uploaded_file($a,'/saved'), (int)is_uploaded_file($b);
+ unset($__gphp_paths);
+ `)
+	closeErr := p.Close()
+	if err != nil || closeErr != nil || r.Stdout != "11" || r.Stderr != "" || r.Error != nil {
+		t.Fatal(r, err, closeErr)
+	}
+	if entries, err := os.ReadDir(root + "/tmp"); err != nil || len(entries) != 0 {
+		t.Fatal(entries, err)
+	}
+	if b, err := os.ReadFile(root + "/saved"); err != nil || string(b) != "saved" {
+		t.Fatal(b, err)
+	}
+}

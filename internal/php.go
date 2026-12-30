@@ -797,8 +797,9 @@ func PhpEval(h uint64, source string) (string, error) {
 	return readScalarAtField(resp, 1, (*pbReader).readString), nil
 }
 
-func PhpNew() (uint64, error) {
+func PhpNew(uploads string) (uint64, error) {
 	buf := pbNewBuf()
+	buf = pbAppendString(buf, 1, uploads)
 	resp, err := invokeMethod(0, 2, buf, wasm2go.Inv_0_2)
 	if err != nil {
 		return 0, err

@@ -75,13 +75,17 @@ if ($_SERVER['SCRIPT_FILENAME'] !== '/index.php' || $_SERVER['DOCUMENT_ROOT'] !=
     $_SERVER['REQUEST_URI'] !== '/route?q=query') exit(1);
 http_response_code(201);
 header('X-Test: yes');
+if (file_exists('/tmp/saved')) exit(1);
 if (isset($_SERVER['HTTP_X_PREVIOUS_UPLOAD']) && file_exists($_SERVER['HTTP_X_PREVIOUS_UPLOAD'])) exit(1);
 if (!empty($_FILES)) {
     $doc = $_FILES['docs'];
     header('X-Upload: '.$doc['tmp_name']['x'][0]);
     if (is_uploaded_file(__FILE__) || move_uploaded_file(__FILE__, '/invalid')) exit(1);
+    $src = $doc['tmp_name']['x'][0];
+    if (!is_uploaded_file($src) || !move_uploaded_file($src, '/tmp/saved') ||
+        is_uploaded_file($src) || move_uploaded_file($src, '/tmp/again')) exit(1);
     echo $doc['name']['x'][0], '|', $doc['error']['x'][0], '|', $doc['size']['x'][0], '|',
-         file_get_contents($doc['tmp_name']['x'][0]);
+         file_get_contents('/tmp/saved');
     return;
 }
 echo $_GET['q'], '|', $_POST['a'] ?? '', '|', $_COOKIE['b'];

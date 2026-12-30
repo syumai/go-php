@@ -71,7 +71,7 @@ items address PHP-specific risks discovered while comparing the two systems.
 | Integrate PHPT cases with skip and expected-output accounting | The runner checks EXPECT, EXPECTF and EXPECTREGEX. Unknown sections fail explicitly. |
 | Add machine-readable per-test results | `test -json` emits one record per file with status, duration, exit code and child signal when available. |
 | Support streamed responses with explicit backpressure | HTTP streaming blocks on the client writer. Headers commit once. FastCGI retains its separate completion path. |
-| Support multipart file uploads with bounded guest storage | Scalar and array uploads use guest temporary files. Nested fields are supported. SAPI upload registration remains open. |
+| Support multipart file uploads with bounded guest storage | Scalar and array uploads use guest temporary files. Nested fields are supported. The default runtime registers uploads at startup. |
 | Reload read-only applications transactionally | SIGHUP validates the entry script and swaps read-only HTTP snapshots. Included files can still fail at runtime. |
 | Add a single-platform image tarball | A saved Docker archive loaded and ran after removing the local tag. |
 | Publish multi-platform indexes | Docker built and ran both variants locally. Registry publication with `-push` requires a destination and credentials. |
@@ -91,7 +91,7 @@ suite before marking an item complete. A blocked item stays open.
 - [x] Run PHPT CLEAN on ordinary success and failure. Cover skipped tests, early exit and cleanup errors with writable fixtures.
 - [x] Separate SKIPIF state from FILE. Check ENV against php-src getenv.phpt and preserve CRLF in a binary STDIN fixture.
 - [x] Mount FILE bytes privately over the sibling .php path. Source and compiled runs passed 58 complete fixtures including copy_basic.phpt. Directory listings still reflect the backing root.
-- [ ] Register HTTP and FastCGI uploads with PHP's SAPI. Verify is_uploaded_file, move_uploaded_file, repeated moves, normal file rejection and request cleanup. Keep registration inaccessible to guest scripts. Blocked on a host interface in phpwasm2go v0.2.0. PhpNew takes no input. Retried with gphp_request_body and verified php://input bytes. The helper sets the stream and length only. request_parse_body still reports missing SAPI content type even after setting $_SERVER. The guest cannot populate SG(rfc1867_uploaded_files) through $_FILES.
+- [x] Register host-supplied upload bodies with the default PHP SAPI. HTTP and FastCGI checks cover binary files, one-time moves, ordinary file rejection and cleanup. The separate extension SDK retains its temporary stream fallback.
   - Verified binary nested uploads, normal file rejection and next-request cleanup on three FastCGI transports after removing inherited host TMPDIR. make test and make test-fcgi passed.
   - A live POST returned the same bytes on PHP CLI server, gphp HTTP and FastCGI. PHP reported true, true, false for is_uploaded_file and two move attempts. Both gphp servers returned false three times. A host-only registration API requires a runtime release from php-wasm and phpwasm2go.
 - [x] Check Linux libc and SDK headers with compiler fixtures. make test and scripts/test-native-packages.sh passed on macOS in link and load modes.
@@ -101,7 +101,20 @@ suite before marking an item complete. A blocked item stays open.
   - `make compatibility` at 641896c passed 75 Packagist operations in source and standalone modes. All 12 Composer and Semver suites matched across 71 files, 3,514 tests and 9,347 assertions per runtime.
   - The separate upstream comparison matched all 13 packages (10,198 tests and 24,242 assertions per runtime), 75 library operations and 11 command checks. Both runtimes reported 9 skips, 6 risky tests, 27 PHPUnit deprecations and 5 notices. These counts overlap the Packagist checks.
   - Native link and load passed for Base58, LZF, UUID and Stem. Six bundled PECL modules passed together. The original Stem source emits a pointer signedness warning with Clang.
-  - After the server TMPDIR fix, make test, make test-fcgi and make test-extensions passed. All 14 phphttp tests passed uncached. A default proxy install initially returned bf1d080. A fresh `GOPROXY=direct go install github.com/syumai/go-php/cmd/gphp@latest` resolved dcdd524, printed PHP 8.6.1, evaluated arithmetic and passed all three FastCGI transports. SAPI upload registration remains open above.
+  - After the server TMPDIR fix, make test, make test-fcgi and make test-extensions passed. All 14 phphttp tests passed uncached. A default proxy install initially returned bf1d080. A fresh `GOPROXY=direct go install github.com/syumai/go-php/cmd/gphp@latest` resolved dcdd524, printed PHP 8.6.1, evaluated arithmetic and passed all three FastCGI transports.
+
+## Signed runtime verification
+
+With phpwasm2go v0.3.1 on macOS arm64, the release bridge and 654 runtime
+files matched the locally generated build. HTTP source and standalone
+servers each handled 20 requests at concurrency four. FastCGI and FPM
+checks passed, including worker replacement.
+
+The same run matched PHP CLI counts for 13 upstream packages with 10,198
+tests and 24,239 assertions per runtime. Both reported 10 skips, 6 risky
+tests, 27 PHPUnit deprecations and 5 notices. The 12 Composer and Semver
+suites matched on 3,514 tests. All 75 Packagist operations and 58 selected
+PHPT files passed from source and standalone binaries.
 
 ## Design decisions before further work
 

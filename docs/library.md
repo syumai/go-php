@@ -104,6 +104,14 @@ to bind request-local Go functions before execution.
 
 The handler forwards query strings, URL-encoded forms, multipart text
 fields, cookies and headers. Scalar and nested array uploads are available in `$_FILES`.
+In the default runtime, PHP owns the upload registry.
+Use `is_uploaded_file` to check a temporary path and `move_uploaded_file`
+to consume it once. The guest removes unmoved files on normal shutdown.
+Hosts that supply raw upload bodies can call `php.NewWithUploads` with up
+to 20 byte slices. Read the resulting guest paths or PHP upload error
+codes from `$__gphp_paths` before running application code. The HTTP
+adapter consumes this array automatically and builds `$_FILES`.
+
 Set `Options.Workers` to bound concurrent execution and admission. Set
 `Options.Stream` for synchronous HTTP output. A slow reader holds its worker.
 Read raw payloads including JSON from `php://input`. Bodies larger than 2 MiB

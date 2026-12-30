@@ -2,4 +2,4 @@ module github.com/syumai/go-php
 
 go 1.25.0
 
-require github.com/syumai/phpwasm2go v0.2.0
+require github.com/syumai/phpwasm2go v0.3.1

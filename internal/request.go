@@ -2,6 +2,7 @@ package internal
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
 	"fmt"
 
@@ -112,7 +113,16 @@ func (r *Reactor) Open(ctx context.Context, opts RequestOptions, call func(conte
 	_, err = r.guarded(ctx, func() (string, error) {
 		wasm2go.Initialize(r.module.g)
 		_ = wasm2go.WasmInit(r.module.g)
-		resp, err := r.module.invoke(0, 2, nil, wasm2go.Inv_0_2)
+		var input []byte
+		if len(opts.Uploads) > 0 {
+			var payload []byte
+			for _, body := range opts.Uploads {
+				payload = base64.StdEncoding.AppendEncode(payload, body)
+				payload = append(payload, ',')
+			}
+			input = pbAppendBytes(nil, 1, payload)
+		}
+		resp, err := r.module.invoke(0, 2, input, wasm2go.Inv_0_2)
 		if err != nil {
 			return "", err
 		}

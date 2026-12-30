@@ -88,6 +88,16 @@ func (c Config) validate() error {
 
 // New creates an independent PHP interpreter using cfg.
 func New(cfg Config) (*PHP, error) {
+	return NewWithUploads(cfg, nil)
+}
+
+// NewWithUploads starts a request with up to 20 binary upload bodies.
+// PHP creates the temporary files and returns their paths or upload error
+// codes in $__gphp_paths for the HTTP adapter to consume before user code.
+func NewWithUploads(cfg Config, uploads [][]byte) (*PHP, error) {
+	if len(uploads) > 20 {
+		return nil, errors.New("too many PHP uploads")
+	}
 	if err := cfg.validate(); err != nil {
 		return nil, err
 	}
@@ -98,7 +108,7 @@ func New(cfg Config) (*PHP, error) {
 		mounted:  cfg.FS != nil || cfg.Root != "" || cfg.Image != nil,
 		bindings: make(map[string]GoFunc),
 	}
-	opts := internal.RequestOptions{MaxMemory: cfg.MaxMemory, Image: cfg.Image, Root: cfg.Root, FS: cfg.FS, Stdin: cfg.Stdin, Stdout: cfg.Stdout, Stderr: cfg.Stderr}
+	opts := internal.RequestOptions{Uploads: uploads, MaxMemory: cfg.MaxMemory, Image: cfg.Image, Root: cfg.Root, FS: cfg.FS, Stdin: cfg.Stdin, Stdout: cfg.Stdout, Stderr: cfg.Stderr}
 	// Only the builder may select optional modules, never inherited variables.
 	opts.Env = make([]string, 0, len(cfg.Env)+2)
 	for _, v := range cfg.Env {

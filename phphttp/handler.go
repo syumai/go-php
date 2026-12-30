@@ -41,7 +41,7 @@ type Options struct {
 }
 
 // Handler starts an independent interpreter per request, using a trusted
-// entry point in the mounted tree. It supports query strings, cookies, URL-encoded forms and raw bodies up to 2 MiB.
+// entry point in the mounted tree. It supports query strings, cookies, URL-encoded forms, multipart uploads and raw bodies up to 2 MiB.
 // The handler captures output and reserves gphp_response for response metadata.
 func Handler(cfg php.Config, entry string) http.Handler {
 	return (Options{}).Handler(cfg, entry)
@@ -104,7 +104,7 @@ func (o Options) Handler(cfg php.Config, entry string) http.Handler {
 		contentType, params, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
 		form := r.Method == http.MethodPost && contentType == "application/x-www-form-urlencoded"
 		var fields string
-		var files [][]string
+		var files uploadSet
 		if r.Method == http.MethodPost && contentType == "multipart/form-data" {
 			fields, files, err = multipartFields(body, params["boundary"])
 			if err != nil {
@@ -167,7 +167,7 @@ func (o Options) Handler(cfg php.Config, entry string) http.Handler {
 				cookies[c.Name] = v
 			}
 		}
-		data, _ := json.Marshal([]any{server, cookies, form, fields, files})
+		data, _ := json.Marshal([]any{server, cookies, form, fields, files.metadata})
 		bodyExpr := "''"
 		if len(body) > 0 {
 			if cfg.Stdin == nil {
@@ -177,8 +177,11 @@ func (o Options) Handler(cfg php.Config, entry string) http.Handler {
 			}
 		}
 		prelude := "unset($uploads);"
-		if len(files) > 0 {
+		if len(files.metadata) > 0 {
 			prelude = uploadPrelude
+			if len(cfg.Extensions) > 0 && len(files.bodies) > 0 {
+				prelude = legacyUploadPrelude(files.bodies) + prelude
+			}
 		}
 		src := fmt.Sprintf(`
 [$_SERVER,$_COOKIE,$form,$fields,$uploads]=json_decode(base64_decode('%s'),true);
@@ -212,7 +215,7 @@ require $_SERVER['SCRIPT_FILENAME'];`, base64.StdEncoding.EncodeToString(data), 
 				c.Stdin = bytes.NewReader(body)
 			}
 			c.Stdout, c.Stderr = &out, &diagnostics
-			p, err := php.New(c)
+			p, err := php.NewWithUploads(c, files.bodies)
 			if err != nil {
 				http.Error(w, "PHP startup failed", 500)
 				return

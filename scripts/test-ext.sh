@@ -66,7 +66,15 @@ test "$("$gphp" run -ext link -r 'echo demo_answer();')" = 42
 test "$(echo '<?php echo demo_answer();' | "$gphp" run -ext load -)" = 42
 test "$("$gphp" run -ext load app/index.php)" = 'Hello, PHP!'
 "$gphp" test -c -ext default -o tests -root app demo.test.php
-"$gphp" http build -readonly -ext load -o server app/index.php
+cat >app/server.php <<'PHP'
+<?php
+if (isset($_FILES['doc'])) {
+    echo file_get_contents($_FILES['doc']['tmp_name']);
+    return;
+}
+require __DIR__.'/index.php';
+PHP
+"$gphp" http build -readonly -ext load -o server app/server.php
 if [ -n "${ZLIB_PREFIX:-}" ]; then
     "$gphp" ext build -I "$ZLIB_PREFIX/include" -o compress app/compress.c "$ZLIB_PREFIX/lib/libz.a"
     "$gphp" build -ext default -ext compress -o compression app/compression.php
@@ -101,4 +109,6 @@ kill -0 "$server"
 for i in 1 2 3 4; do
     test "$(curl -fsS --max-time 20 "http://$addr/")" = 'Hello, PHP!' || { cat server.log >&2; exit 1; }
 done
+printf upload >payload
+test "$(curl -fsS --max-time 20 -F doc=@payload "http://$addr/")" = upload
 echo 'Extension checks passed'

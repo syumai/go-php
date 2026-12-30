@@ -282,3 +282,36 @@ func TestInvalidUploadPaths(t *testing.T) {
 		}
 	}
 }
+
+func TestUploadSAPI(t *testing.T) {
+	var body bytes.Buffer
+	m := multipart.NewWriter(&body)
+	for _, data := range []string{"x\x00y", ""} {
+		f, err := m.CreateFormFile("docs[]", "../index.php")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = io.WriteString(f, data); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := m.Close(); err != nil {
+		t.Fatal(err)
+	}
+	cfg := php.Config{FS: fstest.MapFS{"index.php": {Data: []byte(`<?php
+ [$a,$b]=$_FILES['docs']['tmp_name'];
+ $_FILES['docs']['tmp_name'][0]=__FILE__;
+ $__gphp_paths=[__FILE__];
+ echo json_encode([is_uploaded_file($a), move_uploaded_file($a,'/tmp/saved'),
+ move_uploaded_file($a,'/tmp/again'), is_uploaded_file($a),
+ is_uploaded_file('/tmp/saved'), bin2hex(file_get_contents('/tmp/saved')),
+ is_uploaded_file($b), filesize($b), is_uploaded_file(__FILE__),
+ move_uploaded_file(__FILE__,'/tmp/stolen')]);`)}}}
+	req := httptest.NewRequest("POST", "/", &body)
+	req.Header.Set("Content-Type", m.FormDataContentType())
+	w := httptest.NewRecorder()
+	Handler(cfg, "index.php").ServeHTTP(w, req)
+	if w.Code != 200 || w.Body.String() != `[true,true,false,false,false,"780079",true,0,false,false]` {
+		t.Fatal(w.Code, w.Body.String())
+	}
+}

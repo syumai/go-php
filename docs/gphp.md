@@ -224,8 +224,13 @@ separately. Multipart requests accept up to 20 files within the same
 `$_FILES` during the request. HTTP and FastCGI servers discard the host
 `TMPDIR`. The runtime provides a private guest `/tmp` when the application
 does not already supply that path. Library callers retain control over the
-environment supplied through `php.Config`. SAPI registration for is_uploaded_file and
-move_uploaded_file is unavailable.
+environment supplied through `php.Config`. The default runtime registers
+uploads with PHP before application code runs. Use `is_uploaded_file` and
+`move_uploaded_file` with the supplied temporary path. A successful move
+consumes the registration. Changing `$_FILES` cannot authorize another
+path. PHP cleans up unmoved files on normal shutdown. The separate
+`-ext` SDK profile still uses ordinary temporary streams for file uploads.
+It supports reading `tmp_name` but lacks SAPI registration.
 
 Use `http run -stream` or `http build -stream` for synchronous HTTP output
 in 16 KiB chunks or on ob_flush(). Slow clients hold a worker. Late

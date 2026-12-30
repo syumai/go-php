@@ -10,7 +10,7 @@ terms. The MIT grant covers only the project's original contributions.
 ## Native extension packages
 
 `gphp ext build` stores source URLs, hashes, credits and license texts
-in `THIRD_PARTY_NOTICES` for the pinned UUID and LZF recipes. Standalone
+in `THIRD_PARTY_NOTICES` for the pinned Base58, LZF, Stem and UUID recipes. Standalone
 builds carry these files and `gphp licenses -binary ./app` includes them
 in the report. Review linked system libraries, source and relinking
 requirements separately. Include your own notices for local SDK sources.

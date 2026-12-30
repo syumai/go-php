@@ -42,12 +42,18 @@ End users need only Go. Maintainers can use sibling checkouts of php-wasm
 and phpwasm2go to test a new translation. Run from the go-php root.
 
 ```sh
-make -C ../php-wasm generate sync-runtime verify-runtime
+make -C ../php-wasm go sync-runtime verify-runtime
 make sync
 go mod edit -replace=github.com/syumai/phpwasm2go=../phpwasm2go
 GPHP_RUNTIME_DIR="$(cd ../phpwasm2go && pwd)" make test test-gphp verify
 go mod edit -dropreplace=github.com/syumai/phpwasm2go
 ```
+
+The default runtime uses [php-wasm v0.3.1](https://github.com/syumai/php-wasm/releases/tag/v0.3.1).
+It translates the php-8.6.1-3 reactor with support for host-supplied uploads.
+Use the v0.3.1 recipe to reproduce the Go translation from this reactor.
+Use `make verify` for a local source build. It checks consistency without
+authenticating a release.
 
 For a release, publish a version tag in php-wasm first. Import the
 attested translation in phpwasm2go with `make bundle PHP_WASM_VERSION=<tag>`

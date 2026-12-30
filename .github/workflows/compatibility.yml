@@ -37,6 +37,10 @@ jobs:
           php-version: '8.6'
           extensions: bcmath, dom, gd, gmp, intl, mbstring, pdo_sqlite, xml, xmlwriter, zip, :apcu
           coverage: none
+      - name: Install native extension headers and FastCGI client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends uuid-dev libfcgi-bin
       - name: Test locked installs, Packagist resolution and CLI
         run: GPHP_TEST_COMPOSER=1 go test -count=1 . ./cmd/gphp ./internal/gphp ./internal/mod ./phphttp ./phpintl
       - name: Test source, standalone executable and upstream suites
